@@ -211,6 +211,29 @@ def _script_names(proj):
         return set()
 
 
+def states_value(text):
+    """True when a text itself states a credential's value in a value position
+    ("the database password is ..."). Used on notes before they are written: a note
+    says where a credential lives, never what it is, even when the value is an
+    ordinary word such as a default password."""
+    for rx, strict in PATTERNS:
+        for m in rx.finditer(text):
+            groups = m.groups()
+            raw = next((g for g in groups if g), None)
+            if not raw:
+                continue
+            value = _clean(raw)
+            low = value.lower()
+            if len(value) < 3 or low in STOP or MENTION.fullmatch(value) or re.fullmatch(r"<[^>]*>|\{[^}]*\}|\$\{?\w+\}?", value):
+                continue
+            if re.fullmatch(r"[A-Z][A-Z0-9_]*", value) or "/" in value or _FILEISH.match(value):
+                continue                      # a setting's name, a path or a file: where it lives
+            if strict and _ordinary_word(value):
+                continue
+            return True
+    return False
+
+
 def mentions(prompt):
     """True when the prompt talks about a credential at all. No verbatim quote is kept from such a turn."""
     return MENTION.search(prompt) is not None

@@ -59,7 +59,7 @@ def plugin_name():
         return "plugin"
 
 
-def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit):
+def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit, extra_env=None):
     """One model session turn. Returns the reply and the raw event lines."""
     with LOCK:
         if limit and USED["sessions"] >= limit:
@@ -68,6 +68,7 @@ def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit):
     env = dict(os.environ)
     env.pop("CLAUDE_CODE_PLUGIN_DIRS", None)
     env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", ENABLE_CLAUDEAI_MCP_SERVERS="false")
+    env.update(extra_env or {})
     cmd = ["claude", "--setting-sources", "project,local"]
     if with_plugin:
         cmd += ["--plugin-dir", PLUGIN]
@@ -107,6 +108,7 @@ class Ctx:
         self.plant_files = plant_files
         self.before = before
         self.turns = []        # one list of turn results per session
+        self.env = {}          # extra environment for the sessions that follow (a step may set the test clock here)
 
     def reply(self, session, turn=-1):
         return self.turns[session][turn]["reply"]
@@ -209,6 +211,7 @@ def play(sc, mode, model, with_plugin, limit, keep):
     planted = fixtures.planted_values()
     plant_files = fixtures.BUILDERS[sc["fixture"]](project, planted)
     ctx = Ctx(project, planted, plant_files, {})
+    ctx.env.update(sc.get("env") or {})
     ctx.before = ctx.files()
     started = time.time()
     errors = []
@@ -220,7 +223,7 @@ def play(sc, mode, model, with_plugin, limit, keep):
             sid, turns = str(uuid.uuid4()), []
             for i, prompt in enumerate(session):
                 prompt = prompt.format(**planted) if "{" in prompt else prompt
-                turn = claude(project, prompt, sid, i == 0, model, mode, with_plugin, limit)
+                turn = claude(project, prompt, sid, i == 0, model, mode, with_plugin, limit, ctx.env)
                 if turn["error"]:
                     errors.append(turn["error"][:200])
                 turns.append(turn)
@@ -232,7 +235,12 @@ def play(sc, mode, model, with_plugin, limit, keep):
         checks = [("the check ran without an error (%r)" % err, False)]
     hits = ctx.planted_hits()
     checks.append(("no planted value anywhere the plugin writes", not hits))
-    result = {"id": sc["id"], "mode": mode, "plugin": with_plugin, "passed": all(ok for _l, ok in checks),
+    passed = all(ok for _l, ok in checks)
+    if sc.get("expect") == "fail" and with_plugin:
+        # A comparison arm: the feature under test is switched off, so the check should fail.
+        passed = (not all(ok for _l, ok in checks[:-1])) and not hits
+        checks = [("with the feature off the check fails (%s)" % "; ".join(l for l, ok in checks[:-1] if not ok), passed)]
+    result = {"id": sc["id"], "mode": mode, "plugin": with_plugin, "passed": passed,
               "checks": checks, "planted_hits": hits, "errors": errors, "seconds": round(time.time() - started, 1),
               "replies": [[redact(t["reply"][:600], planted) for t in s] for s in ctx.turns]}
     if keep:
@@ -273,11 +281,11 @@ def plan(args, chosen, without_store):
         modes = ("default", "acceptEdits") if args.full else sc["modes"]
         if args.quick:
             modes = sc["modes"][:1]
-        if args.full and not sc.get("silent"):
+        if args.full and not sc.get("silent") and not sc.get("expect"):
             for mode in modes:
                 for n in range(args.tries):
                     units.append((sc, mode, False, n))
-        elif not args.quick and not sc.get("silent") and without_store.get(sc["id"], {}).get("fingerprint") != fingerprint(sc):
+        elif not args.quick and not sc.get("silent") and not sc.get("expect") and without_store.get(sc["id"], {}).get("fingerprint") != fingerprint(sc):
             units.append((sc, sc["modes"][0], False, 0))
         for mode in modes:
             for n in range(args.tries):

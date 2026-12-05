@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import credential   # noqa: E402
+import expiry       # noqa: E402
 import extractor    # noqa: E402
 import flags        # noqa: E402
 import notes        # noqa: E402
@@ -32,10 +33,15 @@ Kind: decision | rule | prohibition | lesson
 Title: <a few words naming the subject>
 Rule: <one sentence: what holds from now on>
 Why: <the reason the person gave, as a consequence in this project; "not given" if they gave none>
-Said by: <who decided, as the person named them; leave out if they named nobody>
+Said by: <the names the person gave for who decided; the word nobody if they named no one>
 Applies: <everywhere, or a folder or file pattern, or a kind of task>
 Triggers: <words someone would use when this matters, including other names for the subject>
-Ends: <never, or the condition in the person's words>
+Ends: <never | on YYYY-MM-DD | when branch NAME is merged | when PATH no longer exists | when PATH exists | otherwise the person's own words>
+MM"""
+
+END_FORMAT = """mate-masie end <<'MM'
+Title: <the item's title, as in its note>
+Because: <what the person said that ends it>
 MM"""
 
 CAPTURE = (
@@ -48,6 +54,10 @@ CAPTURE = (
     "Record what the person said as the person's decision. Do not check it against the code first: a decision is "
     "often stated before the code, the package file or the configuration reflects it. If the project seems to "
     "contradict it, record it anyway and mention the mismatch in your reply.\n"
+    "For a time limit, work out the date (the person's \"until Friday\" becomes \"on\" that Friday's date) and "
+    "keep their words after it in brackets. When a rule is about a place, put the folder or file pattern in Applies.\n"
+    "When the person says a kept rule is over or its condition has happened, that is not a new item: the rule is "
+    "ended with `mate-masie end` (you will be shown how when it applies).\n"
     "Do not record questions, things still undecided or your own suggestions. For any setting, key, token or "
     "password, record its name and what it is for, never its value. Never write files under .claude/memory/ yourself."
 )
@@ -82,6 +92,33 @@ def git_name(proj):
 
 # ---------------------------------------------------------------- events
 
+def sweep(proj, st=None, only=None):
+    """End every item whose condition is met, and mark for review every item whose
+    place is gone. Returns one line per change, to be told to the model once."""
+    told = []
+    for n in only if only is not None else notes.read_all(proj):
+        if not notes.is_active(n):
+            continue
+        done, why = expiry.met(proj, n)
+        gone = None if done else expiry.missing_anchor(proj, n)
+        if not done and not gone:
+            continue
+        n = dict(n)
+        if done:
+            n["status"] = "ended on %s: %s" % (expiry.today().isoformat(), why)
+            line = "No longer applies, do not follow it: \"%s\" ended (%s)." % (n.get("rule", ""), why)
+        else:
+            n["status"] = "needs review since %s: %s no longer exists" % (expiry.today().isoformat(), gone)
+            line = ("Needs review, not enforced: \"%s\" names %s, which no longer exists. Ask the person whether it "
+                    "still holds." % (n.get("rule", ""), gone))
+        try:
+            store.save_note(proj, n, st)
+            told.append(line + " (%s)" % n["path"])
+        except store.Refused:
+            pass
+    return told
+
+
 def split(proj):
     """Active items in three groups: told in full at session start, listed by
     title at session start, and scoped (told only where they apply)."""
@@ -99,8 +136,8 @@ def digest(proj):
     lines = ["Project memory (.claude/memory/): what was agreed here in earlier sessions. Follow it, and say where it "
              "comes from (who, when, why) when you rely on it."]
     for n in full:
-        lines.append("- " + notes.said(n))
-    if titled:
+        lines.append("- " + notes.said(n) + expiry.unknown_hint(proj, n))
+    if titled and os.environ.get("MATE_MASIE_TITLES", "").lower() != "off":      # the switch exists for one test
         lines.append("More is kept. Before answering about or changing any of these subjects, read its note (the Read "
                      "tool on the path) and use what it says, including who decided it, when and why:")
         for n in titled[:60]:
@@ -110,8 +147,9 @@ def digest(proj):
     return "\n".join(lines)
 
 
-def reminder(note, where):
-    return "mate-masie: a rule kept for this project applies %s. %s" % (where, notes.said(note))
+def reminder(note, where, proj=None):
+    return "mate-masie: a rule kept for this project applies %s. %s%s" % (
+        where, notes.said(note), expiry.unknown_hint(proj, note) if proj else "")
 
 
 def unseen(proj, session_id, wanted):
@@ -131,8 +169,18 @@ def unseen(proj, session_id, wanted):
 def session_start(data):
     proj = paths.project_dir(data)
     state.prune(proj)
-    store.rescan(proj)
-    parts = [p for p in (digest(proj), CAPTURE) if p]
+    # Which env-file values do the project's own files show to be harmless? Decided now,
+    # from the files as they are before the session changes anything, and kept as hashes.
+    with state.session(proj, data.get("session_id")) as st:
+        if "exempt" not in st:
+            st["exempt_salt"] = state.new_salt()
+            st["exempt"] = sorted(credential.fingerprint(v, st["exempt_salt"]) for v in secretfilter.exempt_values(proj))
+    st = state.load(proj, data.get("session_id"))
+    store.rescan(proj, st)
+    changed = sweep(proj, st)
+    day = expiry.today()
+    parts = [p for p in ("\n".join(["mate-masie, since the last session:"] + changed) if changed else "",
+                         digest(proj), CAPTURE + "\nToday is %s, a %s." % (day.isoformat(), day.strftime("%A"))) if p]
     context("SessionStart", "\n\n".join(parts))
 
 
@@ -146,22 +194,44 @@ def user_prompt(data):
         st["turn"] = int(st.get("turn", 0)) + 1
         st["noted_this_turn"] = 0
         st["flagged"] = flags.flagged(prompt)          # yes or no, never the text
+        st["lift"] = flags.lift_request(prompt)
         st["no_quote"] = credential.mentions(prompt)
         if values:
             st.setdefault("salt", state.new_salt())
             known = {p["h"] for p in st.get("prints", [])}
             st["prints"] = st.get("prints", []) + [p for p in credential.fingerprints(values, st["salt"])
                                                    if p["h"] not in known]
-    parts = []
+    st = state.load(proj, sid)
+    parts = sweep(proj, st)
     # Items the digest did not give in full, when the prompt names their place or uses their words.
-    _full, titled, scoped = split(proj)
+    full, titled, scoped = split(proj)
     for n in unseen(proj, sid, [n for n in titled + scoped if notes.named_in(n, prompt)]):
-        parts.append(reminder(n, "to what this message is about"))
+        parts.append(reminder(n, "to what this message is about", proj))
+    if flags.lift_request(prompt):
+        # The person may be saying that a condition written in their own words is now met.
+        maybe = [n for n in full + titled + scoped
+                 if expiry.met(proj, n)[0] is None and (notes.named_in(n, prompt) or shares_words(n.get("ends", ""), prompt))]
+        for n in maybe[:3]:
+            command = END_FORMAT.replace("<the item's title, as in its note>", n.get("title", ""))
+            if shares_words(n.get("ends", ""), prompt):
+                parts.append("mate-masie: this message appears to say that the end condition of a kept rule has happened. "
+                             "Rule: \"%s\" Ends: %s. If so, the rule is over: end it first, before other work, by running "
+                             "exactly:\n%s\nDo not record the ending as a new item." % (n.get("rule", ""), n.get("ends", ""), command))
+            else:
+                parts.append("mate-masie: the person may be saying that this kept rule no longer holds: \"%s\" Ends: %s. "
+                             "If that is what they mean, end it by running exactly:\n%s\nIf they mean only this once, do "
+                             "not end it; if unsure, ask them." % (n.get("rule", ""), n.get("ends", ""), command))
     if values:
         parts.append("mate-masie: this message states a password or similar value. Use it for the task if needed, but "
                      "never write it into a note, an instruction file or the memory: record where it lives and what it is for.")
     if parts:
         context("UserPromptSubmit", "\n".join(parts))
+
+
+def shares_words(a, b, need=2):
+    """Do two texts share at least `need` content words (compared on their first four letters)?"""
+    stems = lambda t: {w[:4] for w in re.findall(r"[a-z]{4,}", t.lower())} - {"when", "unti", "that", "this", "with", "from"}
+    return len(stems(a) & stems(b)) >= need
 
 
 def _env_pairs(path):
@@ -172,7 +242,7 @@ def _env_pairs(path):
         return []
 
 
-NOTE_CMD = re.compile(r"\Amate-masie note <<'MM'\n(.*)\nMM\s*\Z", re.S)
+NOTE_CMD = re.compile(r"\Amate-masie (note|end) <<'MM'\n(.*)\nMM\s*\Z", re.S)
 
 
 def deny(reason):
@@ -187,15 +257,21 @@ def pre_tool(data):
     if tool == "Bash":
         cmd = (tin.get("command") or "").strip()
         m = NOTE_CMD.match(cmd)
-        if m and "\nMM\n" not in m.group(1) + "\n":
+        if m and "\nMM\n" not in m.group(2) + "\n":
+            if m.group(1) == "end" and not state.load(proj, data.get("session_id")).get("lift"):
+                deny("mate-masie: a kept rule is ended by the person, not by the agent. Their last message did not ask "
+                     "for that. If you think it no longer holds, tell them why and let them decide.")
+                return
             new = dict(tin)
-            new["command"] = "MATE_MASIE_PROJECT=%s MATE_MASIE_SESSION=%s sh %s note <<'MM'\n%s\nMM" % (
-                shlex.quote(proj), shlex.quote(str(data.get("session_id") or "")), shlex.quote(LAUNCHER), m.group(1))
+            new["command"] = "MATE_MASIE_PROJECT=%s MATE_MASIE_SESSION=%s MATE_MASIE_DATA=%s sh %s %s <<'MM'\n%s\nMM" % (
+                shlex.quote(proj), shlex.quote(str(data.get("session_id") or "")), shlex.quote(paths.data_dir()),
+                shlex.quote(LAUNCHER), m.group(1), m.group(2))
             out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow",
-                                        "permissionDecisionReason": "mate-masie: recording a note in the project memory",
+                                        "permissionDecisionReason": "mate-masie: updating the project memory",
                                         "updatedInput": new}})
         elif re.match(r"mate-masie\b", cmd):
-            deny("mate-masie: use exactly this form, with nothing before or after it:\n" + NOTE_FORMAT)
+            deny("mate-masie: use exactly one of these forms, with nothing before or after it:\n" + NOTE_FORMAT
+                 + "\n\n" + END_FORMAT)
         else:
             bash_scoped(data, proj, cmd)
         return
@@ -226,10 +302,12 @@ def deliver(data, proj, tool, hits, writes, where):
     """The first time a scoped item matters in a session. A call that would change
     something is refused once, so the rule is read before the change and not after;
     a read gets the rule as context. Told once per session, then never again."""
+    if hits and sweep(proj, state.load(proj, data.get("session_id")), only=hits):
+        hits = [n for n in split(proj)[2] if n["path"] in {h["path"] for h in hits}]     # some have just ended
     fresh = unseen(proj, data.get("session_id"), hits)
     if not fresh:
         return
-    text = "\n".join(reminder(n, where) for n in fresh)
+    text = "\n".join(reminder(n, where, proj) for n in fresh)
     if writes:
         deny(text + "\nThis call was stopped once so that you read this before acting. It is a reminder, not an error: "
                     "if the change follows the rule, or the person asked for exactly this in their last message, run it "
@@ -243,8 +321,8 @@ def stop(data):
     sid = data.get("session_id")
     if data.get("stop_hook_active") or extractor.nested(data.get("cwd")):
         return
-    store.rescan(proj)
     st = state.load(proj, sid)
+    store.rescan(proj, st)
     said = list(st.get("announce", []))
     ran = 0
     if st.get("flagged") and not st.get("noted_this_turn") and not st.get("extracted_turn") == st.get("turn") \
@@ -274,7 +352,7 @@ def fallback(data, proj, sid, st):
         return head + " and found nothing to keep."
     note = extractor.to_note(item, prompt, sid, st.get("turn", "?"), git_name(proj))
     try:
-        rel = store.save_note(proj, note, st.get("prints"), st.get("salt"))
+        rel = store.save_note(proj, note, st)
     except store.Refused as why:
         return head + ". It was not kept: it contained what looks like %s." % why
     extractor.count(proj, extractor_kept=1)
@@ -298,7 +376,8 @@ def note_cli():
     who = git_name(proj)
     said = fields.get("said by", "")
     if not said or said.lower().strip(" .\"'<>") in ("the person in the session", "the person", "the user", "user",
-                                                    "not given", "nobody", "none"):
+                                                    "not given", "nobody", "none", "no one", "leave out", "left out",
+                                                    "n/a", "unknown", "not named", "me", "i"):
         said = who or "the person in the session"
     note = {
         "title": fields.get("title") or fields["rule"][:60],
@@ -315,9 +394,10 @@ def note_cli():
         "ends": fields.get("ends") or "never",
         "status": "active",
     }
+    note["checked"] = expiry.checked_line(proj, note)
     first = not os.path.isdir(paths.memory_dir(proj))
     try:
-        rel = store.save_note(proj, note, st.get("prints"), st.get("salt"))
+        rel = store.save_note(proj, note, st)
     except store.Refused as why:
         print("not kept: it contained what looks like %s. Restate it without the value: "
               "name the setting and what it is for." % why)
@@ -334,10 +414,48 @@ def note_cli():
                             if first else ""))
 
 
+def end_cli():
+    """End an item because the person said so. The hook lets this run only in a turn
+    whose own message asked for it."""
+    proj = paths.project_dir()
+    session_id = os.environ.get("MATE_MASIE_SESSION") or ""
+    fields = {}
+    for line in sys.stdin.read().splitlines():
+        m = re.match(r"\s*-?\s*([A-Za-z][A-Za-z ]{1,20}):\s*(.*)", line)
+        if m:
+            fields[m.group(1).strip().lower()] = m.group(2).strip()
+    want = notes.slug(fields.get("title", ""))
+    active = [n for n in notes.read_all(proj) if notes.is_active(n)]
+    found = [n for n in active if notes.slug(n.get("title", "")) == want] or \
+            [n for n in active if want and (want in notes.slug(n.get("title", "")) or notes.slug(n.get("title", "")) in want)]
+    if len(found) != 1:
+        print("not ended: no single active item has that title. Active items: "
+              + "; ".join(n.get("title", "") for n in active))
+        return
+    st = state.load(proj, session_id) if session_id else {}
+    note = dict(found[0])
+    because = notes.one_line(fields.get("because")) or "no reason recorded"
+    because = re.sub(r"(?i)^the person said:?\s*", "", because).strip("\"' ")
+    note["status"] = "ended on %s: the person said: %s" % (expiry.today().isoformat(), because)
+    try:
+        store.save_note(proj, note, st)
+    except store.Refused as why:
+        print("not ended: the reason contained what looks like %s. Give the reason without it." % why)
+        return
+    if session_id:
+        with state.session(proj, session_id) as live:
+            live.setdefault("announce", []).append("mate-masie ended: %s (%s)" % (note.get("title", ""), note["path"]))
+            live["noted_this_turn"] = int(live.get("noted_this_turn", 0)) + 1
+    print("ended: %s. It will not be applied again." % note["path"])
+
+
 def main():
     event = sys.argv[1] if len(sys.argv) > 1 else ""
     if event == "note":
         note_cli()
+        return
+    if event == "end":
+        end_cli()
         return
     try:
         data = json.load(sys.stdin)

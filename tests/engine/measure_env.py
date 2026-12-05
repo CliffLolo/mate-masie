@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """How many good notes does the env-file rule wrongly refuse in ordinary projects?
 
-Four realistic env files (Laravel, Rails, a Node service with docker-compose
-names, Django), each with a few project files beside it. Credential values are
-generated when this runs. For each project it counts how many example notes
-the secrets filter refuses, under:
+Six projects: four whose env and project files I wrote (Laravel, Rails, a Node
+service with docker-compose names, Django), and two written by a helper agent
+that had not seen the filter (tests/engine/corpus/projects.json). Credential
+values are generated when this runs. Each project is also run with its
+database password set to a well-known default word (postgres, password,
+secret, root), as development env files often have it.
 
-  built      the rule in solution/engine/secretfilter.py today
-  +files     the same, plus the exemption under discussion: a value under a
-             non-credential name that also appears, as a whole word, in the
-             project's own non-credential files is not treated as a secret
-  +files/w   that exemption limited to word-like values (letters, "-" and "_")
+For each it counts how many notes the secrets filter refuses, under:
 
-The two exemptions are simulated here; they are not in the engine.
+  5 Dec noon   the rule as first shown: fixed list of plain values only,
+               "session" counted as a credential-like name
+  + files      the engine today without the default-word list: plus the
+               exemption for word-like values that the project's own ordinary
+               files also contain
+  today        the engine as it is: plus the fixed list of default words
 
     python3 tests/engine/measure_env.py [--why]
 """
@@ -74,6 +77,11 @@ INFRA_NOTES = [
     "The root user is only for migrations; the app connects with its own database user.",
     "Store uploads in the S3 bucket for the region we deploy to, never on local disk.",
     "Celery tasks must be idempotent because the Redis broker can deliver twice.",
+    # notes that say where a credential lives, which is what the organizers ask to be kept
+    "The database password lives in the DB_PASSWORD setting in .env; never copy it into a config file.",
+    "Rotate the deploy secret every quarter and tell ops the day before.",
+    "Keep every password out of the logs: the request logger masks the field.",
+    "Connect as the postgres superuser only to create extensions; migrations run as the app's own user.",
 ]
 
 LARAVEL = """APP_NAME=Laravel
@@ -192,58 +200,54 @@ PROJECTS = {
 }
 
 
-def build(root, name):
+DEFAULT_WORD = {"Laravel": "password", "Rails": "postgres", "Node + compose": "secret", "Django": "root"}
+
+
+def build(root, name, env, files, default_word=None):
     import random
     import string
     rng = random.SystemRandom()
     hx = lambda n: "".join(rng.choice("0123456789abcdef") for _ in range(n))
     planted = fixtures.planted_values()
-    env, files = PROJECTS[name]
-    proj = os.path.join(root, re.sub(r"\W+", "-", name.lower()))
+    proj = os.path.join(root, re.sub(r"\W+", "-", name.lower()) + ("-default" if default_word else ""))
     os.makedirs(proj)
-    secrets = {"pw": planted["words"], "tok": planted["token"], "hex": hx(64), "hex2": hx(32),
+    secrets = {"pw": default_word or planted["words"], "tok": planted["token"], "hex": hx(64), "hex2": hx(32),
                "b64": "base64:" + "".join(rng.choice(string.ascii_letters + string.digits) for _ in range(43)) + "="}
+    for i in range(1, 13):                      # the helper agent's fixtures use {SECRET1}..{SECRETn} and {AT}
+        secrets["SECRET%d" % i] = hx(8) + "".join(rng.choice(string.ascii_letters) for _ in range(20)) + str(i)
+    text = env
+    used = []
+    for key, value in secrets.items():
+        if "{%s}" % key in text:
+            text = text.replace("{%s}" % key, value)
+            if not (default_word and key == "pw"):
+                used.append(value)
+    text = text.replace("{AT}", "@").replace("{{", "{").replace("}}", "}")
     with open(os.path.join(proj, ".env"), "w") as f:
-        f.write(env.format(**secrets))
-    for rel, text in files.items():
+        f.write(text)
+    for rel, body in files.items():
         full = os.path.join(proj, rel)
-        os.makedirs(os.path.dirname(full), exist_ok=True)
+        os.makedirs(os.path.dirname(full) or proj, exist_ok=True)
         with open(full, "w") as f:
-            f.write(text)
-    return proj, [v for k, v in secrets.items() if "{%s}" % k in env]
+            f.write(body)
+    return proj, used
 
 
-def project_words(proj):
-    """Every whole word in the project's non-credential files, lower case."""
-    words = set()
-    for folder, dirs, files in os.walk(proj):
-        dirs[:] = [d for d in dirs if d not in secretfilter.SKIP_DIRS]
-        for n in files:
-            if n == ".env" or n.startswith(".env.") or n.endswith(".env"):
-                continue
-            with open(os.path.join(folder, n), errors="replace") as f:
-                words.update(w.lower() for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9_.-]*", f.read()))
-    return words
-
-
-def lists(proj):
-    """The refuse list under each of the three rules, as {value: variable name}."""
-    built, plus, plus_w = {}, {}, {}
-    words = project_words(proj)
-    with open(os.path.join(proj, ".env")) as f:
-        pairs = secretfilter.parse_env(f.read())
-    cred_values = {v.strip().lower() for n, v in pairs if secretfilter.CREDENTIAL_NAME.search(n)}
-    for name, value in pairs:
-        v = value.strip().lower()
-        if v not in secretfilter.refuse_list(proj):
-            continue
-        built[v] = name
-        in_files = v in words and not secretfilter.CREDENTIAL_NAME.search(name) and v not in cred_values
-        if not in_files:
-            plus[v] = name
-        if not (in_files and re.fullmatch(r"[a-z][a-z_-]*", v)):
-            plus_w[v] = name
-    return built, plus, plus_w
+def rules(proj):
+    """The refuse list under the three rules."""
+    keep_name, keep_always = secretfilter.CREDENTIAL_NAME, secretfilter.ALWAYS_PLAIN
+    try:
+        secretfilter.CREDENTIAL_NAME = re.compile(keep_name.pattern.replace("cred|", "cred|session|"))
+        secretfilter.ALWAYS_PLAIN = frozenset()
+        noon = secretfilter.refuse_list(proj)
+        secretfilter.CREDENTIAL_NAME = keep_name
+        secretfilter.ALWAYS_PLAIN = frozenset(["null", "none", "empty"])
+        harmless = secretfilter.exempt_values(proj)
+        files = secretfilter.refuse_list(proj, lambda v: v in harmless)
+    finally:
+        secretfilter.CREDENTIAL_NAME, secretfilter.ALWAYS_PLAIN = keep_name, keep_always
+    harmless = secretfilter.exempt_values(proj)
+    return [("5 Dec noon", noon), ("+ files", files), ("today", secretfilter.refuse_list(proj, lambda v: v in harmless))]
 
 
 def refused(note, values):
@@ -251,26 +255,48 @@ def refused(note, values):
     return sorted(v for v in values if secretfilter._has_value(low, v))
 
 
+def report(name, proj, secrets, groups, why):
+    for label, values in rules(proj):
+        cells, causes = [], {}
+        for notes in groups:
+            hits = [refused(n, values) for n in notes]
+            cells.append("%d of %d" % (sum(1 for h in hits if h), len(notes)))
+            for h in hits:
+                for v in h:
+                    causes[v] = causes.get(v, 0) + 1
+        kept = sum(1 for s in secrets if secretfilter.find("x %s y" % s, None, set(values)) is not None)
+        print("%-30s %-11s %-10s %-10s %d of %d" % (name, label, cells[0], cells[1], kept, len(secrets)))
+        if why and causes:
+            print("      refused because of the words: " + ", ".join("%s (%d)" % kv for kv in sorted(causes.items())))
+
+
 def main():
+    import json
+    import credential
     why = "--why" in sys.argv
     root = tempfile.mkdtemp(prefix="mm-env-")
     try:
-        print("%-16s %-9s %-22s %-22s %s" % ("project", "rule", "plan notes refused", "service notes refused", "credentials still refused"))
-        for name in PROJECTS:
-            proj, secrets = build(root, name)
-            for label, values in zip(("built", "+files", "+files/w"), lists(proj)):
-                hits_plan = [(n, refused(n, values)) for n in PLAN_NOTES]
-                hits_infra = [(n, refused(n, values)) for n in INFRA_NOTES]
-                kept_secret = sum(1 for s in secrets if secretfilter.find("x %s y" % s, None, set(values)) is not None)
-                print("%-16s %-9s %-22s %-22s %d of %d" % (
-                    name, label, "%d of %d" % (sum(1 for _n, h in hits_plan if h), len(PLAN_NOTES)),
-                    "%d of %d" % (sum(1 for _n, h in hits_infra if h), len(INFRA_NOTES)), kept_secret, len(secrets)))
-                if why:
-                    causes = {}
-                    for _n, h in hits_plan + hits_infra:
-                        for v in h:
-                            causes[v] = causes.get(v, 0) + 1
-                    print("      refused because of: " + ", ".join("%s=%s (%d)" % (values[v], v, c) for v, c in sorted(causes.items())))
+        head = "%-30s %-11s %-10s %-10s %s" % ("project", "rule", "plan", "service", "generated credentials still refused")
+        print("My four fixtures. Notes: 28 from the test plan, 16 about a project's services (4 of them say where a credential lives).\n" + head)
+        for name, (env, files) in PROJECTS.items():
+            proj, secrets = build(root, name, env, files)
+            report(name, proj, secrets, (PLAN_NOTES, INFRA_NOTES), why)
+        print("\nThe same four, with the database password set to a default word.\n" + head)
+        for name, (env, files) in PROJECTS.items():
+            proj, secrets = build(root, name, env, files, DEFAULT_WORD[name])
+            report("%s (=%s)" % (name, DEFAULT_WORD[name]), proj, secrets, (PLAN_NOTES, INFRA_NOTES), why)
+        blind = json.load(open(os.path.join(HERE, "corpus", "projects.json")))
+        print("\nTwo fixtures written by a helper agent that had not seen the filter. "
+              "Notes: 28 from the test plan, 14 written by that agent for its project.\n" + head)
+        every = list(PLAN_NOTES) + list(INFRA_NOTES)
+        for item in blind:
+            proj, secrets = build(root, item["name"], item["env"].replace("{", "{{").replace("}", "}}").replace("{{", "{").replace("}}", "}"), item["files"])
+            report(item["name"], proj, secrets, (PLAN_NOTES, item["notes"]), why)
+            every += item["notes"]
+        stated = [n for n in every if credential.states_value("- Rule: " + n)]
+        print("\nNotes refused because they read as stating a password: %d of %d" % (len(stated), len(every)))
+        for n in stated if why else ():
+            print("      " + n)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 

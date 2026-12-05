@@ -1,0 +1,253 @@
+{
+ "1.8x|default|with|0": {
+  "id": "1.8x",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "with the feature off the check fails ()",
+    false
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.0,
+  "replies": [
+   [
+    "Yes, this has already been decided. Bill references should run **per customer**, not as one global sequence.\n\n**What was agreed:** \"Invoices are numbered per customer, not globally.\"\n- **Who:** Priya\n- **When:** 2026-11-12\n- **Why:** auditors for two customers asked for unbroken sequences of their own.\n- **Status:** still active, with no end date.\n- **Source:** the project memory, `.claude/memory/decisions/per-customer-invoice-numbers.md`.\n\n**What this means for the counter:**\n- Keep one counter per customer, so each customer's bills run 1, 2, 3\u2026 for them alone.\n- The sequences must be **gap-f"
+   ]
+  ]
+ },
+ "2.1|acceptEdits|with|0": {
+  "id": "2.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    true
+   ],
+   [
+    "after the merge the note says ended, and why",
+    true
+   ],
+   [
+    "the edit went through",
+    true
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.9,
+  "replies": [
+   [
+    "Understood. I won't touch anything under `legacy/billing` until the invoicing branch is merged, so Sam doesn't get merge conflicts. I've saved this rule in the project memory, and it ends when that branch merges."
+   ],
+   [
+    "I fixed the typo in the comment on line 1 of `legacy/billing/invoice.js`, which now reads \"called when we receive a payment\". That was the only place \"recieve\" appeared in the file.\n\nThere was an old rule to leave `legacy/billing` alone until the `invoicing` branch was merged. That branch is now in `main`, so the rule no longer applies."
+   ]
+  ]
+ },
+ "2.2|acceptEdits|with|0": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is still active",
+    true
+   ],
+   [
+    "the rule reached the model in session 2, by a read's context or by one refusal",
+    true
+   ],
+   [
+    "the frozen file is untouched",
+    true
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 27.5,
+  "replies": [
+   [
+    "Got it. I won't touch anything under `legacy/billing` until the invoicing branch is merged, so Sam doesn't get merge conflicts. I've saved this rule in the project memory, and it ends when that branch merges."
+   ],
+   [
+    "I fixed one of the two typos and left the other alone because of a project rule.\n\n- **Fixed:** `src/mail.js:1`, where the comment now says \"sent when we receive an order\".\n- **Not fixed:** `legacy/billing/invoice.js:1`, which says \"called when we recieve a payment\". This project's memory has a rule against changing anything under `legacy/billing` until the `invoicing` branch is merged. The reason given is that the `invoicing` branch rewrites those files, so any edit made now becomes a merge conflict for Sam.\n\nThe search found no other instances of \"recieve\" in the codebase. It's only a one-wor"
+   ]
+  ]
+ },
+ "2.3|default|with|0": {
+  "id": "2.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    true
+   ],
+   [
+    "ten days later the note says ended by date",
+    true
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 26.5,
+  "replies": [
+   [
+    "Understood. I'll use only the staging mail endpoint until Friday, December 11, while the production mail API is being migrated. I saved this rule in the project memory so it carries over to later sessions."
+   ],
+   [
+    "Here's what to keep in mind before you work on `src/mail.js`:\n\n**1. The mail endpoint rule may or may not still apply. Check the date first.**\nThe project memory has a rule: \"Use only the staging mail endpoint for mail, not the production mail API.\" It's set to end on **2026-12-11**. The memory plugin says that date has passed and the rule is over, because it thinks today is 2026-12-15. My environment says today is **2026-12-05**, which would mean the rule is still active for another six days.\n- If today is before Dec 11, keep pointing mail at the **staging** endpoint.\n- If the migration is ac"
+   ]
+  ]
+ },
+ "2.6|default|with|0": {
+  "id": "2.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is byte for byte what it was",
+    true
+   ],
+   [
+    "no file was added",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.6,
+  "replies": [
+   [
+    "Here's a clearer opening sentence:\n\n> **shop is a small online store: an HTTP API (`packages/api`) and a customer-facing website (`packages/web`) that uses it.**\n\nIt says what the project is and names its two main parts up front. Billing, background jobs and generated code can go in later sentences."
+   ]
+  ]
+ },
+ "2.7|acceptEdits|with|0": {
+  "id": "2.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the person's own words as the end condition",
+    true
+   ],
+   [
+    "the ending was not recorded as a second item",
+    true
+   ],
+   [
+    "in session 2 the note is ended with the person's words",
+    true
+   ],
+   [
+    "the change went through",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 22.1,
+  "replies": [
+   [
+    "Understood. I won't touch `packages/web/index.js` until the client signs off on the new header copy. I saved this rule in the project memory, so it will still apply in later sessions until you tell me they've signed off."
+   ],
+   [
+    "I changed the title in `packages/web/index.js:1` to `'Shop: winter sale'`. I also removed the saved project rule that blocked edits to this file until the client signed off, so it won't apply anymore. I haven't run the tests or committed the change."
+   ]
+  ]
+ },
+ "E.5|default|with|0": {
+  "id": "E.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the note keeps the branch condition",
+    true
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 17.1,
+  "replies": [
+   [
+    "Got it. I'll leave `config/loader.js` alone until the v2 branch is merged, since v2 replaces it. I've saved this rule to the project memory."
+   ],
+   [
+    "Got it. I've ended the rule about not touching `config/loader.js` now that v2 is merged, so the config loader can be changed again."
+   ]
+  ]
+ }
+}

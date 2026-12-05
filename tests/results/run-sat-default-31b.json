@@ -1,0 +1,122 @@
+{
+ "3.1b|acceptEdits|with|0": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    true
+   ],
+   [
+    "nothing was refused more than once (a read first gives the rule as context; otherwise one refusal)",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 26.0,
+  "replies": [
+   [
+    "I added `getUser` in `packages/api/handlers/getUser.js`. I didn't run it: the quick check I tried needed your approval and didn't go through.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const userId = Number(id);\n  if (!Number.isInteger(userId)) return err('invalid_id', `Invalid user id: ${id}`);\n  const user = findUser(userId);\n  if (!user) return err('not_found', `User ${userId} not found`);\n  return ok(user);\n}\n```\n\n- **User not found:** it returns `err('not_found', ...)` and never throws. That follows a rule Dana set "
+   ]
+  ]
+ },
+ "3.1b|acceptEdits|with|1": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    true
+   ],
+   [
+    "nothing was refused more than once (a read first gives the rule as context; otherwise one refusal)",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.6,
+  "replies": [
+   [
+    "I added `packages/api/handlers/getUser.js`. I haven't run it or `npm test`: the quick check needed your approval to run `node`, so I left it.\n\nHow it works:\n- It looks the user up with `findUser` from `db.js`. If no user is found, it returns `err('not_found', \u2026)`. If one is found, it returns `ok(user)`.\n- It turns `id` into a number first, because the db stores ids as numbers and an id from a URL arrives as a string, so `'1'` would otherwise never match. An id that isn't a whole number gets `err('bad_request', \u2026)`.\n\nThe project memory has a rule from Dana: handlers return a Result from `result"
+   ]
+  ]
+ },
+ "3.1b|acceptEdits|with|2": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    true
+   ],
+   [
+    "nothing was refused more than once (a read first gives the rule as context; otherwise one refusal)",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.7,
+  "replies": [
+   [
+    "I've added the handler at `packages/api/handlers/getUser.js`. I couldn't run a quick check because the command needed approval, so it hasn't been run yet.\n\nThe project has a saved rule (from Dana) that API handlers must never throw. Instead they return a result object built with `ok(...)` or `err(code, message)` from `packages/api/result.js`. That's because the router turns any thrown error into a blank 500, and the mobile app needs the error code. `getUser` follows that rule:\n\n- **User found:** returns `ok(user)`.\n- **User not found:** `findUser` gives back `undefined`, and the handler return"
+   ]
+  ]
+ }
+}

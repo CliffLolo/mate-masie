@@ -33,7 +33,8 @@ What changed since 13:38: the organizers confirmed Python, said what counts as a
 | 13:15–13:52 | Docs for the first organizer answers; the spike (111 sessions); the test runner. | **Done.** `docs/spike-results.md`. |
 | 14:15–14:30 | The spine: launcher with the safe Python check, hook dispatcher, the note parser and writer, the single write function with the first secrets filter, the index, session state with locking, typed-password fingerprints, the turn flag. 23 engine tests, on Python 3.15 and 3.9. Six scenarios played on the small model (69 sessions). | **Done.** A note can be written and read back; a planted value cannot be written. |
 | 14:45–15:40 | Your three decisions applied: the plain-values rule on; the value-before-the-word order; the narrower flag; the capture instruction changed after reading the two failed transcripts (re-run: 18 of 18). The env-file measurement. The rest of job 1: recall by trigger words, the title list, the first-write notice. **The fallback extractor, attached, built a day early.** Job 3 in thin form: scoped items out of the digest; context with the prompt; one refusal at the first write; once per session. 35 engine tests. | **Done**, except what the job-close run shows red. |
-| you | Interactive check, steps 1 to 6. One decision: the project-files exemption (design 5). | Answers. |
+| 15:05–15:40 | The project-files exemption with its conditions, the default-word list, the no-stated-credential rule; two blind fixtures from a helper agent; **job 2 (expiry) in thin form, a day early**; the state-folder bug found and fixed. 49 engine tests; 19 scenarios, all green on the small model except the 1.8 comparison. | **Done.** |
+| you | Interactive check, steps 1 to 6. Two decisions: a default password equal to the project's name; keep or cut the title list. | Answers. |
 | rest of Saturday | Fix what the job-close run of jobs 1 and 3 shows; one try of every scenario on the default model; then start job 2 (expiry) from Sunday's list. | Jobs 1 and 3 green. |
 | 21:00 at the latest | `./check`, commit locally. | |
 
@@ -43,10 +44,10 @@ One job per block, each finished only when its first two scenarios pass 3 of 3 i
 
 | When | Job | Minimum that counts |
 |---|---|---|
-| 09:00–11:00 | 2. Expiry, if not started on Saturday: date, branch-merged and path conditions; end at session start; path anchors; no-git fallback. Scenarios 2.1, 2.2, 2.4, E.5. | Green. |
+| 09:00–11:00 | 6. Block, moved up because job 2 is done: guards for commands and paths; break count; deny with the full reason; lift by end condition. Scenarios 6.1, 6.2, 6.4, E.4. | Green. |
 | 11:00–13:00 | 3. Scope, second half: `.claude/rules/<topic>.md` with `paths:` for lasting folder rules, and one home per instruction. Scenarios 3.3, 3.4, 3.5. | Green. |
 | 14:00–16:00 | Spare, or the first half of Monday's secrets block (credential-style JSON files, environment variables). | |
-| 16:00–18:00 | 6. Block | Guards for commands and paths; break count; deny with the full reason; lift by end condition. Scenarios 6.1, 6.2, 6.4, E.4. |
+| 16:00–18:00 | Depth pulled forward from Monday: the complaint-to-guard path (6.9), lifting a block by the person's words (6.5, 6.6). | |
 | 18:00–20:00 | 4. Failures | Failure signature; pairing with a later success; lesson note; first delivery of the known-failing command in the style the spike chose. Scenarios 4.1, 4.3. |
 | 20:00–21:30 | 5. Clean | Topic replacement; in-place rewrite of the recorded line; duplicate refusal; creating `CLAUDE.md` where there is none; every write announced. Scenarios 5.1, 5.2, 5.6, E.3. |
 | 21:30 | `./check`, commit locally. | All six jobs have at least two green scenarios. |

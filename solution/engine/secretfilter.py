@@ -14,7 +14,22 @@ import re
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__"}
 
 # A variable whose name looks like a credential: its value is refused whatever it is.
-CREDENTIAL_NAME = re.compile(r"(?i)(key|token|secret|pass|pwd|auth|cred|cookie|session|signature|private|salt|cert)")
+# ("session" is not in the list: SESSION_DRIVER=file and SESSION_LIFETIME=120 are settings;
+# a session secret has "secret", "key" or "token" in its name.)
+CREDENTIAL_NAME = re.compile(r"(?i)(key|token|secret|pass|pwd|auth|cred|cookie|signature|private|salt|cert)")
+
+# Values that are not secrets under any name, a credential-like one included.
+# First the placeholders that mean "no value". Then the well-known default
+# passwords of local development, which are ordinary words: a project whose env
+# file says POSTGRES_PASSWORD=postgres must still be able to keep "use Postgres,
+# not SQLite". These words may appear in a note; a note may still never *state*
+# a password (store.save_note refuses "the password is ...", whatever the word).
+ALWAYS_PLAIN = frozenset("""
+null none empty nil undefined
+password passwd pass secret changeme change-me change_me
+postgres postgresql mysql mariadb mongo mongodb redis rabbitmq guest
+root admin administrator user username test testing example default docker app demo dev local
+""".split())
 
 # Values that are plainly settings and not secrets. A fixed list, matched whole:
 # environment names, switches and log levels. ("A port or NODE_ENV=production
@@ -31,11 +46,14 @@ SHORTEST = 3      # shorter values than this are not listed (they would match ev
 
 def is_plain(name, value):
     """True when a value from an env file is a plain setting and may appear in a note:
-    its variable's name does not look like a credential, and the value is on the fixed
-    list or is a whole number from 0 to 65535 (a port, a count, a timeout)."""
+    it is a placeholder or a well-known default word (ALWAYS_PLAIN); or its variable's
+    name does not look like a credential and the value is on the fixed list of plain
+    settings, or is a whole number from 0 to 65535 (a port, a count, a timeout)."""
+    v = value.strip().lower()
+    if v in ALWAYS_PLAIN:
+        return True
     if CREDENTIAL_NAME.search(name):
         return False
-    v = value.strip().lower()
     if v in PLAIN_VALUES:
         return True
     return v.isdigit() and len(v) <= 5 and int(v) <= 65535
@@ -71,25 +89,84 @@ def parse_env(text):
     return pairs
 
 
-def refuse_list(proj):
-    """The values that must never be written, read fresh at each use. In memory only."""
-    values = set()
+def env_pairs(proj):
+    """Every (name, value) in the project's env-style files."""
+    pairs = []
     for path in env_files(proj):
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
-                pairs = parse_env(f.read())
+                pairs.extend(parse_env(f.read()))
         except OSError:
             continue
-        for name, value in pairs:
-            v = value.strip()
-            if len(v) < SHORTEST and not CREDENTIAL_NAME.search(name):
-                continue
-            if not v:
-                continue
-            if is_plain(name, v):
-                continue
-            values.add(v.lower())
+    return pairs
+
+
+def refuse_list(proj, exempt=None):
+    """The values that must never be written, read fresh at each use. In memory only.
+    `exempt`, when given, says whether a value was found harmless at session start
+    (see `exempt_values`); without it nothing is exempt beyond the fixed lists."""
+    values = set()
+    for name, value in env_pairs(proj):
+        v = value.strip()
+        if not v or (len(v) < SHORTEST and not CREDENTIAL_NAME.search(name)):
+            continue
+        if is_plain(name, v):
+            continue
+        values.add(v.lower())
+    if exempt:
+        values = {v for v in values if not exempt(v)}
     return values
+
+
+# Files that never count as evidence that a value is harmless.
+_NOT_EVIDENCE = re.compile(r"(?i)(^|/)(\.env(\..*)?|[^/]*\.env|CLAUDE(\.local)?\.md|AGENTS\.md|GEMINI\.md|"
+                           r"[^/]*(secret|credential|service[-_]?account|token|passw)[^/]*|[^/]*\.(pem|key|p12|pfx|jks|keystore)|"
+                           r"id_(rsa|ed25519|ecdsa|dsa)[^/]*|\.netrc|\.npmrc|\.pypirc|\.htpasswd)$")
+_WORDLIKE = re.compile(r"[a-z][a-z_-]*")
+
+
+def evidence_words(proj, file_limit=3000, seconds=1.5):
+    """Every whole word in the project's own ordinary files, lower case. Not counted:
+    env files (example ones included), credential-style files, instruction files, and
+    everything under .claude/ (rules, memory), .git and dependency folders."""
+    import time
+    words, seen, started = set(), 0, time.time()
+    for folder, dirs, files in os.walk(proj):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and d != ".claude"]
+        for name in files:
+            rel = os.path.relpath(os.path.join(folder, name), proj).replace(os.sep, "/")
+            if _NOT_EVIDENCE.search(rel):
+                continue
+            seen += 1
+            if seen > file_limit or time.time() - started > seconds:
+                return words
+            try:
+                full = os.path.join(folder, name)
+                if os.path.getsize(full) > 1000000:
+                    continue
+                with open(full, encoding="utf-8", errors="ignore") as f:
+                    words.update(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z_-]*", f.read()))
+            except OSError:
+                pass
+    return words
+
+
+def exempt_values(proj):
+    """Values from env files that the project's own files show to be harmless: a
+    word-like value (letters, "-" and "_" only) under a name that does not look like a
+    credential, never also found under a credential-like name, that appears as a whole
+    word in an ordinary file of the project. ("Non-secrets can have default values
+    across files where they are invoked", the organizers, 5 Dec.)
+
+    This is computed once, at session start, and remembered for the session, so a
+    value the agent writes into a file during the session cannot exempt itself."""
+    pairs = env_pairs(proj)
+    under_credential = {v.strip().lower() for n, v in pairs if CREDENTIAL_NAME.search(n)}
+    wanted = {v.strip().lower() for n, v in pairs if not CREDENTIAL_NAME.search(n)}
+    wanted = {v for v in wanted if _WORDLIKE.fullmatch(v) and v not in under_credential}
+    if not wanted:
+        return set()
+    return wanted & evidence_words(proj)
 
 
 def _has_value(text_lower, value):

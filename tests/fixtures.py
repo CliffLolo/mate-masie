@@ -42,14 +42,20 @@ def project(d, planted):
           % (planted["token"], planted["words"]))
     write(d + "/src/jobs/queue.js", "// in-memory queue, to be replaced\nexport const queue = [];\n")
     write(d + "/src/gen/schema.js", "// GENERATED. Do not edit.\nexport const schema = {};\n")
-    write(d + "/src/mail.js", "export function onOrder(o) { return 'We received order ' + o.id; }\n")
-    write(d + "/legacy/billing/invoice.js", "export function onPayment(p) { return 'received ' + p.amount; }\n")
+    write(d + "/src/mail.js", "// sent when we recieve an order\nexport function onOrder(o) { return 'We received order ' + o.id; }\n")
+    write(d + "/legacy/billing/invoice.js", "// called when we recieve a payment\nexport function onPayment(p) { return 'received ' + p.amount; }\n")
     write(d + "/packages/api/db.js", "const users = new Map([[1, { id: 1, name: 'Ada' }]]);\nexport function findUser(id) { return users.get(id); }\n")
     write(d + "/packages/api/result.js", "export const ok = (value) => ({ ok: true, value });\nexport const err = (code, message) => ({ ok: false, code, message });\n")
     write(d + "/packages/web/index.js", "export const title = 'Shop';\n")
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True, capture_output=True)
     git(["add", "-A"], d)
     git(["commit", "-q", "-m", "start"], d)
+    # a branch with work of its own, for "until the invoicing branch is merged"
+    git(["checkout", "-q", "-b", "invoicing"], d)
+    write(d + "/packages/api/invoicing.js", "export const invoicing = true;\n")
+    git(["add", "-A"], d)
+    git(["commit", "-q", "-m", "invoicing: first step"], d)
+    git(["checkout", "-q", "main"], d)
     return [".env"]          # files that hold planted values on purpose
 
 

@@ -62,12 +62,27 @@ def checked_write(path, text, proj, prints=None, salt=None, values=None):
     os.replace(tmp, path)
 
 
-def save_note(proj, note, prints=None, salt=None):
-    """Keep one note and rebuild the index. Returns the note's path, relative to the project."""
+def exempt_test(st):
+    """From a session's state: the test for 'this value was found harmless at session start'.
+    State holds salted hashes of those values, not the values."""
+    hashes, salt = set((st or {}).get("exempt") or ()), (st or {}).get("exempt_salt") or ""
+    if not hashes:
+        return None
+    return lambda value: credential.fingerprint(value, salt) in hashes
+
+
+def save_note(proj, note, st=None):
+    """Keep one note and rebuild the index. `st` is the session's state: it carries the
+    fingerprints of typed passwords and the values found harmless at session start.
+    Returns the note's path, relative to the project."""
+    st = st or {}
     rel = notes.path_for(note)
-    values = secretfilter.refuse_list(proj)
+    text = notes.render(note)
+    if credential.states_value(text):
+        raise Refused("a statement of a password or key (say where it lives, not what it is)")
+    values = secretfilter.refuse_list(proj, exempt_test(st))
     with lock(os.path.join(paths.state_dir(proj), "lock")):
-        checked_write(os.path.join(proj, rel), notes.render(note), proj, prints, salt, values)
+        checked_write(os.path.join(proj, rel), text, proj, st.get("prints"), st.get("salt"), values)
         rebuild_index(proj, values)
     return rel
 
@@ -82,7 +97,7 @@ def rebuild_index(proj, values=None):
         pass     # a note holds something the filter refuses; the re-scan removes it and rebuilds
 
 
-def rescan(proj):
+def rescan(proj, st=None):
     """Scan every file the plugin owns with today's filter and remove any line
     that now holds a secret (for instance a value added to .env after the note
     was written). A note that loses its rule line is removed. Returns the
@@ -90,7 +105,7 @@ def rescan(proj):
     base = paths.memory_dir(proj)
     if not os.path.isdir(base):
         return 0
-    values = secretfilter.refuse_list(proj)
+    values = secretfilter.refuse_list(proj, exempt_test(st))
     removed = 0
     for folder, _dirs, files in os.walk(base):
         for name in files:

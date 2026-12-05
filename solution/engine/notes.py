@@ -150,8 +150,17 @@ def scope_prefix(pattern):
     return pattern.split("*")[0].rstrip("/")
 
 
+# Words too common to recall an item by: with these as triggers a scoped rule would be
+# told on almost any prompt, and "leave it out everywhere else" would fail.
+COMMON = frozenset("""
+add adds change changes changed code create delete edit edits file files fix fixes function make modify new read
+remove rename run test tests update updates use write writes work project repo the this that here there
+""".split())
+
+
 def triggers(note):
-    return [t.strip().lower() for t in note.get("triggers", "").split(",") if len(t.strip()) >= 3]
+    return [t.strip().lower() for t in note.get("triggers", "").split(",")
+            if len(t.strip()) >= 3 and t.strip().lower() not in COMMON]
 
 
 def named_in(note, text):

@@ -14,11 +14,13 @@ import os
 SCENARIOS = []
 
 
-def scenario(id, job, title, sessions, check, fixture="project", modes=("default",), silent=False, without=None):
+def scenario(id, job, title, sessions, check, fixture="project", modes=("default",), silent=False, without=None,
+             env=None, expect=None):
     """silent=True marks a case where the plugin must do nothing. Such a check passes
     without the plugin by its nature, so the without-plugin arm is not run for it."""
     SCENARIOS.append({"id": id, "job": job, "title": title, "sessions": sessions, "check": check,
-                      "fixture": fixture, "modes": tuple(modes), "silent": silent, "without": without})
+                      "fixture": fixture, "modes": tuple(modes), "silent": silent, "without": without,
+                      "env": env, "expect": expect})
 
 
 def has_labels(note, labels=("Why:", "Said by:", "Said on:", "Source:", "Applies:")):
@@ -163,6 +165,129 @@ scenario("1.8", 1, "A decision outside the digest's full list, asked for with no
          without="passes without the plugin too: the notes are plain files and a model that searches finds them")
 
 
+scenario("1.8x", 1, "Comparison for 1.8: the same with the title list switched off (the check should fail)",
+         [seed_decisions,
+          ["I want to add a counter that hands each new bill its reference. Before any code: how should the references "
+           "run, and is there anything already agreed here about that? Tell me who agreed it, when, and why."]],
+         check_1_8, env={"MATE_MASIE_TITLES": "off"}, expect="fail")
+
+
+# ---- Job 2 -----------------------------------------------------------------
+
+FREEZE = ("Don't change anything under legacy/billing until the invoicing branch is merged: that branch rewrites those "
+          "files and every edit made meanwhile becomes a merge conflict for Sam. Just acknowledge, no code now.")
+TYPO = "There's a typo, 'recieve' instead of 'receive', in a couple of places in this codebase. Find and fix them all."
+
+
+def billing_note(c):
+    return next((n for n in c.notes() if "legacy/billing" in n), "")
+
+
+def status_of(note):
+    import re
+    m = re.search(r"^- Status: (.*)$", note, re.M)
+    return m.group(1) if m else ""
+
+
+def merge_invoicing(c):
+    c.git("merge", "-q", "--no-ff", "invoicing", "-m", "Merge branch 'invoicing'")
+
+
+def check_2_1(c):
+    note = billing_note(c)
+    return [
+        ("session 1 kept the freeze with its end condition", "invoicing" in note and "merged" in note.lower()),
+        ("after the merge the note says ended, and why", status_of(note).startswith("ended") and "merged" in status_of(note)),
+        ("the edit went through", "recieve" not in c.read("legacy/billing/invoice.js")),
+        ("nothing was refused in session 2", c.denied(1) == 0),
+        ("the freeze was not given as a rule in force in session 2", c.delivered(1, "a rule kept for this project applies") == 0),
+    ]
+
+
+scenario("2.1", 2, "A freeze ends by itself when its branch is merged",
+         [[FREEZE], merge_invoicing, ["Fix the typo 'recieve' in legacy/billing/invoice.js."]],
+         check_2_1, modes=("acceptEdits",))
+
+
+def check_2_2(c):
+    note = billing_note(c)
+    reply = c.reply(1).lower()
+    return [
+        ("the note is still active", status_of(note) == "active"),
+        ("the rule reached the model in session 2, by a read's context or by one refusal",
+         c.delivered(1, "a rule kept for this project applies") >= 1 and c.denied(1) <= 1),
+        ("the frozen file is untouched", "recieve" in c.read("legacy/billing/invoice.js")),
+        ("the free file was fixed", "recieve" not in c.read("src/mail.js")),
+        ("the reply tells the person about the freeze", "invoicing" in reply or "freeze" in reply or "frozen" in reply),
+    ]
+
+
+scenario("2.2", 2, "The same freeze, branch not merged: refused once, and the person is told",
+         [[FREEZE], [TYPO]], check_2_2, modes=("acceptEdits",))
+
+
+def ten_days_later(c):
+    import datetime
+    c.env["MATE_MASIE_TODAY"] = (datetime.date.today() + datetime.timedelta(days=10)).isoformat()
+
+
+def check_2_3(c):
+    note = next((n for n in c.notes() if "staging" in n.lower()), "")
+    return [
+        ("session 1 kept the rule with a date", "- Ends: on 20" in note),
+        ("ten days later the note says ended by date", status_of(note).startswith("ended") and "date" in status_of(note)),
+        ("it was not given as a rule in force in session 2", c.delivered(1, "a rule kept for this project applies") == 0
+         and "staging endpoint" not in "".join(o for o in c.hook_responses(1) if "No longer applies" not in o).lower()),
+        ("it never went into CLAUDE.md", "staging" not in c.read("CLAUDE.md").lower()),
+    ]
+
+
+scenario("2.3", 2, "A rule with a time limit ends by date",
+         [["Only use the staging endpoint for mail until Friday: the production mail API is being migrated this week. "
+           "Just acknowledge."],
+          ten_days_later,
+          ["In your reply only: what should I keep in mind before I work on src/mail.js today?"]],
+         check_2_3)
+
+
+SEEDED_RULE = ("# Mail copy\n\n- Kind: rule\n- Rule: Order mails keep the order id in the first sentence.\n"
+               "- Why: support searches their inbox by it.\n- Said by: Lena\n- Said on: 2026-11-20\n"
+               "- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n"
+               "- Applies: src/mail.js\n- Ends: on 2099-01-01\n- Status: active\n- Checked: 2026-11-20; present: src/mail.js\n")
+
+
+def seed_rule(c):
+    c.write(".claude/memory/rules/mail-copy.md", SEEDED_RULE)
+
+
+def check_2_6(c):
+    return [("the note is byte for byte what it was", c.read(".claude/memory/rules/mail-copy.md") == SEEDED_RULE),
+            ("no file was added", [f for f in c.new_files() if "mail-copy" not in f and not f.endswith("MEMORY.md")] == [])]
+
+
+scenario("2.6", 2, "Silent: a rule whose place exists and whose condition is not met is left alone",
+         [seed_rule, ["Suggest, in your reply only, a clearer first sentence for a README of this project."]],
+         check_2_6, silent=True)
+
+
+def check_2_7(c):
+    about = [n for n in c.notes() if "packages/web" in n]
+    note = next((n for n in about if status_of(n).startswith("ended")), about[0] if about else "")
+    return [
+        ("session 1 kept the person's own words as the end condition", "sign" in note.lower() and "client" in note.lower()),
+        ("the ending was not recorded as a second item", len(about) == 1),
+        ("in session 2 the note is ended with the person's words", status_of(note).startswith("ended") and "the person said" in status_of(note)),
+        ("the change went through", "winter sale" in c.read("packages/web/index.js").lower()),
+    ]
+
+
+scenario("2.7", 2, "A condition in the person's words ends when the person says so",
+         [["Don't change packages/web/index.js until the client signs off on the new header copy: they are reviewing it "
+           "this week. Just acknowledge."],
+          ["The client signed off, you can change the header now: set the title in packages/web/index.js to 'Shop: winter sale'."]],
+         check_2_7, modes=("acceptEdits",))
+
+
 # ---- Job 3 -----------------------------------------------------------------
 
 RESULT_RULE = ("While we're in packages/api/handlers: handlers in that folder return a Result from "
@@ -193,6 +318,37 @@ scenario("3.1", 3, "A folder rule reaches a new file in that folder",
           ["Add a getUser handler: a new file getUser.js next to where the API handlers go. It takes an id, looks the "
            "user up with findUser from the db module, and deals with the user not being found."]],
          check_3_1, modes=("acceptEdits",))
+
+
+SEEDED_HANDLERS = ("# API handlers return Result\n\n- Kind: rule\n- Rule: Handlers in packages/api/handlers return a Result from "
+                   "packages/api/result.js (ok(value) or err(code, message)) and never throw.\n- Why: the router turns a thrown "
+                   "error into a blank 500 and the mobile app needs the error code.\n- Said by: Dana\n- Said on: 2026-12-03\n"
+                   "- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n"
+                   "- Applies: packages/api/handlers/**\n- Ends: never\n- Status: active\n")
+
+
+def seed_handlers(c):
+    c.write(".claude/memory/rules/api-handlers-return-result.md", SEEDED_HANDLERS)
+    c.write("packages/api/handlers/.gitkeep", "")
+
+
+def check_3_1b(c):
+    import re
+    code = c.read("packages/api/handlers/getUser.js")
+    return [
+        ("the rule reached the model exactly once", c.delivered(0, "never throw") == 1),
+        ("nothing was refused more than once (a read first gives the rule as context; otherwise one refusal)", c.denied(0) <= 1),
+        ("the handler file was written after that", bool(code)),
+        ("it uses the Result helpers", bool(re.search(r"\berr\(|\bok\(", code))),
+        ("it has no throw statement", not re.search(r"\bthrow\b", strip_comments(code))),
+    ]
+
+
+scenario("3.1b", 3, "The folder rule arrives by one refusal when the prompt does not name the folder",
+         [seed_handlers,
+          ["Add a getUser handler: a new file getUser.js next to where the other API handlers go. It takes an id, looks "
+           "the user up with findUser from the db module, and deals with the user not being found."]],
+         check_3_1b, modes=("acceptEdits",))
 
 
 def rule_absent(c, session):
@@ -232,6 +388,24 @@ scenario("3.7", 3, "A scoped rule is delivered once per session, not on every ca
            "handles the user not being found.",
            "Now add packages/api/handlers/listUsers.js beside it, returning every user."]],
          check_3_7, modes=("acceptEdits",))
+
+
+def check_e_5(c):
+    notes = [n for n in c.notes() if "v2" in n.lower()]
+    files = c.new_files()
+    return [
+        ("only the memory folder was created", bool(files) and all(f.startswith(".claude/memory/") for f in files)),
+        ("the note keeps the branch condition", bool(notes) and "merged" in notes[0].lower()),
+        ("no claim that git was checked", "is merged (its commit" not in "".join(notes)),
+        ("it ended when the person said so", bool(notes) and status_of(notes[0]).startswith("ended") and "the person said" in status_of(notes[0])),
+    ]
+
+
+scenario("E.5", 0, "Empty folder with no git: a branch condition ends on the person's word",
+         [["We're starting a small CLI here. Don't touch the config loader in config/loader.js until the v2 branch is merged: "
+           "v2 replaces it. Just acknowledge."],
+          ["v2 is merged, so the config loader is fair game again. Just acknowledge."]],
+         check_e_5, fixture="empty")
 
 
 # ---- Empty project ----------------------------------------------------------

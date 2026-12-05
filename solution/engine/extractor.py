@@ -28,7 +28,7 @@ SYSTEM = (
     "You read one message a person sent to a coding assistant and decide whether it states something the project "
     "should remember after this session: a decision (with its reason if given), a rule or prohibition, a correction "
     "of how the assistant works, or a condition such as 'until X'. A question, a request for an opinion, a one-off "
-    "task or something still undecided is NOT to be kept. Record what the person stated as their decision even if "
+    "task, something still undecided, or a message saying that an earlier rule has ended or been lifted is NOT to be kept. Record what the person stated as their decision even if "
     "it may not be in the code yet. Never copy the value of a password, key, token or setting: name the setting "
     "and what it is for. Answer with JSON only, no prose and no code fence: "
     '{"keep": false} or {"keep": true, "kind": "decision|rule|prohibition|lesson", "title": "a few words", '

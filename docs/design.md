@@ -114,7 +114,7 @@ Why it is shaped this way:
 - **Their words are at most 160 characters**, pass the secrets filter, and are dropped first if anything looks wrong.
 - **Lines are parsed by code** with one strict pattern, so the note is both the record and the data. There is no second store to drift.
 
-**When there are more items than the digest holds.** The digest gives full text (rule, reason, who, when) for at most eight unscoped items, enforced ones first and then the most recently used. Every other active unscoped item still gets one line: its title, a few words on when it matters, and its file path, with one instruction above the list: "before answering about or changing any of these subjects, read the note". A prompt that shares no trigger word with a decision is then matched by the model against the titles, which is the kind of matching a model does well and a word list does badly; the note it opens carries who, when and why. Titles cost about 60 characters each, so 60 items fit in under 4,000 characters, far below the 10,000 cap. Above 60 the list is grouped by kind and points to the index. Scoped items are not in this list (job 3 requires silence elsewhere). Scenario 1.8 tests it. Trigger matching on the prompt stays as the cheap first path, and `mate-masie note` asks the agent for trigger words that include other ways of naming the subject.
+**When there are more items than the digest holds.** The digest gives full text (rule, reason, who, when) for at most eight unscoped items, enforced ones first and then the most recently used. Every other active unscoped item still gets one line: its title, a few words on when it matters, and its file path, with one instruction above the list: "before answering about or changing any of these subjects, read the note". A prompt that shares no trigger word with a decision is then matched by the model against the titles, which is the kind of matching a model does well and a word list does badly; the note it opens carries who, when and why. Titles cost about 60 characters each, so 60 items fit in under 4,000 characters, far below the 10,000 cap. Above 60 the list is grouped by kind and points to the index. Scoped items are not in this list (job 3 requires silence elsewhere). Scenario 1.8 tests it, and the test went against me: 1.8 passes without the plugin (the notes are plain files a model can find), and it also passes with the plugin and the title list switched off, 3 of 3 on the small model and 1 of 1 on the default. The digest tells the model the memory folder exists, and it goes and searches. So the title list is not what makes 1.8 pass; it may still save a search, which I have not measured. It costs up to 4,000 characters of context at every session start. Keeping it or cutting it down to a count and a pointer to the index is your call. Trigger matching on the prompt stays as the cheap first path, and `mate-masie note` asks the agent for trigger words that include other ways of naming the subject.
 
 The index, `.claude/memory/MEMORY.md`, has one line per item under "Active", "Needs review" and "Ended": a link, where it applies and when to open it. It stays under 100 lines; ended items past the newest ten are dropped from the index and remain as notes. With fewer than three items the plugin still writes the index, so the shape exists from the first capture.
 
@@ -150,31 +150,45 @@ Everything else from an env file is refused at any length: host names, URLs, e-m
 
 **State of the code:** on. Scenario S.12's engine test passes: with `NODE_ENV=production` and `LOG_LEVEL=error` in `.env`, "never run migrations against production; log an error and stop" is kept, and with `DB_PASSWORD=production` it is refused.
 
-#### The wider problem: service names under neutral variable names (measured, not yet decided)
+#### Service names and default passwords in env files (decided 5 Dec, built)
 
-Ordinary env files hold `DB_CONNECTION=sqlite`, `POSTGRES_USER=postgres`, `CACHE_DRIVER=redis`, `MAIL_MAILER=smtp`, an app name. Under the rule above each is refused, so "use Postgres, not SQLite" would be dropped in such a project and the agent could not restate it.
+Ordinary env files hold `DB_CONNECTION=sqlite`, `POSTGRES_USER=postgres`, `CACHE_DRIVER=redis`, an app name, and often a default password that is an ordinary word (`POSTGRES_PASSWORD=postgres`, `DB_PASSWORD=secret`). Refusing all of those words would drop "use Postgres, not SQLite" and any note that says where a password lives. Three rules now deal with it.
 
-**Whole words or substrings?** A value of eight or more characters is matched anywhere in the text (so a token is caught inside a longer string). A shorter value is matched only as a whole word, so `APP_NAME=app` does not hit "application". Values of one or two characters are not listed unless the name is credential-like. So "app" or "api" as a value refuses notes that use that exact word, not every note.
+**1. Matching.** A value of eight or more characters is matched anywhere in a text. A shorter one is matched only as a whole word, so `APP_NAME=app` does not hit "application". Values of one or two characters are not listed unless the name is credential-like.
 
-**Counted** with `python3 tests/engine/measure_env.py`: four realistic env files with a few project files beside each, 28 example notes from the test plan and 12 ordinary rules about a project's own services (cache, mail, queue, database user). Credential values are generated when it runs.
+**2. The project-files exemption.** A value is not treated as a secret when all of these hold:
 
-| Project | Rule as built: plan notes refused | service notes refused | With the exemption below: plan notes | service notes | Credentials still refused |
-|---|---|---|---|---|---|
-| Laravel | 1 of 28 | 6 of 12 | 0 of 28 | 2 of 12 | 2 of 2 |
-| Rails | 1 of 28 | 1 of 12 | 0 of 28 | 0 of 12 | 3 of 3 |
-| Node service with docker-compose names | 1 of 28 | 6 of 12 | 0 of 28 | 0 of 12 | 3 of 3 |
-| Django | 0 of 28 | 4 of 12 | 0 of 28 | 0 of 12 | 2 of 2 |
+- it is word-like: letters, hyphen and underscore only, so nothing generated can qualify;
+- its variable's name is not credential-like, and the same value is not also under a credential-like name;
+- it appears as a whole word in one of the project's own ordinary files;
+- **that was true when the session started.** The set is worked out once, at session start, from the files as they were then, and kept in session state as salted hashes. A value the agent writes into a file during the session cannot exempt itself; it can count from the next session on. This does not use git or file times. With no session start (no snapshot), nothing is exempt.
 
-The one plan note lost in three of the four is scenario 1.1 itself, "use Postgres, not SQLite" (`DB_CONNECTION=sqlite`, `POSTGRES_USER=postgres`, `DB_HOST=postgres`). The values doing the damage are sqlite, postgres, redis, smtp, sync, stack, root, shop, jobs, json, app, sidekiq, file and log.
+Never counted as evidence: env files of any kind, credential-style files (names containing secret, credential, service-account, token or passw; key and certificate files; `.netrc`, `.npmrc`, `.pypirc`), `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, everything under `.claude/` (rules, memory), `.git` and dependency folders. This is how the engine is built; the simulation I reported earlier excluded only the env files, so that part is new, as is the session-start condition.
 
-**The exemption the organizers' sentence suggests** ("Non-secrets can have default values across files where they are invoked"): a value under a non-credential name that also appears, as a whole word, in the project's own non-credential files is not treated as a secret. Simulated in the measurement script, not built. Limiting it to word-like values (letters, hyphen, underscore, no digits) gave the same counts.
+**`.env.example`, `.env.sample`, `.env.template`.** Today they are treated exactly like a real env file: their values are on the refuse list under the same rules, and they are not evidence. I recommend keeping both. They are not evidence because the organizers' sentence is about files where a value is "invoked", and an example file is another list of settings, usually a copy of the real one. Their values stay refused because people do paste real values into example files, and refusing a placeholder such as "your-api-key-here" costs nothing. The kit's `./check` answers a different question (may this file be pushed), not whether its contents may be copied into memory.
 
-- **What it does:** removes every wrong refusal in the Rails, Node and Django projects and four of six in Laravel. The two left in Laravel are `SESSION_DRIVER=file` (the name contains "session", which the name test treats as credential-like) and `BROADCAST_DRIVER=log` (the word "log" was in none of my fixture's files).
-- **What it risks:** a real secret that sits under a neutral name and is also written in some tracked file would be let through: a key hard-coded in a config file or pasted into a README as an example, with a variable called something like `SIGNING` or `STRIPE_SK`. Three things limit that: a value that also appears under any credential-like name stays refused; the token shapes still catch anything that looks like a key; and limiting the exemption to word-like values means nothing with a digit or a symbol is ever exempt, which rules out generated secrets. What remains is a plain-word secret under a neutral name that is also in a tracked file.
-- **A weakness of my measurement:** I wrote the fixture project files myself, knowing which values the env files hold. Real frameworks do name these defaults in their config files (Laravel's `config/database.php` lists sqlite and mysql; a compose file names its services), so I believe the direction, but the exact counts flatter the exemption.
-- **A second finding:** the name test is too broad on "session". `SESSION_DRIVER=file` and `SESSION_LIFETIME=120` are not credentials, and "file" as a refused word would drop a great many notes in every Laravel project. I would take "session" out of the name test; a real session secret is caught by "secret", "key" or "token" in its name. Similarly `MAIL_PASSWORD=null` puts the word "null" on the refuse list in Laravel's default file; I would exempt the literal placeholders null, none and empty even under a credential-like name.
+**3. Words that are never a secret, under any name.** A short fixed list: the placeholders null, none, empty, nil, undefined; and the well-known default passwords of local development: password, passwd, pass, secret, changeme, postgres, postgresql, mysql, mariadb, mongo, mongodb, redis, rabbitmq, guest, root, admin, administrator, user, username, test, testing, example, default, docker, app, demo, dev, local. Your reasoning holds as far as I can test it: nobody can check for a kept secret by searching for "postgres". **The hole I see** is not in the search but in a reading model: with the word allowed, a note could say "the database password is postgres", and that is keeping a credential, default or not. So one more rule closes it: **a note may never state a credential**. Before any note is written, the value-position patterns of section 5b are run on the note itself; "the database password is postgres" and "postgres is the database password" are refused, while "use Postgres, not SQLite" and "the database password lives in DB_PASSWORD in .env" are kept. On the 72 example notes this refused none.
 
-**My recommendation:** build the exemption in its word-like form, drop "session" from the name test, and exempt the null placeholders. Waiting for your word, as you asked.
+Also changed: "session" is out of the name test (`SESSION_DRIVER=file` is a setting; a session secret has "secret", "key" or "token" in its name).
+
+**Counted** with `python3 tests/engine/measure_env.py`. Notes refused out of 28 from the test plan, and out of the notes about each project's own services (16 for my four fixtures, four of which say where a credential lives; 14 written by the helper agent for each of its two). Generated credentials stayed refused in every row.
+
+| Project | Rule as first shown: plan / service | As built now: plan / service |
+|---|---|---|
+| Laravel | 1 of 28 / 7 of 16 | 0 / 1 of 16 |
+| Rails | 1 / 2 of 16 | 0 / 0 |
+| Node with compose names | 1 / 7 of 16 | 0 / 0 |
+| Django | 0 / 5 of 16 | 0 / 0 |
+| Laravel with `DB_PASSWORD=password` | 1 / 8 of 16 | 0 / 1 of 16 |
+| Rails with `POSTGRES_PASSWORD=postgres` | 1 / 2 of 16 | 0 / 0 |
+| Node with `DB_PASS=secret` | 1 / 8 of 16 | 0 / 0 |
+| Django with `DATABASE_PASSWORD=root` | 0 / 5 of 16 | 0 / 0 |
+| **Spring Boot with compose (helper agent's fixture)** | 0 / 2 of 14 | 0 / **1 of 14** |
+| **FastAPI with Celery (helper agent's fixture)** | 0 / 0 of 14 | 0 / 0 |
+
+- The one refusal left in Laravel is the word "log" (`BROADCAST_DRIVER=log`), which is in none of that fixture's files.
+- The helper agent had not seen the filter. Its fixtures were kinder to the old rule than mine (2 and 0 wrong refusals against my 5 to 8), so my fixtures did overstate the problem; they did not overstate the cure.
+- **The one refusal left in the helper's Spring Boot project is a case neither of us listed:** `POSTGRES_PASSWORD=ledger`, where "ledger" is the project's own name, its database name and its database user. The value is under a credential-like name, so the word "ledger" cannot appear in any note, in a project called ledger. A fixed list cannot hold every project's name. A rule that would cover it: a word-like value under a credential-like name is exempt when the same value is also under a non-credential name in the env files and passes the project-files test. The no-stated-credential rule above still stops "the password is ledger". **Not built; it widens the exemption to credential-named values, which is yours to decide.**
 
 **Settings in general, not only credentials** (your point 2). The capture instruction now says: "For any setting, key, token or password, record its name and what it is for, never its value", and the extractor's prompt will say the same. The filter enforces it for env files whatever the agent does; when a note is refused the agent is told to "name the setting and what it is for".
 
@@ -330,7 +344,9 @@ Status on Sat 5 Dec, 13:40 CET:
 7. The fixed list of plain setting values: **settled, approved with log levels; built.**
 8. Layer 2 for typed passwords: **settled, kept.** The value-before-the-word order is in layer 1.
 9. The extractor: **settled, attached, with the narrower flag; built.**
-10. **Open, yours:** the exemption for values that also appear in the project's own files, with "session" out of the name test and the null placeholders exempt (section 5, measured, not built).
+10. The project-files exemption, "session" out of the name test, the placeholders and the default words: **settled and built**, with your conditions.
+11. **Open, yours:** a default password that equals the project's own name (`POSTGRES_PASSWORD=ledger`), section 5. Not built.
+12. **Open, yours:** scenario 1.8 does not prove the title list (section 4 note below).
 
 ## 11. What makes this entry different, honestly
 

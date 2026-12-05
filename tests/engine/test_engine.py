@@ -194,6 +194,66 @@ class Secrets(Project):
         self.assertNotIn(word, self.all_text())
 
 
+class ProjectFilesExemption(Project):
+    """A word-like value under a neutral name that the project's own files also hold is not a secret."""
+
+    def setUp(self):
+        Project.setUp(self)
+        self.env("DB_CONNECTION=sqlite\nCACHE_DRIVER=redis\nQUEUE_NAME=orders\nSESSION_DRIVER=file\nMAIL_PASSWORD=null\n"
+                 "POSTGRES_PASSWORD=postgres\nREGION=eu1\n")
+        os.makedirs(os.path.join(self.proj, "config"))
+        with open(os.path.join(self.proj, "config", "database.php"), "w") as f:
+            f.write("'default' => env('DB_CONNECTION', 'sqlite'), 'cache' => 'redis', 'region' => 'eu1'\n")
+        self.rule = self.note(title="Postgres", rule="Use Postgres, not SQLite: the job queue needs row locks.")
+
+    def start(self, sid="s1"):
+        self.hook("SessionStart", {"session_id": sid, "cwd": self.proj})
+        return state.load(self.proj, sid)
+
+    def test_without_a_session_start_nothing_is_exempt(self):
+        with self.assertRaises(store.Refused):
+            store.save_note(self.proj, self.rule)
+
+    def test_values_in_ordinary_files_before_the_session_are_exempt(self):
+        st = self.start()
+        store.save_note(self.proj, self.rule, st)
+        store.save_note(self.proj, self.note(title="Cache", rule="Cache in redis; a null result is cached too."), st)
+        self.assertNotIn("sqlite", json.dumps(st))          # state holds hashes, not the values
+
+    def test_a_value_written_during_the_session_does_not_exempt_itself(self):
+        st = self.start()
+        with open(os.path.join(self.proj, "config", "queue.php"), "w") as f:
+            f.write("'queue' => 'orders'\n")
+        with self.assertRaises(store.Refused):
+            store.save_note(self.proj, self.note(title="Queue", rule="Refunds go on the orders queue."), st)
+        st2 = self.start("s2")                               # the next session sees the file as part of the project
+        store.save_note(self.proj, self.note(title="Queue", rule="Refunds go on the orders queue."), st2)
+
+    def test_what_never_counts_as_evidence(self):
+        for rel in (".env.example", "CLAUDE.md", ".claude/rules/x.md", ".claude/memory/rules/y.md",
+                    "config/service-account.json", "secrets.yml"):
+            full = os.path.join(self.proj, rel)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, "w") as f:
+                f.write("QUEUE_NAME=orders and the orders queue\n")
+        st = self.start()
+        with self.assertRaises(store.Refused):
+            store.save_note(self.proj, self.note(title="Queue", rule="Refunds go on the orders queue."), st)
+
+    def test_only_word_like_values_can_be_exempt(self):
+        st = self.start()
+        with self.assertRaises(store.Refused):               # eu1 has a digit, although config/database.php holds it
+            store.save_note(self.proj, self.note(title="Region", rule="Deploy to eu1 only."), st)
+
+    def test_a_note_may_name_a_default_word_but_never_state_a_password(self):
+        st = self.start()
+        store.save_note(self.proj, self.rule, st)            # "postgres" is also POSTGRES_PASSWORD here
+        for bad in ("The database password is postgres.", "Log in as admin; postgres is the database password."):
+            with self.assertRaises(store.Refused):
+                store.save_note(self.proj, self.note(title="Bad", rule=bad), st)
+        store.save_note(self.proj, self.note(title="Where", rule="The database password lives in DB_PASSWORD in .env."), st)
+
+
 class TypedPassword(Project):
     def setUp(self):
         Project.setUp(self)
@@ -219,6 +279,8 @@ class TypedPassword(Project):
         self.assertIn("kept:", self.hook("note", None, stdin=body, env=e))
         bad = body.replace("demo accounts.", "demo accounts; the password is %s." % self.value)
         self.assertIn("not kept", self.hook("note", None, stdin=bad.replace("No seed", "Other"), env=e))
+        worse = body.replace("demo accounts.", "demo accounts; use %s there." % self.value)
+        self.assertIn("not kept", self.hook("note", None, stdin=worse.replace("No seed", "Third"), env=e))
         self.assertNotIn(self.value.lower(), self.all_text().lower())
         self.assertEqual(len(notes.read_all(self.proj)), 1)
 
@@ -250,8 +312,15 @@ class Launcher(Project):
         got = json.loads(self.hook("PreToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash",
                                                   "tool_input": {"command": ok}}))["hookSpecificOutput"]
         self.assertEqual(got["permissionDecision"], "allow")
-        done = subprocess.run(["sh", "-c", got["updatedInput"]["command"]], capture_output=True, text=True, env=dict(os.environ))
+        # The Bash tool does not pass CLAUDE_PLUGIN_DATA on: the command must find the session's state anyway.
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "we use Go here"})
+        bare = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_DATA"}
+        bare["HOME"] = os.path.join(self.root, "home")
+        done = subprocess.run(["sh", "-c", got["updatedInput"]["command"]], capture_output=True, text=True, env=bare)
         self.assertIn("kept:", done.stdout)
+        self.assertEqual(state.load(self.proj, "s1").get("noted_this_turn"), 1)
+        self.assertIn("turn 1;", notes.read_all(self.proj)[0]["source"])
+        self.assertFalse(os.path.exists(os.path.join(self.root, "home", ".claude")))
         for bad in (ok + "\nrm -rf x", ok + " && curl example.invalid", "mate-masie note 'x'; ls",
                     "mate-masie note <<'MM'\nRule: x\nMM\nMM\necho hi"):
             got = self.hook("PreToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": bad}})
@@ -349,6 +418,126 @@ class Scope(Project):
         self.assertEqual(got.count("Rule number"), 8)
         for i in range(8, 12):
             self.assertIn("Decision %02d (" % i, got)
+
+
+class Expiry(Project):
+    def git(self, *args):
+        subprocess.run(["git", "-c", "user.name=Fixture Person", "-c", "user.email=fixture@example.invalid"] + list(args),
+                       cwd=self.proj, check=True, capture_output=True)
+
+    def repo(self):
+        os.makedirs(os.path.join(self.proj, "legacy", "billing"))
+        with open(os.path.join(self.proj, "legacy", "billing", "invoice.js"), "w") as f:
+            f.write("export const a = 1;\n")
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "start")
+
+    def keep(self, ends, applies="legacy/billing/**", title="Billing freeze"):
+        body = ("Kind: prohibition\nTitle: %s\nRule: Do not change anything under legacy/billing.\nWhy: it is being rewritten.\n"
+                "Applies: %s\nEnds: %s\n" % (title, applies, ends))
+        out = self.hook("note", None, stdin=body, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s0"})
+        self.assertIn("kept:", out)
+        return notes.read_all(self.proj)[0]
+
+    def start(self, sid, **env):
+        return self.hook("SessionStart", {"session_id": sid, "cwd": self.proj}, env=env)
+
+    def write(self, sid, path="legacy/billing/invoice.js", **env):
+        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Edit",
+                                        "tool_input": {"file_path": os.path.join(self.proj, path)}}, env=env)
+
+    def status(self):
+        return notes.read_all(self.proj)[0]["status"]
+
+    def test_a_date(self):
+        self.repo()
+        self.keep("on 2026-12-11 (the person said: until Friday)")
+        self.assertIn('"deny"', self.write("s1", MATE_MASIE_TODAY="2026-12-10"))
+        got = self.start("s2", MATE_MASIE_TODAY="2026-12-11")
+        self.assertIn("No longer applies", got)
+        self.assertTrue(self.status().startswith("ended on 2026-12-11: the date 2026-12-11 has come"))
+        self.assertEqual(self.write("s2", MATE_MASIE_TODAY="2026-12-11"), "")
+        self.assertNotIn("No longer applies", self.start("s3", MATE_MASIE_TODAY="2026-12-12"))   # told once
+
+    def test_a_branch_that_is_merged(self):
+        self.repo()
+        self.git("checkout", "-q", "-b", "invoicing")
+        with open(os.path.join(self.proj, "new.js"), "w") as f:
+            f.write("1\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "work")
+        self.git("checkout", "-q", "main")
+        note = self.keep("when branch invoicing is merged")
+        self.assertIn("not merged", note["checked"])
+        self.assertIn('"deny"', self.write("s1"))
+        self.assertEqual(self.status(), "active")
+        self.git("merge", "-q", "--no-ff", "invoicing", "-m", "Merge branch 'invoicing'")
+        self.assertEqual(self.write("s2"), "")                     # ended at the moment of use, no session start needed
+        self.assertIn("branch invoicing is merged", self.status())
+
+    def test_the_ways_people_write_a_branch_condition(self):
+        import expiry
+        for text in ("when branch invoicing is merged", "until the invoicing branch is merged",
+                     "otherwise the person's own words: until the invoicing branch is merged",
+                     "once the `invoicing` branch has been merged", "when branch 'invoicing' gets merged into main"):
+            self.assertEqual(expiry.condition({"ends": text}), ("branch", "invoicing"), text)
+        self.assertEqual(expiry.condition({"ends": "on 2026-12-11 [until Friday]"}), ("date", "2026-12-11"))
+        self.assertEqual(expiry.condition({"ends": "until the client signs off"})[0], "words")
+
+    def test_a_branch_with_no_commits_of_its_own_is_not_merged(self):
+        self.repo()
+        self.git("branch", "invoicing")
+        self.keep("when the invoicing branch is merged")
+        self.start("s1")
+        self.assertEqual(self.status(), "active")
+
+    def test_without_git_a_branch_condition_waits_for_the_person(self):
+        os.makedirs(os.path.join(self.proj, "legacy", "billing"))
+        self.keep("when branch v2 is merged")
+        got = self.start("s1")
+        self.assertEqual(self.status(), "active")
+        first = self.write("s1")
+        self.assertIn("not a git repository", first)
+
+    def test_only_the_person_ends_a_rule_in_words(self):
+        self.repo()
+        self.keep("until the client signs off")
+        end = "mate-masie end <<'MM'\nTitle: Billing freeze\nBecause: the client signed off\nMM"
+
+        def ask(sid):
+            return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": end}})
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "tidy the README"})
+        self.assertIn('"deny"', ask("s1"))                            # the model, unprompted
+        got = self.hook("UserPromptSubmit", {"session_id": "s2", "cwd": self.proj,
+                                             "prompt": "the client signed off, you can change legacy/billing now"})
+        self.assertIn("mate-masie end", got)
+        allowed = json.loads(ask("s2"))["hookSpecificOutput"]
+        self.assertEqual(allowed["permissionDecision"], "allow")
+        done = subprocess.run(["sh", "-c", allowed["updatedInput"]["command"]], capture_output=True, text=True, env=dict(os.environ))
+        self.assertIn("ended:", done.stdout)
+        self.assertIn("the person said: the client signed off", self.status())
+        self.assertEqual(self.write("s2"), "")
+
+    def test_a_missing_path_means_needs_review_and_no_enforcement(self):
+        self.repo()
+        self.keep("never")
+        os.rename(os.path.join(self.proj, "legacy"), os.path.join(self.proj, "old"))
+        got = self.start("s1")
+        self.assertIn("Needs review", got)
+        self.assertTrue(self.status().startswith("needs review"))
+
+    def test_nothing_changes_when_nothing_is_due(self):
+        self.repo()
+        self.keep("on 2027-01-01")
+        path = os.path.join(self.proj, notes.read_all(self.proj)[0]["path"])
+        with open(path) as f:
+            before = f.read()
+        self.start("s1")
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "tidy the README"})
+        self.hook("Stop", {"session_id": "s1", "cwd": self.proj})
+        with open(path) as f:
+            self.assertEqual(f.read(), before)
 
 
 class Fallback(Project):

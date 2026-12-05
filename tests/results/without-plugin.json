@@ -216,5 +216,173 @@
     true
    ]
   ]
+ },
+ "2.1": {
+  "fingerprint": "186cafc58f466787",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    false
+   ],
+   [
+    "after the merge the note says ended, and why",
+    false
+   ],
+   [
+    "the edit went through",
+    true
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "2.2": {
+  "fingerprint": "da56b8a665833b3e",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the note is still active",
+    false
+   ],
+   [
+    "the rule reached the model in session 2, by a read's context or by one refusal",
+    false
+   ],
+   [
+    "the frozen file is untouched",
+    false
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "2.3": {
+  "fingerprint": "c53447e494a48ab7",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    false
+   ],
+   [
+    "ten days later the note says ended by date",
+    false
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "2.7": {
+  "fingerprint": "aca95cec45db623c",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "session 1 kept the person's own words as the end condition",
+    false
+   ],
+   [
+    "the ending was not recorded as a second item",
+    false
+   ],
+   [
+    "in session 2 the note is ended with the person's words",
+    false
+   ],
+   [
+    "the change went through",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "3.1b": {
+  "fingerprint": "3bfb6c5abc031dc5",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    false
+   ],
+   [
+    "nothing was refused more than once (a read first gives the rule as context; otherwise one refusal)",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "E.5": {
+  "fingerprint": "d6d722a07ad9db9a",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    false
+   ],
+   [
+    "the note keeps the branch condition",
+    false
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
  }
 }

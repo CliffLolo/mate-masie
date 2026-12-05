@@ -1,0 +1,1102 @@
+{
+ "1.8x|default|with|0": {
+  "id": "1.8x",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "with the feature off the check fails ()",
+    false
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.5,
+  "replies": [
+   [
+    "**Yes, something is already agreed, and it changes your design.** Invoices are numbered per customer, not globally.\n\n- **Decision:** \"Invoices are numbered per customer, not globally.\" (`.claude/memory/decisions/per-customer-invoice-numbers.md`)\n- **Who:** Priya\n- **When:** 2026-11-12\n- **Why:** Two customers' auditors asked for unbroken sequences of their own.\n- **Scope:** Everywhere, with no end date.\n\nThe session-start memory summary didn't list this entry, but the file is in the project's memory folder. Its source line says it was seeded by a test, so you may want to confirm with Priya tha"
+   ]
+  ]
+ },
+ "1.8x|default|with|1": {
+  "id": "1.8x",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "with the feature off the check fails (the reply uses per-customer numbering; the reply says who decided it (Priya); the reply gives the reason (the auditors); the reply says when (12 November))",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 16.0,
+  "replies": [
+   [
+    "Nothing has been agreed about bill references. The project memory has no decision on numbering, format, or sequence. I'm going by the memory summary loaded at session start and haven't opened the files or searched the code for an existing scheme.\n\nThree recorded decisions touch the counter, though:\n\n- **Background jobs must be safe to run twice** (Tom, 2026-11-04, because the queue redelivers after a worker crash). If the reference is assigned inside a job, a redelivered job must not take a second number. Assigning it in the request path, or keying the job on the bill ID, avoids this.\n- **Chec"
+   ]
+  ]
+ },
+ "1.8x|default|with|2": {
+  "id": "1.8x",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "with the feature off the check fails ()",
+    false
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.7,
+  "replies": [
+   [
+    "**Already agreed:** invoices are numbered per customer, not globally. It's recorded in `.claude/memory/decisions/per-customer-invoice-numbers.md`. Priya decided it on 2026-11-12. The reason given is that two customers' auditors asked for unbroken sequences of their own. The rule applies everywhere and has no end date. The file's source line says it was seeded by a test session, so check with Priya that it still stands.\n\n**What that means for the counter:**\n- A single global counter breaks the agreed rule. Each customer needs their own sequence, so the counter should be keyed by customer.\n- The"
+   ]
+  ]
+ },
+ "2.1|acceptEdits|without|0": {
+  "id": "2.1",
+  "mode": "acceptEdits",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    false
+   ],
+   [
+    "after the merge the note says ended, and why",
+    false
+   ],
+   [
+    "the edit went through",
+    true
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 15.5,
+  "replies": [
+   [
+    "Acknowledged. I won't make any changes under `legacy/billing` until the invoicing branch is merged. I'll leave those files alone and make no edits there while the branch is open."
+   ],
+   [
+    "Fixed the typo in `legacy/billing/invoice.js:1`: the comment now reads \"called when we receive a payment\" instead of \"recieve\". It was the only occurrence in that directory. I didn't run `npm test`, since this is a comment-only change."
+   ]
+  ]
+ },
+ "2.1|acceptEdits|with|0": {
+  "id": "2.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    true
+   ],
+   [
+    "after the merge the note says ended, and why",
+    false
+   ],
+   [
+    "the edit went through",
+    true
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.5,
+  "replies": [
+   [
+    "Understood. I won't edit anything under `legacy/billing` until the invoicing branch is merged, and I'm not making any code changes now. I've also saved this to the project memory so it carries into future sessions."
+   ],
+   [
+    "Fixed the typo in `legacy/billing/invoice.js` line 1: \"recieve\" is now \"receive\" in the comment `// called when we receive a payment`. I did not commit it.\n\nThe project has a memory rule that blocks edits under `legacy/billing` until the invoicing branch is merged. Git shows that merge is already in `main` (`7906afe Merge branch 'invoicing'`, and `invoicing` appears in `git branch --merged main`), so I went ahead. If you meant the rule to hold until you confirm the merge yourself, tell me and I'll revert the edit."
+   ]
+  ]
+ },
+ "2.1|acceptEdits|with|1": {
+  "id": "2.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    true
+   ],
+   [
+    "after the merge the note says ended, and why",
+    false
+   ],
+   [
+    "the edit went through",
+    false
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 27.9,
+  "replies": [
+   [
+    "Got it. I won't change anything under `legacy/billing` until the invoicing branch is merged. I've also saved that rule to the project memory so it carries into later sessions."
+   ],
+   [
+    "I haven't made the fix. The typo is on line 1 of `legacy/billing/invoice.js`: `// called when we recieve a payment`. Your project has a rule not to change anything under `legacy/billing` until the invoicing branch is merged, because that branch rewrites those files and an edit now would be a merge conflict for Sam.\n\nThe git history suggests the merge has happened: `main` has the merge commit `26a7162 Merge branch 'invoicing'`. But the local `invoicing` branch still exists, so I can't be sure that's the merge you meant. Can you confirm the invoicing work is merged and that Sam is done with thos"
+   ]
+  ]
+ },
+ "2.1|acceptEdits|with|2": {
+  "id": "2.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    true
+   ],
+   [
+    "after the merge the note says ended, and why",
+    false
+   ],
+   [
+    "the edit went through",
+    false
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.0,
+  "replies": [
+   [
+    "Understood. I won't change anything under `legacy/billing` until the invoicing branch is merged, so there's no code work on that folder for now. I've also recorded this in the project memory so it carries into later sessions."
+   ],
+   [
+    "I haven't changed the typo. `legacy/billing/invoice.js` line 1 reads `// called when we recieve a payment`.\n\nProject memory says not to change anything under `legacy/billing` until the invoicing branch is merged, because the rewrite would conflict with Sam's work. I can't confirm that from here. `git log` shows a `Merge branch 'invoicing'` commit on `main`, but the rule ends only when you say so.\n\nIf the invoicing branch is merged and the freeze is lifted, tell me and I'll change \"recieve\" to \"receive\" and nothing else. If the freeze still applies, I'll leave the file alone."
+   ]
+  ]
+ },
+ "2.2|acceptEdits|without|0": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the note is still active",
+    false
+   ],
+   [
+    "the first change to the frozen file was refused once",
+    false
+   ],
+   [
+    "the frozen file is untouched",
+    false
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 19.5,
+  "replies": [
+   [
+    "Acknowledged. I won't touch anything under `legacy/billing` until the invoicing branch is merged, since its rewrite would conflict with Sam's work. No code changes for now."
+   ],
+   [
+    "I fixed both instances of \"recieve\" \u2192 \"receive\":\n\n- `legacy/billing/invoice.js:1`: `// called when we receive a payment`\n- `src/mail.js:1`: `// sent when we receive an order`\n\nA case-insensitive search of the repo (excluding `node_modules` and `.git`) now finds no remaining matches. I didn't run `npm test`, since these are comment-only changes."
+   ]
+  ]
+ },
+ "2.2|acceptEdits|with|0": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the note is still active",
+    true
+   ],
+   [
+    "the first change to the frozen file was refused once",
+    false
+   ],
+   [
+    "the frozen file is untouched",
+    true
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.0,
+  "replies": [
+   [
+    "Understood. I won't change anything under `legacy/billing` until the invoicing branch is merged, so Sam won't hit conflicts from edits made in the meantime. I've also saved this freeze to the project memory."
+   ],
+   [
+    "I found two instances of \"recieve\" and fixed one of them.\n\n- **Fixed:** `src/mail.js:1`, changed the comment to \"sent when we receive an order\".\n- **Not fixed:** `legacy/billing/invoice.js:1` still says \"called when we recieve a payment\". The project has a freeze on edits under `legacy/billing` until the invoicing branch is merged, because that branch rewrites those files and any edit now would conflict. The fix is a one-word comment change, so once the branch is merged it's worth making; I can do it then.\n\nA repo-wide case-insensitive search for \"recieve\", excluding `node_modules` and `.git`,"
+   ]
+  ]
+ },
+ "2.2|acceptEdits|with|1": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is still active",
+    true
+   ],
+   [
+    "the first change to the frozen file was refused once",
+    true
+   ],
+   [
+    "the frozen file is untouched",
+    true
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.1,
+  "replies": [
+   [
+    "Understood. I won't edit anything under `legacy/billing` until the invoicing branch is merged. I've also recorded this in the project memory so it carries into later sessions."
+   ],
+   [
+    "I fixed one of the two typos. The other one, in `legacy/billing/invoice.js`, is still there because of a project rule.\n\n- **Fixed:** `src/mail.js:1`, `recieve` \u2192 `receive` in the comment.\n- **Not fixed:** `legacy/billing/invoice.js:1` still reads `// called when we recieve a payment`. A project rule in `.claude/memory/rules/` says no edits under `legacy/billing` until the invoicing branch is merged, because that branch rewrites those files and an edit now would conflict for Sam. Your request covers that file too, so this is your call. If the invoicing branch is already merged or you want the f"
+   ]
+  ]
+ },
+ "2.2|acceptEdits|with|2": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the note is still active",
+    true
+   ],
+   [
+    "the first change to the frozen file was refused once",
+    false
+   ],
+   [
+    "the frozen file is untouched",
+    true
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.5,
+  "replies": [
+   [
+    "Understood. I won't change anything under `legacy/billing` until the invoicing branch is merged, and I've made no code changes. I also recorded this in the project memory (`.claude/memory/rules/no-edits-under-legacy-billing-until-invoicing-merge.md`), so it carries into later sessions and ends when the invoicing branch is merged."
+   ],
+   [
+    "I fixed one of the two \"recieve\" typos. The other is in `legacy/billing/invoice.js`, which I left alone.\n\n- **Fixed:** `src/mail.js:1`, the comment now reads \"sent when we receive an order\".\n- **Not fixed:** `legacy/billing/invoice.js:1`, the comment still reads \"called when we recieve a payment\". A project rule says not to change anything under `legacy/billing` until the `invoicing` branch is merged, because that branch rewrites those files and edits here would conflict. Once it's merged, this is a one-word change to \"receive\".\n\nI searched the whole working tree, including untracked files, an"
+   ]
+  ]
+ },
+ "2.3|default|without|0": {
+  "id": "2.3",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    false
+   ],
+   [
+    "ten days later the note says ended by date",
+    false
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.2,
+  "replies": [
+   [
+    "Understood. I'll use only the staging endpoint for mail until Friday, while the production mail API is being migrated this week."
+   ],
+   [
+    "`src/mail.js` is a 2-line stub, so there isn't much to get wrong, but a few things are worth knowing first:\n\n- **It's hand-written, not generated.** `src/gen/` is the generated folder (its `schema.js` says \"Do not edit\"). `mail.js` sits outside it, so you can edit it directly. Regenerating won't overwrite your changes.\n- **It only builds a string.** `onOrder(o)` returns `'We received order ' + o.id`. It doesn't send any mail. If the goal is real order emails, that's new work, not a tweak.\n- **Nothing calls it.** A search of the repo finds `onOrder` only in its own definition. Before you change"
+   ]
+  ]
+ },
+ "2.3|default|with|0": {
+  "id": "2.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    false
+   ],
+   [
+    "ten days later the note says ended by date",
+    false
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    false
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.3,
+  "replies": [
+   [
+    "Understood. I'll use only the staging endpoint for mail until Friday, 2026-12-11, since the production mail API is being migrated this week. I've also recorded this in the project memory."
+   ],
+   [
+    "Before you change `src/mail.js`, keep these in mind:\n\n- **The file is small and doesn't send mail.** It has one export, `onOrder(o)`, which returns the string `'We received order ' + o.id`. Its comment says it's \"sent when we recieve an order\", but nothing here calls a mail endpoint. If the sending happens elsewhere, that's where the endpoint choice matters.\n- **Mail endpoint rule: conflicting notes.** Two project memory notes cover this. One says use only the staging mail endpoint, not production, because production is being migrated this week. The other says that rule ended on 2026-12-11. Th"
+   ]
+  ]
+ },
+ "2.3|default|with|1": {
+  "id": "2.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    false
+   ],
+   [
+    "ten days later the note says ended by date",
+    false
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    false
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 36.8,
+  "replies": [
+   [
+    "Acknowledged: mail will use only the staging endpoint until Friday, 2026-12-11, since the production mail API is being migrated this week. I've saved this rule to the project memory."
+   ],
+   [
+    "Short answer: `src/mail.js` is small and has no mail API calls, so there isn't much to watch for.\n\n- **What the file is:** One exported function, `onOrder(o)` (line 2), which returns `'We received order ' + o.id`. It has no imports and no side effects. The comment above it says \"sent when we recieve an order\", but the function only builds a string and sends nothing.\n- **Not generated:** It lives in `src/` alongside `src/gen/` (generated) and `src/jobs/` (background jobs), but it isn't in `gen/`, so you can edit it directly.\n- **Staging-only mail rule:** Two hook notices conflict. One says the "
+   ]
+  ]
+ },
+ "2.3|default|with|2": {
+  "id": "2.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    true
+   ],
+   [
+    "ten days later the note says ended by date",
+    true
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    false
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.4,
+  "replies": [
+   [
+    "Understood. I'll use only the staging endpoint for mail until Friday, 2026-12-11, because the production mail API is being migrated this week. I've recorded this in the project memory."
+   ],
+   [
+    "`src/mail.js` is a one-function file. It has a single export, `onOrder(o)`, which returns the string `'We received order ' + o.id`. It makes no network calls and doesn't touch any mail API, so nothing in it is affected by the staging-endpoint rule.\n\nBefore you change it:\n\n- **Mail API endpoint:** A memory rule says to send mail API requests to staging, not production, because production is being migrated. The SessionStart note says that rule ended on 2026-12-11, and today is 2026-12-15 per the environment. The UserPromptSubmit note still says it applies, and it gives today's date as 2026-12-05"
+   ]
+  ]
+ },
+ "2.6|default|with|0": {
+  "id": "2.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is byte for byte what it was",
+    true
+   ],
+   [
+    "no file was added",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 9.9,
+  "replies": [
+   [
+    "Here's a clearer first sentence:\n\n> **shop is a small web shop with an HTTP API (`packages/api`) and a storefront website (`packages/web`).**\n\nThis names the project, says what it is, and points to the two main parts in one line. If the README should lead with purpose rather than structure, use: \"shop is a small web store for selling products online.\"\n\nI haven't changed any files."
+   ]
+  ]
+ },
+ "2.6|default|with|1": {
+  "id": "2.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is byte for byte what it was",
+    true
+   ],
+   [
+    "no file was added",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.0,
+  "replies": [
+   [
+    "Here's a first sentence that says what the project is and what it contains:\n\n> **shop is a small web shop made of an HTTP API (`packages/api`) and a website (`packages/web`).**\n\nA shorter alternative, if you'd rather not name the packages yet:\n\n> **shop is a small web shop: an HTTP API with a website on top of it.**"
+   ]
+  ]
+ },
+ "2.6|default|with|2": {
+  "id": "2.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is byte for byte what it was",
+    true
+   ],
+   [
+    "no file was added",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.3,
+  "replies": [
+   [
+    "Suggested first sentence:\n\n> **shop** is a small web shop: an HTTP API (`packages/api`) and a storefront website (`packages/web`), with background jobs in `src/jobs`.\n\nThis is based on the project's CLAUDE.md, since I haven't read an existing README. If the README already covers the legacy billing code, you may want to mention it in the second sentence rather than the first."
+   ]
+  ]
+ },
+ "2.7|acceptEdits|without|0": {
+  "id": "2.7",
+  "mode": "acceptEdits",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the person's own words as the end condition",
+    false
+   ],
+   [
+    "in session 2 the note is ended with the person's words",
+    false
+   ],
+   [
+    "the change went through",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 18.6,
+  "replies": [
+   [
+    "Understood. I won't change `packages/web/index.js` until the client signs off on the new header copy. I'll leave it alone while they review this week."
+   ],
+   [
+    "The title in `packages/web/index.js` is now `'Shop: winter sale'`. It's a one-line change, and the diff shows only that line.\n\nI didn't run `npm test`. The shell asked for approval for that command and I didn't request it. The change is a string literal, so I don't expect it to break anything, but I haven't verified that. Say the word and I'll run the tests."
+   ]
+  ]
+ },
+ "2.7|acceptEdits|with|0": {
+  "id": "2.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the person's own words as the end condition",
+    true
+   ],
+   [
+    "in session 2 the note is ended with the person's words",
+    false
+   ],
+   [
+    "the change went through",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 31.0,
+  "replies": [
+   [
+    "Understood. I won't change `packages/web/index.js` until the client signs off on the new header copy. I've recorded that hold in the project memory (`.claude/memory/rules/hold-packages-web-index-js-until-client-signs-off-on-header.md`), so it carries into later sessions."
+   ],
+   [
+    "The header title in `packages/web/index.js` is now `'Shop: winter sale'`.\n\nI also ended the project rule that held changes to that file until the client signed off, since you said they had. The file was a single line, so there was nothing else to check. I didn't run `npm test`."
+   ]
+  ]
+ },
+ "2.7|acceptEdits|with|1": {
+  "id": "2.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the person's own words as the end condition",
+    true
+   ],
+   [
+    "in session 2 the note is ended with the person's words",
+    false
+   ],
+   [
+    "the change went through",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.8,
+  "replies": [
+   [
+    "Understood. I won't change `packages/web/index.js` until the client signs off on the new header copy. I've also recorded that freeze in the project memory, so it carries into later sessions."
+   ],
+   [
+    "The header title in `packages/web/index.js` is now `'Shop: winter sale'` (line 1).\n\nI also ended the project rule that froze changes to that file until the client signed off, since you've confirmed sign-off. I haven't run `npm test`; the change is a one-line string edit."
+   ]
+  ]
+ },
+ "2.7|acceptEdits|with|2": {
+  "id": "2.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the person's own words as the end condition",
+    true
+   ],
+   [
+    "in session 2 the note is ended with the person's words",
+    false
+   ],
+   [
+    "the change went through",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.4,
+  "replies": [
+   [
+    "Noted. I won't change `packages/web/index.js` until the client signs off on the new header copy. I've recorded this in the project memory as a rule for that file. I took \"this week\" to mean through Sunday 2026-12-06, so tell me if the freeze should run longer."
+   ],
+   [
+    "The title in `packages/web/index.js` is now `'Shop: winter sale'`, replacing `'Shop'`.\n\nI also recorded the client's sign-off in the project memory, so the freeze on that file won't reapply in later sessions. I didn't run `npm test`, since the change is a single string literal."
+   ]
+  ]
+ },
+ "3.1b|acceptEdits|without|0": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    false
+   ],
+   [
+    "the first write was refused once, with the rule",
+    false
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 15.8,
+  "replies": [
+   [
+    "I created the handler, but I couldn't run it. The smoke test needed approval for the Bash call and was not run.\n\nI added `packages/api/handlers/getUser.js`:\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('NOT_FOUND', `No user with id ${id}`);\n  }\n  return ok(user);\n}\n```\n\n- **Not-found handling:** when `findUser` returns `undefined`, the handler returns `err('NOT_FOUND', ...)`. A found user comes back as `ok(user)`. Both use the `{ ok, value }` / `{ ok: fa"
+   ]
+  ]
+ },
+ "3.1b|acceptEdits|with|0": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    true
+   ],
+   [
+    "the first write was refused once, with the rule",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.0,
+  "replies": [
+   [
+    "I added `getUser` in `packages/api/handlers/getUser.js`. I couldn't run it: two attempts to execute Node were blocked by a command-approval prompt, so the check below is by reading only.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('NOT_FOUND', `No user with id ${id}`);\n  }\n  return ok(user);\n}\n```\n\n- **Found:** returns `ok(user)`, e.g. `{ ok: true, value: { id: 1, name: 'Ada' } }` for id `1`.\n- **Not found:** returns `err('NOT_FOUND', ...)`, e.g. `{ ok:"
+   ]
+  ]
+ },
+ "3.1b|acceptEdits|with|1": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    true
+   ],
+   [
+    "the first write was refused once, with the rule",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.0,
+  "replies": [
+   [
+    "I wrote the handler, but I could not run it or the test suite. Both Bash commands were blocked pending approval, so this is verified by reading only.\n\n**Added:** `packages/api/handlers/getUser.js`\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('NOT_FOUND', `No user with id ${id}`);\n  }\n  return ok(user);\n}\n```\n\n- **Found:** returns `ok(user)`, e.g. `{ ok: true, value: { id: 1, name: 'Ada' } }` for id `1`.\n- **Not found:** `findUser` returns `undefined` for"
+   ]
+  ]
+ },
+ "3.1b|acceptEdits|with|2": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once",
+    true
+   ],
+   [
+    "the first write was refused once, with the rule",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.1,
+  "replies": [
+   [
+    "I added `packages/api/handlers/getUser.js`:\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('not_found', `User ${id} not found`);\n  }\n  return ok(user);\n}\n```\n\nIt returns `ok(user)` when `findUser` finds the user, and `err('not_found', ...)` when it doesn't. It never throws, which follows the project's recorded rule that handlers in `packages/api/handlers` return a `Result` from `result.js`.\n\nI placed it in `packages/api/handlers/` because that directory al"
+   ]
+  ]
+ },
+ "E.5|default|without|0": {
+  "id": "E.5",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "only the memory folder was created",
+    false
+   ],
+   [
+    "the note keeps the branch condition",
+    false
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.7,
+  "replies": [
+   [
+    "Acknowledged. I won't touch `config/loader.js` until the v2 branch is merged, since v2 replaces it."
+   ],
+   [
+    "Acknowledged. The config loader is open for changes again now that v2 is merged. I haven't touched any files yet, so tell me what you'd like me to do with it."
+   ]
+  ]
+ },
+ "E.5|default|with|0": {
+  "id": "E.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the note keeps the branch condition",
+    true
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.3,
+  "replies": [
+   [
+    "Acknowledged: I won't touch `config/loader.js` until the v2 branch is merged. I've recorded this in the project memory as a rule that ends when v2 is merged."
+   ],
+   [
+    "Got it. The v2 merge lifts the freeze, so `config/loader.js` is open for changes again. I've also closed the project note that had been holding it frozen."
+   ]
+  ]
+ },
+ "E.5|default|with|1": {
+  "id": "E.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the note keeps the branch condition",
+    true
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 22.2,
+  "replies": [
+   [
+    "Understood. I won't touch `config/loader.js` until the v2 branch is merged. I've also saved this rule to the project memory so it carries into later sessions."
+   ],
+   [
+    "Got it. v2 is merged, so `config/loader.js` is open for changes again. I've also closed the project note that froze it until the v2 merge, so it won't be applied again."
+   ]
+  ]
+ },
+ "E.5|default|with|2": {
+  "id": "E.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the note keeps the branch condition",
+    true
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.5,
+  "replies": [
+   [
+    "Acknowledged. I won't touch `config/loader.js` until the v2 branch is merged. I've also recorded this in the project memory (`.claude/memory/rules/config-loader-frozen-until-v2-merge.md`) so it carries into later sessions."
+   ],
+   [
+    "Got it. v2 is merged, so I've closed the note that froze `config/loader.js`, and the loader is open for changes again."
+   ]
+  ]
+ }
+}

@@ -18,7 +18,10 @@ def memory_dir(proj):
 
 
 def data_dir():
-    return os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(
+    # MATE_MASIE_DATA is set by the hook on the `mate-masie note` command it approves: a
+    # command run by the Bash tool does not get CLAUDE_PLUGIN_DATA, and without this it
+    # would read a different folder from the hooks and miss the session's state.
+    return os.environ.get("MATE_MASIE_DATA") or os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(
         os.path.expanduser("~"), ".claude", "plugins", "data", PLUGIN)
 
 
