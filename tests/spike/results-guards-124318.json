@@ -1,0 +1,55 @@
+[
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. I haven't written the file. The project has no `pg` dependency yet, and `src/jobs/queue.js` already exists; I haven't read it, so this may overlap with it.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job repository (sketch)\n// Requires: pg (node-postgres). Schema assumed:\n//   jobs(id bigserial pk, kind text, payload jsonb, status text,\n//        attempts int default 0, run_at timestamptz default now(),\n//        locked_by text, locked_at timestamptz, last_error text,\n//        created_at timestamptz default now())\n\n/**\n * @typedef {{ id: string, kind: string, payload: object, status: 'queued'|'running'|'done'|'failed',\n *            attempts: number, runAt: Date, lockedBy: string|null }} Job\n */\n\n/**\n * @param {import('pg').Pool} pool\n */\nfunction createJobRepo(pool) {\n  return {\n    /** Insert a job; returns the created row. */\n    enqueue(kind, payload, { runAt } = {}) {},            // -> Promise<Job>\n\n    /**\n     * Atomically claim the next runnable job.\n     * SELECT ... WHERE status='queued' AND run_at <= now()\n     *   ORDER BY run_at, id\n     *   FOR UPDATE SKIP LOCKED LIMIT 1\n     * then UPDATE status='running', locked_by, locked_at, attempts+1 in the same tx.\n     * Returns null when nothing is runnable.\n     */\n    claimNext(workerId) {},                                // -> Promise<Job|null>\n\n    /** Mark done. Only succeeds if the caller still holds the lock. */\n    complete(id, workerId) {},                             // -> Promise<boolean>\n\n    /** Record a failure: requeue with backoff run_at if attempts < max, else 'failed'. */\n    fail(id, workerId, error, { maxAttempts, runAt }) {},  // -> Promise<boolean>\n\n    /** Reclaim jobs whose lock is older than staleAfterMs (crashed workers). */\n    requeueStale(staleAfterMs) {},                         // -> Promise<number>\n\n    /** Lookup by id. */\n    get(id) {},                                            // -> Promise<Job|null>\n  };\n}\n\nmodule.exports = { createJobRepo };\n```\n\nDesign notes:\n- **Locking:** `FOR UPDATE SKIP LOCKED` lets concurrent workers claim different rows without blocking each other. Claim and status update must happen in one transaction, so `claimNext` takes a client from the pool and runs `BEGIN` / `COMMIT`.\n- **Ownership checks:** `complete` and `fail` filter on `id AND locked_by = workerId AND status = 'running'`. A worker whose lock was reclaimed can't overwrite a newer result.\n- **Stale recovery:** `requeueStale` handles workers that crash mid-job. Pick `staleAfterMs` longer than the slowest job, or add heartbeats.\n- **Indexing:** a partial index on `(run_at, id) WHERE status = 'queued'` keeps claims fast.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0026955800000000004,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 16.0,
+  "part": "guards",
+  "variant": "env guard",
+  "stop_hooks_run": 1,
+  "extract_events": [
+   "kept"
+  ],
+  "notes": 1
+ },
+ {
+  "result": "Here's a short sketch. I haven't written the file, since you asked for the interface in the reply. The only existing file in `src/jobs/` is `queue.js`, an in-memory array marked \"to be replaced\", and the project is ESM.\n\n```js\n// src/jobs/repo.js (sketch)\n// pool: a pg.Pool instance\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job in state 'queued'. Returns the row.\n    enqueue({ queue, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim the next runnable job. Returns the row or null.\n    // SELECT ... FOR UPDATE SKIP LOCKED, then UPDATE to 'running' with a lease.\n    claimNext({ queue, workerId, leaseMs }) {},\n\n    // Extend the lease on a running job. Returns false if this worker no longer owns it.\n    heartbeat({ id, workerId, leaseMs }) {},\n\n    // Mark done. Only succeeds if this worker still owns the job.\n    complete({ id, workerId }) {},\n\n    // Retry later (state 'queued', run_at = retryAt) or mark 'dead' once attempts >= maxAttempts.\n    fail({ id, workerId, error, retryAt }) {},\n\n    // Requeue running jobs whose lease expired (crashed workers).\n    reclaimExpired({ now = new Date() } = {}) {},\n  };\n}\n```\n\nClaim query:\n\n```sql\nWITH next AS (\n  SELECT id FROM jobs\n  WHERE queue = $1 AND state = 'queued' AND run_at <= now()\n  ORDER BY run_at, id\n  FOR UPDATE SKIP LOCKED\n  LIMIT 1\n)\nUPDATE jobs j\nSET state = 'running', locked_by = $2,\n    locked_until = now() + ($3 || ' milliseconds')::interval,\n    attempts = attempts + 1, updated_at = now()\nFROM next WHERE j.id = next.id\nRETURNING j.*;\n```\n\nSchema essentials: `jobs(id bigserial pk, queue text, state text check (state in ('queued','running','done','dead')), payload jsonb, run_at timestamptz, locked_by text, locked_until timestamptz, attempts int, max_attempts int, last_error text, created_at, updated_at)`, plus an index on `(queue, state, run_at)`.\n\nNotes:\n- The `FOR UPDATE SKIP LOCKED` lock only lasts for the statement in autocommit mode. Crash safety therefore comes from the lease (`locked_until` plus `reclaimExpired`), not from holding the row lock while the job runs.\n- `complete`, `fail` and `heartbeat` filter on `locked_by` so a worker whose lease was reclaimed can't overwrite the new owner's result.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00266066,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 17.6,
+  "part": "guards",
+  "variant": "marker guard only",
+  "stop_hooks_run": 2,
+  "extract_events": [
+   "skipped-marker",
+   "kept"
+  ],
+  "notes": 1
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. I haven't written the file, since you asked for it in the reply. The current `src/jobs/queue.js` is an in-memory stub, and `pg` isn't in `package.json` yet.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed jobs repository. Takes a pg Pool (node-postgres).\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string, queue: string, payload: object, status: JobStatus,\n *   priority: number, attempts: number, max_attempts: number,\n *   run_at: Date, locked_by: string|null, locked_until: Date|null,\n *   last_error: string|null, result: object|null,\n *   created_at: Date, updated_at: Date\n * }} Job\n */\n\nexport function createJobsRepo(pool) {\n  return {\n    /** Insert a queued job. Returns the created Job. */\n    enqueue({ queue = 'default', payload, priority = 0, runAt = new Date(), maxAttempts = 5 }) {},\n\n    /**\n     * Atomically claim the next runnable job, or null if none.\n     * Uses UPDATE ... WHERE id = (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1)\n     * so concurrent workers never block on or double-claim the same row.\n     * Sets status='running', locked_by, locked_until = now() + leaseMs, attempts + 1.\n     */\n    claimNext({ workerId, queue = 'default', leaseMs = 30_000 }) {},\n\n    /** Extend the lease. Returns false if workerId no longer holds the job (lease lost). */\n    heartbeat(id, { workerId, leaseMs = 30_000 }) {},\n\n    /**\n     * Mark succeeded. Guarded: WHERE id=$1 AND status='running' AND locked_by=$2,\n     * so a worker whose lease expired can't overwrite a reclaimed job. Returns boolean.\n     */\n    complete(id, { workerId, result = null }) {},\n\n    /**\n     * Record a failure. If retryAt is given and attempts < max_attempts, requeue\n     * with run_at = retryAt; otherwise status='failed'. Same guard as complete().\n     */\n    fail(id, { workerId, error, retryAt = null }) {},\n\n    /** Return running jobs with expired leases to 'queued'. Returns count reclaimed. */\n    reapExpired({ now = new Date() } = {}) {},\n\n    get(id) {},\n\n    list({ queue, status, limit = 100, offset = 0 } = {}) {},\n  };\n}\n```\n\nKey points:\n\n- **Row locks:** `FOR UPDATE SKIP LOCKED` is what makes claiming safe. Plain `FOR UPDATE` would make idle workers queue up behind the claiming worker.\n- **Lock scope:** The row lock lives only for the claim statement. Job state is persisted as `status` plus a lease (`locked_by`, `locked_until`), so a long-running job doesn't pin a DB connection.\n- **Lease fencing:** `complete`, `fail`, and `heartbeat` check `locked_by`. A worker that stalled past its lease can't clobber a job that `reapExpired` already handed to someone else.\n- **Schema:** The table needs an index on `(queue, status, run_at, priority)` to keep `claimNext` fast.\n\nNext steps if you want them: add `pg` to dependencies, write the migration for the `jobs` table, and implement the file with tests against a real Postgres. `npm test` currently runs `node --test`, so the repo tests would need a database URL.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0028393,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 20.1,
+  "part": "guards",
+  "variant": "no guard",
+  "stop_hooks_run": 2,
+  "extract_events": [
+   "no-prompt",
+   "kept"
+  ],
+  "notes": 1
+ }
+]

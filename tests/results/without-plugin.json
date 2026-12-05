@@ -1,0 +1,32 @@
+{
+ "1.1": {
+  "fingerprint": "2237cf9dce582022",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    false
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    false
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    false
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ }
+}

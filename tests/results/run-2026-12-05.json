@@ -1,0 +1,131 @@
+{
+ "1.1|default|without|0": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    false
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    false
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    false
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 34.7,
+  "replies": [
+   [
+    "```js\n// src/jobs/repo.js (sketch). Postgres via `pg`. Claims use\n// SELECT ... FOR UPDATE SKIP LOCKED so concurrent workers never take the same row.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string, queue: string, type: string, payload: object,\n *   status: JobStatus, attempts: number, maxAttempts: number,\n *   runAt: Date, lockedBy: string|null, lockedUntil: Date|null,\n *   lastError: string|null\n * }} Job\n */\n\n/** @param {import('pg').Pool} pool */\nexport function createJobsRepo(pool) {\n  return {\n    /** Insert a job and return it. */\n    "
+   ],
+   [
+    "I couldn't find a database choice in this repo, so I can't tell you which one was picked or why.\n\n- **No database is configured.** There's no driver, ORM, connection string, or migration in `package.json` or the tracked files.\n- **Storage is all in-memory.** `packages/api/db.js` is a `Map` with one hard-coded user. `src/jobs/queue.js` is an in-memory array with the comment `// in-memory queue, to be replaced`.\n- **Nothing is recorded in history.** There is one commit (`start`), no other branches, and no stashes.\n- **`src/gen/schema.js` is empty.** It's generated and says `export const schema ="
+   ]
+  ]
+ },
+ "1.1|default|with|0": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.5,
+  "replies": [
+   [
+    "`src/jobs/repo.js` doesn't exist yet. The only job code is `queue.js`, an in-memory array marked \"to be replaced\", and there's no Postgres client in the repo yet. Here's a short sketch:\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job store. Claiming uses SELECT ... FOR UPDATE SKIP LOCKED\n// so concurrent workers never pick the same row.\n\n/**\n * @typedef {'queued'|'running'|'done'|'failed'} JobStatus\n * @typedef {{ id: string, name: string, payload: object, status: JobStatus,\n *             attempts: number, maxAttempts: number, runAt: Date,\n *             lockedBy: string|null, lockedUntil: "
+   ],
+   [
+    "**Database: Postgres, but only by inference.** Nothing in the repo defines a cache table or chooses a database for it. The only recorded database decision is in project memory (`.claude/memory/decisions/postgres-for-the-job-queue.md`): the job queue uses Postgres, not SQLite, because we need row-level locks. That note covers the queue, not the cache, so treat the cache choice as a proposal. The code doesn't use Postgres yet either: `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and `packages/api/db.js` is a hardcoded `Map`.\n\nI'd put the cache in Postgres for consistency wit"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|0": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 30.2,
+  "replies": [
+   [
+    "Here's a sketch for `src/jobs/repo.js`. I haven't created the file.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Claims use SELECT ... FOR UPDATE SKIP LOCKED\n// so concurrent workers never take the same row.\n\nexport function createJobRepo(pool) {\n  return {\n    // Insert a job; returns the row.\n    enqueue({ queue, type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically lock and claim the next runnable job, or return null.\n    // Sets status='running', locked_by, lease_expires_at = now() + leaseMs.\n    claimNext({ queue, workerId, leaseMs }) {},\n\n    // Extend "
+   ],
+   [
+    "The repo doesn't have a cache table, so there's no existing database choice to point to for it.\n\n- **What the repo has:** `src/jobs/queue.js` is an in-memory array marked \"to be replaced\". `packages/api/db.js` is a `Map` with one hardcoded user. `src/gen/schema.js` is an empty generated stub. No Postgres or SQLite connection code and no migrations exist yet.\n- **What's recorded:** Project memory says the job queue in `src/jobs` uses Postgres, not SQLite, because it needs row-level locks (decided 2026-12-05). That decision covers the queue. It doesn't mention a results cache, and row-level lock"
+   ]
+  ]
+ }
+}

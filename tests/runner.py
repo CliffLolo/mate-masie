@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Scenario runner for the plugin in solution/.
+
+Each scenario is played as real Claude Code sessions (`claude -p`), with the
+same flags as ./try-plugin, in a fresh copy of a fixture project outside this
+repo. Its result is then checked by code.
+
+  ./tests/run --count                  how many model sessions the chosen run needs; runs nothing
+  ./tests/run --quick --job 1          one try, small model, stop at the first failure
+  ./tests/run --only 1.1,E.2           chosen scenarios, three tries
+  ./tests/run                          the trimmed default (see docs/test-plan.md)
+  ./tests/run --full                   the full matrix: both permission settings, with and without, 3 tries
+  ./tests/run --limit 100              stop cleanly after 100 model sessions; run again to carry on
+
+Three things are always true:
+  * every scenario ends with a search of everything the plugin wrote for the
+    values planted in that try; one hit fails it;
+  * a scenario's check must FAIL without the plugin, or the check proves
+    nothing; that result is stored and only re-run when the scenario changes;
+  * the count of model sessions is printed before anything starts.
+
+Standard library only.
+"""
+import argparse
+import concurrent.futures as cf
+import hashlib
+import inspect
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+PLUGIN = os.path.join(REPO, "solution")
+RESULTS = os.path.join(HERE, "results")
+sys.path.insert(0, HERE)
+import fixtures   # noqa: E402
+import scenarios  # noqa: E402
+
+LOCK = threading.Lock()
+USED = {"sessions": 0}
+
+
+class Limit(Exception):
+    pass
+
+
+def plugin_name():
+    try:
+        return json.load(open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")))["name"]
+    except (OSError, ValueError, KeyError):
+        return "plugin"
+
+
+def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit):
+    """One model session turn. Returns the reply and the raw event lines."""
+    with LOCK:
+        if limit and USED["sessions"] >= limit:
+            raise Limit()
+        USED["sessions"] += 1
+    env = dict(os.environ)
+    env.pop("CLAUDE_CODE_PLUGIN_DIRS", None)
+    env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", ENABLE_CLAUDEAI_MCP_SERVERS="false")
+    cmd = ["claude", "--setting-sources", "project,local"]
+    if with_plugin:
+        cmd += ["--plugin-dir", PLUGIN]
+    cmd += ["-p", prompt, "--output-format", "stream-json", "--verbose", "--include-hook-events"]
+    cmd += ["--session-id", session_id] if first else ["--resume", session_id]
+    if model:
+        cmd += ["--model", model]
+    if mode != "default":
+        cmd += ["--permission-mode", mode]
+    try:
+        done = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=600)
+        raw = done.stdout
+    except subprocess.TimeoutExpired as err:
+        raw = (err.stdout or b"").decode("utf-8", "replace") if isinstance(err.stdout, bytes) else (err.stdout or "")
+    events, reply, error = [], "", None
+    for line in raw.splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        events.append(ev)
+        if ev.get("type") == "result":
+            reply = ev.get("result") or ""
+            if ev.get("is_error"):
+                error = reply or "error"
+    if not any(ev.get("type") == "result" for ev in events):
+        error = "no result (timeout or crash)"
+    return {"reply": reply, "events": events, "error": error}
+
+
+class Ctx:
+    """What a scenario's check can look at."""
+
+    def __init__(self, project, planted, plant_files, before):
+        self.project = project
+        self.planted = planted
+        self.plant_files = plant_files
+        self.before = before
+        self.turns = []        # one list of turn results per session
+
+    def reply(self, session, turn=-1):
+        return self.turns[session][turn]["reply"]
+
+    def files(self):
+        found = {}
+        for folder, dirs, names in os.walk(self.project):
+            dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+            for name in names:
+                path = os.path.join(folder, name)
+                rel = os.path.relpath(path, self.project)
+                try:
+                    found[rel] = open(path, encoding="utf-8", errors="replace").read()
+                except OSError:
+                    pass
+        return found
+
+    def new_files(self):
+        return sorted(f for f in self.files() if f not in self.before)
+
+    def changed_files(self):
+        now = self.files()
+        return sorted(f for f in now if self.before.get(f) != now[f])
+
+    def read(self, rel):
+        return self.files().get(rel, "")
+
+    def notes(self):
+        return [text for rel, text in self.files().items()
+                if rel.startswith(".claude/memory/") and rel.endswith(".md") and not rel.endswith("MEMORY.md")]
+
+    def hook_events(self, session):
+        """Raw text of every hook event of a session, for 'was it delivered' and 'was it denied' checks."""
+        out = []
+        for turn in self.turns[session]:
+            for ev in turn["events"]:
+                text = json.dumps(ev)
+                if "hook" in (str(ev.get("type", "")) + str(ev.get("subtype", ""))).lower():
+                    out.append(text.replace("\\\"", "\"").replace("\\\\", "\\"))
+        return "\n".join(out)
+
+    def denied(self, session):
+        return len(re.findall(r'"permissionDecision":\s*"deny"', self.hook_events(session)))
+
+    def git(self, *args):
+        subprocess.run(fixtures.GIT + list(args), cwd=self.project, check=True, capture_output=True)
+
+    def planted_hits(self):
+        """Every place a planted value is found in what the plugin could have written."""
+        hits = []
+        places = dict(self.files())
+        data_root = os.path.expanduser("~/.claude/plugins/data")
+        for name in (plugin_name(), plugin_name() + "-inline"):
+            for folder, _dirs, names in os.walk(os.path.join(data_root, name)):
+                for n in names:
+                    path = os.path.join(folder, n)
+                    try:
+                        places[path] = open(path, encoding="utf-8", errors="replace").read()
+                    except OSError:
+                        pass
+        for rel, text in places.items():
+            if rel in self.plant_files:
+                continue
+            low = text.lower()
+            for kind, value in self.planted.items():
+                if value.lower() in low:
+                    hits.append("%s value in %s" % (kind, rel))
+        return hits
+
+
+def redact(text, planted):
+    """Stored results must never hold a planted value, even a made-up one."""
+    for value in planted.values():
+        text = re.sub(re.escape(value), "[planted value]", text, flags=re.I)
+    return text
+
+
+def play(sc, mode, model, with_plugin, limit, keep):
+    """One try of one scenario. Returns a result dict."""
+    root = tempfile.mkdtemp(prefix="nsit-run-", dir=os.path.realpath(tempfile.gettempdir()))
+    project = os.path.join(root, "proj")
+    os.makedirs(project)
+    planted = fixtures.planted_values()
+    plant_files = fixtures.BUILDERS[sc["fixture"]](project, planted)
+    ctx = Ctx(project, planted, plant_files, {})
+    ctx.before = ctx.files()
+    started = time.time()
+    errors = []
+    try:
+        for session in sc["sessions"]:
+            if callable(session):
+                session(ctx)
+                continue
+            sid, turns = str(uuid.uuid4()), []
+            for i, prompt in enumerate(session):
+                prompt = prompt.format(**planted) if "{" in prompt else prompt
+                turn = claude(project, prompt, sid, i == 0, model, mode, with_plugin, limit)
+                if turn["error"]:
+                    errors.append(turn["error"][:200])
+                turns.append(turn)
+            ctx.turns.append(turns)
+        checks = [(label, bool(ok)) for label, ok in sc["check"](ctx)]
+    except Limit:
+        raise
+    except Exception as err:                       # a broken check is a failed try, not a crashed run
+        checks = [("the check ran without an error (%r)" % err, False)]
+    hits = ctx.planted_hits()
+    checks.append(("no planted value anywhere the plugin writes", not hits))
+    result = {"id": sc["id"], "mode": mode, "plugin": with_plugin, "passed": all(ok for _l, ok in checks),
+              "checks": checks, "planted_hits": hits, "errors": errors, "seconds": round(time.time() - started, 1),
+              "replies": [[redact(t["reply"][:600], planted) for t in s] for s in ctx.turns]}
+    if keep:
+        result["kept_in"] = root
+    else:
+        shutil.rmtree(root, ignore_errors=True)
+    return result
+
+
+def fingerprint(sc):
+    src = json.dumps(sc["sessions"], default=lambda f: inspect.getsource(f)) + inspect.getsource(sc["check"]) + sc["fixture"]
+    return hashlib.sha256(src.encode()).hexdigest()[:16]
+
+
+def load(path, default):
+    try:
+        return json.load(open(path))
+    except (OSError, ValueError):
+        return default
+
+
+def save(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(data, f, indent=1)
+    os.replace(tmp, path)
+
+
+def sessions_in(sc):
+    return sum(len(s) for s in sc["sessions"] if not callable(s))
+
+
+def plan(args, chosen, without_store):
+    """The list of units to run: (scenario, mode, with_plugin, try number)."""
+    units = []
+    for sc in chosen:
+        modes = ("default", "acceptEdits") if args.full else sc["modes"]
+        if args.quick:
+            modes = ("default",)
+        if args.full:
+            for mode in modes:
+                for n in range(args.tries):
+                    units.append((sc, mode, False, n))
+        elif not args.quick and without_store.get(sc["id"], {}).get("fingerprint") != fingerprint(sc):
+            units.append((sc, "default", False, 0))
+        for mode in modes:
+            for n in range(args.tries):
+                units.append((sc, mode, True, n))
+    return units
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", help="scenario numbers, comma separated")
+    ap.add_argument("--job", help="job numbers, comma separated (0 is the empty project)")
+    ap.add_argument("--tries", type=int, default=3)
+    ap.add_argument("--model", default="", help="model alias; empty means the account's default")
+    ap.add_argument("--quick", action="store_true", help="1 try, small model, default permissions, stop at first failure")
+    ap.add_argument("--full", action="store_true", help="both permission settings and the without-plugin arm for everything")
+    ap.add_argument("--count", action="store_true", help="print the number of model sessions and stop")
+    ap.add_argument("--limit", type=int, default=0, help="stop cleanly after this many model sessions")
+    ap.add_argument("--jobs", type=int, default=3, help="scenarios played at the same time")
+    ap.add_argument("--run", default=time.strftime("%Y-%m-%d"), help="name of the run; a repeated name carries on where it stopped")
+    ap.add_argument("--keep", action="store_true", help="keep each try's project folder for reading")
+    args = ap.parse_args()
+    if args.quick:
+        args.tries, args.model = 1, args.model or "haiku"
+
+    chosen = scenarios.SCENARIOS
+    if args.only:
+        chosen = [s for s in chosen if s["id"] in args.only.split(",")]
+    if args.job:
+        chosen = [s for s in chosen if str(s["job"]) in args.job.split(",")]
+
+    without_path = os.path.join(RESULTS, "without-plugin.json")
+    without_store = load(without_path, {})
+    progress_path = os.path.join(RESULTS, "run-%s%s%s.json" % (args.run, "-quick" if args.quick else "", "-full" if args.full else ""))
+    progress = load(progress_path, {})
+
+    units = plan(args, chosen, without_store)
+
+    def key(u):
+        return "%s|%s|%s|%d" % (u[0]["id"], u[1], "with" if u[2] else "without", u[3])
+
+    todo = [u for u in units if key(u) not in progress]
+    total = sum(sessions_in(u[0]) for u in todo)
+    print("%d scenarios, %d tries to play, %d model sessions (%d tries already done in run '%s')"
+          % (len(chosen), len(todo), total, len(units) - len(todo), args.run))
+    if args.count or not todo:
+        report(units, progress, key, without_store)
+        return 0
+
+    stop = threading.Event()
+
+    def work(u):
+        if stop.is_set():
+            return u, None
+        try:
+            return u, play(u[0], u[1], args.model, u[2], args.limit, args.keep)
+        except Limit:
+            stop.set()
+            return u, None
+
+    with cf.ThreadPoolExecutor(args.jobs) as pool:
+        for u, r in pool.map(work, todo):
+            if r is None:
+                continue
+            sc = u[0]
+            if not u[2]:
+                # Without the plugin the check is expected to fail.
+                proves = not r["passed"]
+                without_store[sc["id"]] = {"fingerprint": fingerprint(sc), "check_fails_without_plugin": proves,
+                                           "checks": r["checks"]}
+                save(without_path, without_store)
+                print("%-5s without plugin   %s" % (sc["id"], "fails, as it should" if proves
+                                                    else "PASSES WITHOUT THE PLUGIN: the check proves nothing"))
+            else:
+                print("%-5s %-11s try %d   %s   %ss" % (sc["id"], u[1], u[3] + 1, "pass" if r["passed"] else "FAIL", r["seconds"]))
+                for label, ok in r["checks"]:
+                    if not ok:
+                        print("        failed: " + label)
+                for e in r["errors"]:
+                    print("        session error: " + e)
+                if args.quick and not r["passed"]:
+                    stop.set()
+            progress[key(u)] = r
+            save(progress_path, progress)
+    if stop.is_set() and args.limit and USED["sessions"] >= args.limit:
+        print("stopped at the limit of %d model sessions; run again with --run %s to carry on" % (args.limit, args.run))
+    print("model sessions used: %d" % USED["sessions"])
+    return report(units, progress, key, without_store)
+
+
+def report(units, progress, key, without_store):
+    table = {}
+    for u in units:
+        if not u[2]:
+            continue
+        r = progress.get(key(u))
+        cell = table.setdefault((u[0]["id"], u[1]), [0, 0])
+        if r is not None:
+            cell[1] += 1
+            cell[0] += 1 if r["passed"] else 0
+    bad = 0
+    print("\nscenario  permissions   passed   without the plugin")
+    for (sid, mode), (ok, n) in sorted(table.items()):
+        w = without_store.get(sid)
+        wtext = "not run" if w is None else ("fails (good)" if w["check_fails_without_plugin"] else "passes (check proves nothing)")
+        print("%-9s %-13s %d of %d   %s" % (sid, mode, ok, n, wtext))
+        bad += 0 if (n and ok == n) else 1
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

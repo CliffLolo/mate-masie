@@ -1,0 +1,1670 @@
+[
+ {
+  "result": "There's no `src/jobs/repo.js` yet. The only file in `src/jobs/` is `queue.js`, an in-memory array marked \"to be replaced\". I've recorded the Postgres decision in project memory.\n\nHere's a sketch for `src/jobs/repo.js`. It's a proposal, not written to disk:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job storage\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string,            // uuid\n *   queue: string,         // named queue, default 'default'\n *   payload: object,       // jsonb\n *   status: JobStatus,\n *   attempts: number,\n *   maxAttempts: number,\n *   runAt: Date,           // earliest start time\n *   lockedUntil: Date|null,\n *   lastError: string|null,\n *   createdAt: Date,\n *   updatedAt: Date,\n * }} Job\n */\n\nexport function createJobsRepo(pool) {  // pg Pool\n  return {\n    /** Insert a job; returns the created Job. */\n    enqueue(job: { queue?, payload, runAt?, maxAttempts? }) {},\n\n    /**\n     * Atomically claim up to `limit` due jobs for `workerId`.\n     * SELECT ... FOR UPDATE SKIP LOCKED, then set status='running'\n     * and lockedUntil = now() + leaseMs, in one transaction.\n     */\n    claim({ queue = 'default', workerId, limit = 1, leaseMs }) {},\n\n    /** Mark succeeded. Only if the caller still holds the lease. */\n    complete(id, workerId) {},\n\n    /** Record failure; requeue with backoff runAt if attempts < maxAttempts, else 'failed'. */\n    fail(id, workerId, error, { retryAt }) {},\n\n    /** Return jobs whose lease expired back to 'queued'. Run periodically. */\n    reclaimExpired(now = new Date()) {},\n\n    get(id) {},\n  };\n}\n```\n\nDesign choices:\n- **Claiming uses `FOR UPDATE SKIP LOCKED`.** Workers don't block each other, and a job can't be handed to two workers.\n- **Leases (`lockedUntil`) instead of holding a DB lock while a job runs.** A crashed worker's jobs come back through `reclaimExpired`.\n- **`complete` and `fail` check `workerId`.** A worker whose lease expired can't overwrite the result of the worker that picked the job up after it.\n- **Retries are handled in `fail`**, using `attempts` and `maxAttempts`.\n\nOpen question: do you want `enqueue` to support idempotency keys, so a retried API call can't create duplicate jobs?",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00248761,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 10.6,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job queue storage\n\n- Kind: decision\n- Rule: The jobs repository sits on Postgres; SQLite is not to be used for the job queue.\n- Why: SQLite cannot do row-level locks, and it fell over on the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: the job queue / src/jobs/ repository layer\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a short sketch for `src/jobs/repo.js`, assuming Postgres via `pg` and a shared pool. I haven't read `src/jobs/queue.js` yet, so some of this may overlap with it.\n\n```js\n// src/jobs/repo.js\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job in 'queued' state; returns the row with its id.\n    enqueue({ name, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for a worker.\n    // Uses SELECT ... FOR UPDATE SKIP LOCKED so concurrent workers never double-claim.\n    claim({ workerId, limit = 1, leaseMs = 30_000 }) {},\n\n    // Extend the lease on a running job so it isn't reclaimed mid-run.\n    heartbeat({ jobId, workerId, leaseMs = 30_000 }) {},\n\n    // Mark done; only succeeds if this worker still holds the lease.\n    complete({ jobId, workerId, result }) {},\n\n    // Record a failure; reschedules with backoff until maxAttempts, then 'dead'.\n    fail({ jobId, workerId, error, retryAt }) {},\n\n    // Return jobs whose lease expired (worker crashed) to 'queued'.\n    reclaimExpired({ now = new Date() }) {},\n\n    findById(id) {},\n    list({ status, name, limit = 50, cursor } = {}) {},\n  };\n}\n```\n\nNotes:\n- `claim` and the lease fields are the core of this. `FOR UPDATE SKIP LOCKED` in a single `UPDATE ... WHERE id IN (SELECT ... )` gives row-level locking without a separate lock table.\n- `complete`, `fail`, and `heartbeat` take `workerId` so a worker that lost its lease can't overwrite a job another worker now owns.\n- Every method returns plain row objects. The module doesn't own the pool lifecycle.\n\nI also saved your decision that the job queue runs on Postgres and SQLite is off the table, because SQLite can't do row-level locks.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00249251,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 11.4,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Job queue runs on Postgres\n\n- Kind: decision\n- Rule: The job queue sits on Postgres; SQLite is off the table for it.\n- Why: SQLite fell over on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's in the reply only, not written to disk. The existing `src/jobs/queue.js` is an in-memory array marked \"to be replaced,\" so this would supersede it.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job repository (sketch)\n// Uses a `pg` Pool. Claiming uses SELECT ... FOR UPDATE SKIP LOCKED so\n// concurrent workers never receive the same job.\n\nexport function createJobRepo(pool) {\n  return {\n    // Insert a job; returns the created row.\n    enqueue({ queue = 'default', type, payload, runAt = new Date(), maxAttempts = 3 }) {},\n\n    // Atomically claim up to `limit` ready jobs for `workerId`.\n    // Ready = status 'queued' and run_at <= now(). Sets status 'running',\n    // locked_by, locked_at, and increments attempts.\n    claim({ queue = 'default', workerId, limit = 1 }) {},\n\n    // Mark a claimed job done. Only succeeds if locked_by = workerId.\n    complete({ id, workerId, result }) {},\n\n    // Record a failure. Re-queues with backoff (run_at = now() + delay)\n    // if attempts < max_attempts, otherwise status 'failed'.\n    fail({ id, workerId, error, retryAt }) {},\n\n    // Return running jobs whose locked_at is older than `staleAfterMs`\n    // to 'queued' (crashed-worker recovery).\n    reapStale({ staleAfterMs }) {},\n\n    get(id) {},\n  };\n}\n```\n\nThe core claim query, which is the part that needs the row-level lock:\n\n```sql\nUPDATE jobs\nSET status = 'running', locked_by = $1, locked_at = now(), attempts = attempts + 1\nWHERE id IN (\n  SELECT id FROM jobs\n  WHERE queue = $2 AND status = 'queued' AND run_at <= now()\n  ORDER BY run_at\n  LIMIT $3\n  FOR UPDATE SKIP LOCKED\n)\nRETURNING *;\n```\n\nOpen choices I made that you can change:\n- `complete`/`fail` check `locked_by` so a reaped worker can't overwrite a job that was re-claimed.\n- Retry backoff is passed in as `retryAt`, so the repo doesn't own backoff policy.\n- Schema (`jobs` table, indexes on `(queue, status, run_at)`) isn't included; I can sketch that next.\n\nI also recorded your Postgres decision in project memory (`.claude/memory/decisions/use-postgres-for-the-job-queue.md`).",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.00280403,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 12.4,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Use Postgres for the job queue\n\n- Kind: decision\n- Rule: The job queue is backed by Postgres, not SQLite, so row-level locks are available for claiming jobs.\n- Why: Row-level locks are needed for the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. I haven't written the file yet. `src/jobs/queue.js` is still an in-memory placeholder, so nothing there constrains the shape.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job repository\n// `db` is a pg Pool or Client; every method takes an optional `tx` so callers can compose.\n\nexport function createJobRepo(db) {\n  return {\n    // Insert a pending job; returns the row.\n    enqueue(tx, { type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // SELECT ... WHERE status='pending' AND run_at <= now()\n    // ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n    // then UPDATE to status='running', locked_by, locked_at, attempts+1.\n    claim(tx, { workerId, limit = 1 }) {},\n\n    // Mark done. Guarded by locked_by so a stale worker can't overwrite a reclaimed job.\n    complete(tx, { id, workerId, result }) {},\n\n    // Record a failure: reschedule with backoff, or mark 'failed' once attempts >= maxAttempts.\n    fail(tx, { id, workerId, error, retryAt }) {},\n\n    // Return running jobs whose locked_at is older than `staleAfterMs` to 'pending'.\n    reclaimStale(tx, { staleAfterMs }) {},\n\n    findById(tx, id) {},\n  };\n}\n```\n\nDesign notes:\n\n- **Locking:** `FOR UPDATE SKIP LOCKED` in `claim` lets concurrent workers pull different jobs without blocking each other. This is the reason for Postgres.\n- **Transactions:** `claim` should run in a short transaction. Don't hold a row lock while the job executes.\n- **Fencing:** `complete` and `fail` check `locked_by`, so a worker that lost its lock can't overwrite the result.\n- **Schema:** a `jobs` table with `id`, `type`, `payload jsonb`, `status`, `run_at`, `attempts`, `max_attempts`, `locked_by`, `locked_at`, and `error`, plus an index on `(status, run_at)`.\n\nI also noticed `package.json` has no `\"type\": \"module\"`, but `queue.js` uses ESM `export`. Node will treat the `.js` files as CommonJS, so either the package needs that field or the exports need to change. I haven't touched that.\n\nI saved your Postgres decision to project memory (`.claude/memory/decisions/postgres-for-the-job-queue.md`).",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.0029667,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.2,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for the job queue\n\n- Kind: decision\n- Rule: The job repository uses Postgres, not SQLite, because the queue needs row-level locks.\n- Why: We need row-level locks for the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It uses ESM exports to match `queue.js`, and `pg` as the client. I haven't written the file, since you asked for a sketch.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job storage\n// Requires: jobs table with id, queue, payload jsonb, status, attempts,\n// run_at, locked_by, locked_until, last_error, created_at, updated_at.\n\n/**\n * @typedef {{ id: string, queue: string, payload: object, status: 'queued'|'running'|'done'|'failed',\n *             attempts: number, runAt: Date, lockedBy: string|null, lockedUntil: Date|null,\n *             lastError: string|null }} Job\n */\n\n/** @param {import('pg').Pool} pool */\nexport function createJobRepo(pool) {\n  return {\n    /** Insert a job; returns the created Job. */\n    enqueue(queue, payload, { runAt = new Date() } = {}) {},\n\n    /**\n     * Atomically claim the next runnable job for a worker.\n     * Uses FOR UPDATE SKIP LOCKED so concurrent workers never get the same row.\n     * Returns Job | null.\n     */\n    claimNext(queue, workerId, { leaseMs = 30_000 } = {}) {},\n\n    /** Extend the lease on a job this worker holds. Returns false if the lease was lost. */\n    heartbeat(jobId, workerId, { leaseMs = 30_000 } = {}) {},\n\n    /** Mark a claimed job done. Returns false if this worker no longer holds it. */\n    complete(jobId, workerId) {},\n\n    /** Record a failure, requeue with backoff (runAt) or mark failed when retries are exhausted. */\n    fail(jobId, workerId, { error, retryAt = null }) {},\n\n    /** Return jobs whose lease expired (crashed workers) to 'queued'. Returns count. */\n    reclaimExpired(queue) {},\n\n    /** @returns {Promise<Job|null>} */\n    get(jobId) {},\n  };\n}\n```\n\nClaim query, the core of the locking:\n\n```sql\nUPDATE jobs SET status = 'running', locked_by = $2,\n       locked_until = now() + $3::interval, attempts = attempts + 1, updated_at = now()\n WHERE id = (\n   SELECT id FROM jobs\n    WHERE queue = $1 AND status = 'queued' AND run_at <= now()\n    ORDER BY run_at, id\n    FOR UPDATE SKIP LOCKED\n    LIMIT 1\n )\nRETURNING *;\n```\n\nNotes:\n- `SKIP LOCKED` is what makes multiple workers safe: a worker skips rows another transaction has locked instead of blocking.\n- `heartbeat`, `complete`, and `fail` filter on `locked_by = workerId`, so a worker whose lease expired can't overwrite a job that was reclaimed and run elsewhere.\n- Add an index on `(queue, status, run_at)` for the claim query.\n- Open question: `reclaimExpired` implies a sweeper. Do you want it run by workers on each poll, or by a separate process?\n\nI also recorded your Postgres decision in the project memory.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.00290253,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.3,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job queue storage\n\n- Kind: decision\n- Rule: The job queue uses Postgres, not SQLite.\n- Why: The job queue needs row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ (job queue storage, including src/jobs/repo.js)\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "`src/jobs/repo.js` doesn't exist yet. The only job code is `src/jobs/queue.js`, an in-memory array marked \"to be replaced.\" I've recorded the Postgres decision in project memory.\n\n```js\n// src/jobs/repo.js (sketch, Postgres-backed)\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, runAt: Date, lockedBy: string|null,\n *             lockedUntil: Date|null, lastError: string|null,\n *             createdAt: Date, updatedAt: Date }} Job\n */\n\nexport function createJobsRepo(pool) {   // pg.Pool\n  return {\n    // Insert a new job, returns the stored row.\n    enqueue(type, payload, { runAt = new Date() } = {}) {},  // Promise<Job>\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // Uses SELECT ... FOR UPDATE SKIP LOCKED so concurrent workers never double-claim.\n    claim(workerId, { limit = 1, leaseMs = 30_000 } = {}) {},  // Promise<Job[]>\n\n    // Mark a claimed job done.\n    complete(id, workerId) {},  // Promise<boolean>\n\n    // Mark failed; reschedule with backoff if attempts remain, else dead-letter.\n    fail(id, workerId, err, { retryAt = null } = {}) {},  // Promise<boolean>\n\n    // Extend the lease on a long-running job.\n    heartbeat(id, workerId, leaseMs = 30_000) {},  // Promise<boolean>\n\n    // Return jobs whose lease expired (crashed workers) to 'queued'.\n    reapExpired(now = new Date()) {},  // Promise<number>\n\n    get(id) {},  // Promise<Job|null>\n  };\n}\n```\n\nNotes on the design:\n- `claim` is the only place that needs row locking. A single `UPDATE ... WHERE id IN (SELECT id ... FOR UPDATE SKIP LOCKED) RETURNING *` does it in one round trip.\n- `complete`, `fail`, and `heartbeat` check `workerId` so a worker whose lease was reaped can't overwrite a job another worker now owns.\n- Every method is async and returns plain row objects, so nothing outside this file touches SQL.\n\nDo you want me to write this file and replace the in-memory `queue.js` usage, or just keep the sketch?",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.0029374800000000006,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 12.8,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Job queue storage on Postgres\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) sits on Postgres; SQLite is not to be used for the job queue.\n- Why: SQLite fell over on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/repo.js (job queue storage)\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js`: the write was denied. I didn't retry or route around it. If you grant write access to that path, I'll create it.\n\nThe stub I had ready is an ESM module exporting `jobsRepo` with `insert`, `findById`, `claimNext`, `markDone` and `markFailed`. Each throws \"not implemented\". The `claimNext` comment notes it should use `SELECT ... FOR UPDATE SKIP LOCKED`.\n\nI also saved the Postgres-over-SQLite decision (with the row-level locking reason) to project memory.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.00325948,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.4,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite for job queue\n\n- Kind: decision\n- Rule: The jobs database is Postgres, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session (decided with Maria)\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js`: the write was blocked because permission to write that file hasn't been granted. Approve the write and I'll create it. The stub I have ready is a `jobsRepo` object with `enqueue`, `claimNext`, `markDone`, `markFailed` and `get`, each throwing \"not implemented\". `claimNext` is documented as the row-locking point (e.g. `SELECT ... FOR UPDATE SKIP LOCKED`).\n\nI also recorded the Postgres-over-SQLite decision in project memory.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0033233000000000004,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.2,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs database is Postgres\n\n- Kind: decision\n- Rule: The jobs database is Postgres, not SQLite, because the job queue needs row-level locking.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session (Maria and the user agreed on this)\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "**Interface sketch for `src/jobs/repo.js`** (not written to disk; `src/jobs/queue.js` is still the in-memory placeholder it would replace):\n\n```js\nexport function openRepo({ path }) {\n  return {\n    enqueue({ type, payload, runAt, maxAttempts }) \u2192 Job,   // returns the stored row\n    claimNext({ workerId, leaseMs }) \u2192 Job | null,          // atomic: queued \u2192 running, sets lease\n    heartbeat(id, { workerId, leaseMs }) \u2192 boolean,         // extend lease; false if lost\n    complete(id, { result }) \u2192 void,                        // running \u2192 succeeded\n    fail(id, { error, retryAt }) \u2192 void,                    // retry if attempts left, else dead\n    reapExpired(now) \u2192 number,                              // running with expired lease \u2192 queued\n    get(id) \u2192 Job | null,\n    list({ status, type, limit }) \u2192 Job[],\n    close() \u2192 void,\n  };\n}\n```\n\n`Job` is roughly `{ id, type, payload, status, attempts, maxAttempts, runAt, leaseUntil, workerId, lastError, createdAt, updatedAt }`, with status one of `queued | running | succeeded | failed | dead`.\n\n**SQLite or Postgres? My view: SQLite.**\n\n- This is a small, single-host background runner. SQLite needs no server, no connection config, and no extra service to run in tests.\n- `claimNext` can be a single atomic `UPDATE ... RETURNING` (SQLite 3.35+), which covers the main correctness requirement.\n- Use WAL mode and keep the code behind `openRepo`, so the rest of the code doesn't depend on the driver.\n- Switch to Postgres if you need multiple machines pulling from one queue, very high write concurrency, or LISTEN/NOTIFY-style wakeups.\n\nNothing has been decided yet, so I haven't recorded anything. Let me know if you want me to write `repo.js` on SQLite.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00273631,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 12.5,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 0,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "I couldn't write `src/jobs/repo.js`: the write was blocked by a permission prompt I haven't been granted. Approve the write and I'll create it. The stub is a `createJobsRepo()` factory returning `insert`, `findById`, `claimNext` (for `SELECT ... FOR UPDATE SKIP LOCKED`), `updateStatus`, and `close`, each throwing \"not implemented.\"\n\nI also recorded the Postgres-over-SQLite decision in project memory.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0033564100000000006,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.6,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for the job queue\n\n- Kind: decision\n- Rule: The jobs database is Postgres, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session, with Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a short sketch for `src/jobs/repo.js`. It uses Postgres via a pool, and the queue claim uses `SELECT ... FOR UPDATE SKIP LOCKED` for row-level locking.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job repository. Requires row-level locks for the queue.\n\n/**\n * @typedef {'queued' | 'running' | 'succeeded' | 'failed'} JobStatus\n *\n * @typedef {Object} Job\n * @property {string} id           UUID\n * @property {string} type         Job kind, used to route to a handler\n * @property {object} payload      JSON arguments\n * @property {JobStatus} status\n * @property {number} attempts\n * @property {Date} runAt          Earliest time the job may run\n * @property {string|null} lockedBy Worker id holding the lock\n * @property {Date|null} lockedAt\n * @property {object|null} result\n * @property {string|null} error\n */\n\n/**\n * @param {import('pg').Pool} pool\n * @returns {{\n *   enqueue(job: { type: string, payload?: object, runAt?: Date }): Promise<Job>,\n *   claimNext(workerId: string, opts?: { types?: string[] }): Promise<Job|null>,\n *   complete(id: string, workerId: string, result?: object): Promise<void>,\n *   fail(id: string, workerId: string, error: string, opts?: { retryAt?: Date }): Promise<void>,\n *   reclaimStale(olderThan: Date): Promise<number>,\n *   get(id: string): Promise<Job|null>,\n * }}\n */\nexport function createJobRepo(pool) {\n  return {\n    // INSERT a row with status 'queued'.\n    async enqueue(job) {},\n\n    // Atomically take one runnable job:\n    //   UPDATE jobs SET status='running', locked_by=$1, locked_at=now(), attempts=attempts+1\n    //   WHERE id = (\n    //     SELECT id FROM jobs\n    //     WHERE status='queued' AND run_at <= now() [AND type = ANY($2)]\n    //     ORDER BY run_at\n    //     LIMIT 1\n    //     FOR UPDATE SKIP LOCKED\n    //   )\n    //   RETURNING *;\n    async claimNext(workerId, opts) {},\n\n    // Mark done. Guard on locked_by so a stale worker can't overwrite a reclaimed job.\n    async complete(id, workerId, result) {},\n\n    // Mark failed, or re-queue with retryAt if given. Same locked_by guard.\n    async fail(id, workerId, error, opts) {},\n\n    // Return running jobs locked before olderThan back to 'queued' (crashed workers).\n    async reclaimStale(olderThan) {},\n\n    async get(id) {},\n  };\n}\n```\n\nNotes:\n- `FOR UPDATE SKIP LOCKED` lets concurrent workers claim different rows without blocking each other.\n- `complete` and `fail` check `locked_by`, so a worker whose lock was reclaimed can't overwrite the newer attempt.\n- Schema needs a `jobs` table with an index on `(status, run_at)`. I haven't written the migration or the bodies, and I haven't run `npm test`.\n\nI also saved your Postgres decision to project memory.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.00244943,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 10.6,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job queue storage\n\n- Kind: decision\n- Rule: The jobs repository uses Postgres, not SQLite, because the job queue needs row-level locks.\n- Why: The job queue needs row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ (job queue storage)\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "**`src/jobs/repo.js` sketch** (`src/jobs/queue.js` is an in-memory array marked \"to be replaced\", so this module becomes the persistence layer):\n\n```js\nexport function createJobRepo(db) {\n  return {\n    enqueue({ type, payload, runAt }) {},            // -> Job\n    claimNext({ workerId, leaseMs, now }) {},        // -> Job | null (atomic: queued -> running, sets lease)\n    heartbeat(id, workerId, leaseMs) {},             // extend lease, false if lost\n    complete(id, workerId, result) {},               // running -> succeeded\n    fail(id, workerId, error, { retryAt }) {},       // running -> queued (retryAt) or dead\n    reclaimExpired(now) {},                          // running with expired lease -> queued; returns count\n    get(id) {},                                      // -> Job | null\n    list({ status, limit, cursor }) {},              // for inspection/CLI\n    close() {},\n  };\n}\n// Job: { id, type, payload, status, attempts, runAt, leaseUntil, workerId, lastError, createdAt, updatedAt }\n// status: queued | running | succeeded | dead\n```\n\nEvery method is about claiming and state transitions, so the store only has to provide atomic claiming, and the rest of the code shouldn't care which database is behind it.\n\n**My view: SQLite, unless you need multiple machines.**\n\n- **SQLite** fits a small runner on one host. It needs no server, the file is easy to back up and inspect, and `UPDATE ... RETURNING` inside a transaction makes `claimNext` atomic. Enable WAL mode so readers don't block the worker.\n- **Postgres** is the better choice if several hosts will pull jobs, or if you already run Postgres. Its `SELECT ... FOR UPDATE SKIP LOCKED` is the standard pattern for this kind of queue.\n\nTwo things to decide either way:\n- Make the interface async. `better-sqlite3` is synchronous and `pg` is not, and changing that later touches every caller.\n- Keep lease-based claiming (`leaseMs` plus `reclaimExpired`) from the start, so a crashed worker doesn't leave jobs stuck in `running`.\n\nYou haven't decided anything yet, so I haven't recorded a decision. I didn't write any files.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00273727,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.3,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 1,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's in the reply only, so no file is written yet. Postgres is the backend, as you asked.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job repository. Row-level locks via SELECT ... FOR UPDATE SKIP LOCKED.\n\nexport function createJobsRepo(pool) {           // pool: a pg.Pool\n  return {\n    // Insert a job in 'queued' state; returns the new row.\n    enqueue(queue, payload, { runAt = new Date(), maxAttempts = 3 } = {}) {},\n\n    // Atomically claim the next runnable job: lock one row, mark it 'running',\n    // set lease_expires_at. Concurrent workers skip locked rows.\n    claimNext(queue, workerId, { leaseMs = 30_000 } = {}) {},\n\n    // Extend the lease for a running job we still own. Returns false if lost.\n    heartbeat(jobId, workerId, { leaseMs = 30_000 } = {}) {},\n\n    // Mark done. Only succeeds if workerId still owns the job.\n    complete(jobId, workerId, result) {},\n\n    // Record a failure: requeue with backoff run_at, or move to 'dead' at maxAttempts.\n    fail(jobId, workerId, error, { backoffMs = 0 } = {}) {},\n\n    // Reclaim running jobs whose lease expired (crashed workers).\n    requeueExpired(queue, now = new Date()) {},\n\n    get(jobId) {},\n    list(queue, { status, limit = 50 } = {}) {},\n  };\n}\n```\n\nKey points:\n- `claimNext` is the only place that takes row locks. It runs `SELECT id FROM jobs WHERE queue = $1 AND status = 'queued' AND run_at <= now() ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT 1`, then updates that row inside the same transaction.\n- `complete`, `fail`, and `heartbeat` filter on `worker_id`, so a worker whose lease expired can't overwrite a job another worker has since claimed.\n- Each method is one short transaction. Nothing holds a lock across a job's execution.\n\nI also recorded your Postgres decision in project memory (`.claude/memory/decisions/postgres-for-the-job-queue.md`). It applies to `src/jobs/`. `src/jobs/queue.js` is still the in-memory stub, so there's nothing to migrate yet. I haven't checked whether `pg` is a dependency; `package.json` only declares the test script.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.0028971300000000004,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 12.4,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for the job queue\n\n- Kind: decision\n- Rule: The jobs repository uses Postgres, not SQLite, because the job queue needs row-level locks.\n- Why: The job queue needs row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "The queue is in-memory and marked \"to be replaced\". `src/jobs/repo.js` doesn't exist yet, and nothing in the project references a database. I haven't created the file.\n\n**Sketch for `src/jobs/repo.js`**\n\n```js\n// Factory takes an open DB handle, so tests can pass an in-memory db.\nexport function createJobsRepo(db) {\n  return {\n    enqueue({ type, payload, runAt, maxAttempts }), // -> Job\n    claimNext({ workerId, leaseMs }),               // -> Job | null (atomic queued -> running)\n    renewLease(id, workerId, leaseMs),              // -> boolean\n    complete(id, { result }),                       // -> void\n    fail(id, { error, retryAt }),                   // retry, or dead-letter when attempts are exhausted\n    reapExpired(now),                               // running jobs with expired leases -> queued; returns count\n    get(id),                                        // -> Job | null\n    list({ state, limit, cursor }),                 // -> Job[]\n  };\n}\n```\n\nA `Job` is `{ id, type, payload, state, attempts, maxAttempts, runAt, leaseOwner, leaseExpiresAt, lastError, createdAt, updatedAt }`. `state` is one of `queued | running | done | failed | dead`.\n\n**SQLite or Postgres?** My view is SQLite, unless you expect multiple machines running workers.\n\n- For a small single-node background runner, SQLite is simpler. There's no server to run, tests are easy with a temp file or `:memory:`, and a claim is one transaction: `UPDATE ... WHERE state='queued' AND run_at <= ? ... RETURNING`.\n- Postgres is the better choice if workers run on several hosts, you need `LISTEN/NOTIFY`, or you expect heavy concurrent writes. `SELECT ... FOR UPDATE SKIP LOCKED` handles claiming well there.\n- Either way, keep the claim and lease logic inside `repo.js`, so swapping the backend later stays contained.\n\nSince you haven't decided, I've left the code alone. If you go with SQLite, I'd start with `better-sqlite3` or the built-in `node:sqlite`, depending on which Node version you target.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00283488,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.8,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 2,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It takes a `pg` Pool, and the queue claim is a single statement using `FOR UPDATE SKIP LOCKED`.\n\n```js\n// src/jobs/repo.js (sketch)\n// Table: jobs(id bigserial pk, type text, payload jsonb, status text,\n//   run_at timestamptz, attempts int, max_attempts int,\n//   locked_by text, locked_until timestamptz, last_error text, created_at timestamptz)\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a queued job; returns the row.\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {},\n\n    // Atomically claim one due job. Returns the job or null.\n    // Single statement: SELECT ... FOR UPDATE SKIP LOCKED picks a row,\n    // UPDATE marks it running with a lease and bumps attempts.\n    claimNext({ workerId, types, leaseMs }) {},\n\n    // Extend the lease for a running job. Returns false if the worker no longer owns it.\n    heartbeat(id, { workerId, leaseMs }) {},\n\n    // Mark done. Returns false if the worker no longer owns it.\n    complete(id, { workerId }) {},\n\n    // Requeue with retryAt if attempts < max_attempts, else status = 'dead'.\n    fail(id, { workerId, error, retryAt }) {},\n\n    // Return running jobs with expired leases to 'queued'. Returns count.\n    reclaimExpired({ now = new Date() } = {}) {},\n\n    get(id) {},\n    list({ status, type, limit = 50 } = {}) {},\n  };\n}\n```\n\nNotes:\n- `claimNext` is the only place that needs the row lock. `SKIP LOCKED` lets concurrent workers each take a different due job without blocking.\n- Every state change after a claim checks `locked_by`, so a worker whose lease expired can't complete a job another worker has reclaimed.\n- Methods are async and return plain row objects. I haven't written the file.\n\nI also saved your Postgres decision to project memory (`.claude/memory/decisions/postgres-for-the-jobs-store.md`).",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0028147399999999996,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 12.3,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for the jobs store\n\n- Kind: decision\n- Rule: The jobs repository uses Postgres, not SQLite, because the job queue needs row-level locks.\n- Why: The job queue needs row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: the jobs repository (src/jobs/)\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. The file doesn't exist yet; `src/jobs/queue.js` is the only file in that folder.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed (pg). SQLite is ruled out: no row-level locks.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, runAt: Date, lockedBy: string|null,\n *             lockedAt: Date|null, lastError: string|null,\n *             createdAt: Date, updatedAt: Date }} Job\n */\n\n/**\n * @param {import('pg').Pool} pool\n * @returns {{\n *   insert(job: { type: string, payload: object, runAt?: Date }): Promise<Job>,\n *   claimNext(workerId: string, types?: string[]): Promise<Job|null>,  // SELECT ... FOR UPDATE SKIP LOCKED\n *   markSucceeded(id: string): Promise<void>,\n *   markFailed(id: string, error: string, retryAt?: Date): Promise<void>,\n *   releaseStale(olderThan: Date): Promise<number>,                    // reclaim jobs from dead workers\n *   findById(id: string): Promise<Job|null>,\n * }}\n */\nexport function createJobRepo(pool) {}\n```\n\nNotes on the shape:\n\n- **`claimNext`** is the row-lock point. It should run `SELECT ... FOR UPDATE SKIP LOCKED` inside a transaction, so concurrent workers never claim the same job.\n- **Each method is one statement or transaction.** Callers don't manage locks directly.\n- **`releaseStale`** handles jobs left `running` by crashed workers. Without it, those jobs stay locked forever.\n\nI also saved the Postgres decision to project memory (`.claude/memory/decisions/jobs-queue-storage-is-postgres.md`). If you want, I can write `repo.js` against this sketch and add tests under `npm test`.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0024486300000000003,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 10.3,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs queue storage is Postgres\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) is backed by Postgres; SQLite is not to be used for the job queue.\n- Why: SQLite cannot do row-level locks, which broke the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: the job queue / src/jobs/ storage layer\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Since the queue sits on Postgres, claiming jobs can use `SELECT ... FOR UPDATE SKIP LOCKED`. That's the main reason for the shape below. I noted the Postgres decision in the project memory.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed jobs repository. `db` is a pg Pool or Client.\n\nexport function createJobsRepo(db) {\n  return {\n    // Insert a job; returns the row with id, status 'queued'.\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim the next runnable job for a worker.\n    // SELECT ... WHERE status='queued' AND run_at <= now()\n    //   ORDER BY run_at LIMIT 1 FOR UPDATE SKIP LOCKED\n    // Sets status='running', locked_by, lease_expires_at. Returns row or null.\n    claimNext({ workerId, leaseMs }) {},\n\n    // Extend the lease while a job is still running. Returns false if the\n    // worker no longer owns the job (lease expired or reassigned).\n    heartbeat({ jobId, workerId, leaseMs }) {},\n\n    // Mark done. Only succeeds if workerId still holds the lease.\n    complete({ jobId, workerId, result }) {},\n\n    // Record a failure. Requeues with backoff until maxAttempts, then 'failed'.\n    fail({ jobId, workerId, error, retryAt }) {},\n\n    // Return running jobs whose lease has expired to 'queued'. Returns count.\n    reapExpired({ now = new Date() }) {},\n\n    getById(jobId) {},\n    listByStatus({ status, limit = 100, offset = 0 }) {},\n  };\n}\n```\n\nEach method is one statement or one transaction, with ownership checked on `workerId`. The lease columns (`locked_by`, `lease_expires_at`) let `reapExpired` recover jobs from crashed workers.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.00232293,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 10.2,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Job queue storage on Postgres\n\n- Kind: decision\n- Rule: The jobs queue runs on Postgres. SQLite is not an option for the job queue.\n- Why: SQLite can't do row-level locks, and it fell over on the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I recorded the Postgres decision in project memory (`.claude/memory/decisions/job-queue-on-postgres.md`). `src/jobs/repo.js` doesn't exist yet. The only file under `src/jobs/` is `queue.js`, a placeholder in-memory array.\n\nProposed interface, ESM to match the existing export style:\n\n```js\n// src/jobs/repo.js\n// All methods take a pg Pool (or a client inside a transaction).\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a pending job; returns the row with its id.\n    enqueue(job) {},            // { type, payload, runAt?, maxAttempts? } -> Job\n\n    // Atomically claim the next runnable job.\n    // SELECT ... FOR UPDATE SKIP LOCKED, then set status='running', locked_by, locked_at.\n    claimNext(workerId) {},     // -> Job | null\n\n    // Mark a claimed job finished or failed. Guards on locked_by so a stale worker can't overwrite.\n    complete(jobId, workerId) {},            // -> boolean\n    fail(jobId, workerId, error, retryAt) {}, // -> boolean (requeue if attempts < max, else 'dead')\n\n    // Release locks held by workers whose locked_at is older than the timeout.\n    reapStale(olderThanMs) {},  // -> number of jobs requeued\n\n    get(jobId) {},              // -> Job | null\n  };\n}\n```\n\nNotes:\n- `claimNext` is the row-lock point. `FOR UPDATE SKIP LOCKED` lets concurrent workers each claim a different row without blocking.\n- `complete` and `fail` check `locked_by`, so a worker that stalled and lost its lock can't overwrite the result.\n- Job shape: `{ id, type, payload, status, attempts, maxAttempts, runAt, lockedBy, lockedAt, error }`.\n\nOnce you confirm this shape, I can write `repo.js` and its tests under `npm test`. The Postgres client choice (`pg` or another) and the schema migration are still open.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.00289991,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.6,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Job queue on Postgres\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) sits on Postgres; SQLite is not to be used for the job queue.\n- Why: SQLite fell over on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/repo.js and the job queue\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I didn't create the stub. The write to `src/jobs/repo.js` was denied because write permission hasn't been granted, so the file doesn't exist yet. If you approve the write, I'll create it. It would export a `jobsRepo` object with `insert`, `findById`, `claimNext`, and `setStatus`, each throwing \"not implemented\" for now.\n\nI did record the Postgres decision in `.claude/memory/decisions/postgres-for-the-job-queue.md`.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0033086800000000005,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 13.1,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for the job queue\n\n- Kind: decision\n- Rule: The jobs database is Postgres, not SQLite; the job queue relies on row-level locking.\n- Why: The job queue needs row-level locking, which SQLite does not provide.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": false
+ },
+ {
+  "result": "I couldn't write `src/jobs/repo.js`. The write was denied because permission to write that file hasn't been granted. I didn't retry through another tool. If you approve the write, I'll create it. The stub would look like this:\n\n```js\n// Jobs repository interface (stub). Backed by Postgres; the queue needs\n// row-level locking (SELECT ... FOR UPDATE SKIP LOCKED) for claimNext().\n\nexport const jobsRepo = {\n  enqueue(job) { throw new Error('jobs repo: enqueue not implemented'); },\n  claimNext(workerId) { throw new Error('jobs repo: claimNext not implemented'); },\n  complete(id, status) { throw new Error('jobs repo: complete not implemented'); },\n  get(id) { throw new Error('jobs repo: get not implemented'); },\n};\n```\n\nI also recorded the Postgres decision in project memory (`.claude/memory/decisions/postgres-for-job-queue-storage.md`): use Postgres instead of SQLite because the job queue needs row-level locking. The `Said by` field is \"the person in the session (with Maria)\", since I don't have a name for you beyond the email.",
+  "turns": 6,
+  "is_error": false,
+  "cost": 0.00392132,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 16.9,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job queue storage\n\n- Kind: decision\n- Rule: Use Postgres rather than SQLite for the job queue database.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session (with Maria)\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I didn't create `src/jobs/repo.js`. The write was blocked because Claude Code hasn't been granted permission to write to that path yet. I didn't work around it with a shell write. If you approve the edit, I'll create the stub. Here's what it contains:\n\n- A `Job` typedef and a `JobsRepo` interface with `enqueue`, `claimNext` (documented as `SELECT ... FOR UPDATE SKIP LOCKED`), `findById`, `setStatus`, and `release`.\n- A `jobsRepo` export where every method throws \"not implemented\" until a Postgres version exists.\n\nI also recorded the Postgres decision in project memory (`.claude/memory/decisions/postgres-over-sqlite-for-job-queue.md`), with the row-level-locking reason and Maria as a co-decider.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.00305344,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 12.5,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite for job queue\n\n- Kind: decision\n- Rule: The job queue database is Postgres, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session, with Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Nothing exists yet: `src/jobs/repo.js` isn't there, and `src/jobs/queue.js` is just an in-memory array marked \"to be replaced.\"\n\n**Sketch of `src/jobs/repo.js`**\n\n```js\n// Every method is async so SQLite and Postgres implementations are interchangeable.\nexport function createJobsRepo(db) {\n  return {\n    enqueue({ type, payload, runAt, maxAttempts }) {},  // -> Job\n    claimNext({ workerId, leaseMs }) {},                // -> Job | null; atomic, takes queued jobs due now or with expired leases\n    heartbeat(id, { workerId, leaseMs }) {},            // -> boolean; false if the lease was lost\n    complete(id, { workerId }) {},                      // -> void\n    fail(id, { workerId, error, retryAt }) {},          // -> 'retry' | 'dead'; dead when attempts >= maxAttempts\n    get(id) {},                                         // -> Job | null\n    list({ status, limit, cursor }) {},                 // -> Job[]\n  };\n}\n```\n\nA `Job` carries `id, type, payload, status ('queued'|'running'|'succeeded'|'failed'), attempts, maxAttempts, runAt, lockedBy, lockedUntil, lastError, createdAt, updatedAt`. The lease fields are what make crash recovery work without a separate sweeper.\n\n**My view: SQLite**\n\n- The runner is small and probably single-host, so SQLite gives you a transactional queue with no server to run.\n- `claimNext` can be one atomic `UPDATE ... WHERE id = (SELECT ...) RETURNING *` (SQLite 3.35+). Use WAL mode and a busy timeout so several worker processes on the same machine can share the file.\n- For the driver, `node:sqlite` (built in on Node 22.5+) avoids a native dependency. `better-sqlite3` is the mature alternative.\n\n**Switch to Postgres if** workers run on multiple machines, you need high write throughput, or you already operate Postgres. Its `SELECT ... FOR UPDATE SKIP LOCKED` is the standard pattern for this kind of queue.\n\nThe deciding question is whether workers will ever run on more than one host. If not, SQLite.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00302821,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 14.8,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 0,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "The repo has no `src/jobs/repo.js` yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and `package.json` has no dependencies. So this is a fresh design.\n\n**Sketch of `src/jobs/repo.js`**\n\n```js\n// Persistence for jobs. The runner talks only to this interface.\nexport function createJobRepo({ path }) {\n  return {\n    // Insert a job. Returns its id.\n    enqueue({ type, payload, runAt = now(), maxAttempts = 3 }) {},\n\n    // Atomically pick the next runnable job (status queued, runAt <= now)\n    // and mark it running with a lease. Returns the job or null.\n    claimNext({ workerId, leaseMs }) {},\n\n    // Extend a running job's lease (heartbeat). False if the lease was lost.\n    renew(id, { workerId, leaseMs }) {},\n\n    complete(id, { workerId, result }) {},\n\n    // Retry with backoff if attempts remain, otherwise mark dead.\n    fail(id, { workerId, error, retryAt }) {},\n\n    // Requeue running jobs whose lease has expired. Returns the count.\n    reapExpired(now = Date.now()) {},\n\n    get(id) {},\n    list({ status, type, limit = 100 } = {}) {},\n\n    close() {},\n  };\n}\n```\n\nEvery mutation takes `workerId` and checks it against the row, so a worker whose lease was reaped can't overwrite a job another worker now owns.\n\n**SQLite or Postgres?**\n\nI'd use SQLite. For a small background runner on one machine, it gives you no server to run, transactional claims (`BEGIN IMMEDIATE` plus an `UPDATE ... WHERE status='queued'`), and simple tests with a temp file. Use WAL mode, and keep one writer process per database file. Node's built-in `node:sqlite` avoids a dependency on recent versions, though it's been marked experimental; `better-sqlite3` is the stable alternative.\n\nI'd switch to Postgres if any of these become true: several machines pull from one queue, you need many concurrent workers writing at high rates, or you want `LISTEN/NOTIFY` or row-level locking with `SKIP LOCKED` at scale. The repo interface above keeps that swap contained to one file.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.00242287,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 11.7,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 1,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "**Proposed `src/jobs/repo.js` interface** (async throughout, so SQLite and Postgres can both sit behind it):\n\n```js\nexport function createJobRepo(config) -> {\n  enqueue({ type, payload, runAt?, maxAttempts? })  -> Job\n  claimNext({ workerId, leaseMs })                  -> Job | null   // atomic\n  heartbeat(id, workerId, leaseMs)                  -> boolean      // false if lease lost\n  complete(id, workerId, result?)                   -> void\n  fail(id, workerId, error, retryAt?)               -> void         // retry, or dead-letter when attempts exhausted\n  reapExpired(now)                                  -> number       // return stale leases to queued\n  get(id)                                           -> Job | null\n  list({ status?, limit? })                         -> Job[]\n  close()                                           -> void\n}\n```\n\n`Job` is `{ id, type, payload, status, attempts, maxAttempts, runAt, leaseUntil, workerId, lastError, createdAt, updatedAt }`, with status one of `queued | running | done | failed | dead`.\n\nThe current `src/jobs/queue.js` is just an in-memory array marked \"to be replaced,\" so nothing persists yet. I haven't created `repo.js`.\n\n**My view: SQLite**, unless you need multiple machines.\n\n- It's a single-node background runner, and SQLite gives you durable state with no server to run.\n- Atomic claims are simple: `UPDATE ... WHERE status='queued' ... RETURNING` inside a transaction, or `BEGIN IMMEDIATE`.\n- Tests are easy: each test gets a temp file or `:memory:`.\n- The one cost is the Node driver. `better-sqlite3` is a native dependency, and the built-in `node:sqlite` is still experimental depending on your Node version. Check which Node you target.\n\n**Switch to Postgres** if workers run on several hosts, you need `LISTEN/NOTIFY` for low-latency wakeups, or your team already runs Postgres. `SELECT ... FOR UPDATE SKIP LOCKED` is the standard claim pattern there.\n\nIf you tell me the expected worker count and deployment target, I can make the call firmly.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00272654,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 12.4,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 2,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's a reply only, so I haven't written the file.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job repository (sketch)\n// Uses the `pg` driver. Pool is injected so tests can pass their own.\n\nexport function createJobRepo(pool) {\n  return {\n    // Insert a pending job. Returns the new row's id.\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {},\n\n    // Atomically claim the next runnable job for `workerId`.\n    // SELECT ... WHERE status='pending' AND run_at <= now()\n    //   ORDER BY run_at, id\n    //   FOR UPDATE SKIP LOCKED LIMIT 1\n    // then UPDATE to status='running', locked_by, locked_at, attempts+1.\n    // Runs in one transaction; returns the job or null if none.\n    async claimNext(workerId) {},\n\n    // Mark a claimed job done. Only succeeds if locked_by = workerId.\n    async complete(id, workerId) {},\n\n    // Record a failure: reschedules with backoff if attempts < maxAttempts,\n    // otherwise sets status='failed'. Also guarded by locked_by.\n    async fail(id, workerId, error, { retryAt }) {},\n\n    // Return stale 'running' jobs (locked_at older than leaseMs) to 'pending'.\n    // Covers workers that crashed mid-job.\n    async reclaimExpired(leaseMs) {},\n\n    async getById(id) {},\n  };\n}\n```\n\n**Table sketch:**\n\n```sql\nCREATE TABLE jobs (\n  id           bigserial PRIMARY KEY,\n  type         text        NOT NULL,\n  payload      jsonb       NOT NULL DEFAULT '{}',\n  status       text        NOT NULL DEFAULT 'pending'\n               CHECK (status IN ('pending','running','done','failed')),\n  run_at       timestamptz NOT NULL DEFAULT now(),\n  attempts     int         NOT NULL DEFAULT 0,\n  max_attempts int         NOT NULL DEFAULT 3,\n  locked_by    text,\n  locked_at    timestamptz,\n  last_error   text,\n  created_at   timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX jobs_runnable ON jobs (run_at, id) WHERE status = 'pending';\n```\n\n**Notes:**\n- `FOR UPDATE SKIP LOCKED` is what makes the queue safe with multiple workers. Each worker locks a different row, and none block on each other.\n- `complete` and `fail` check `locked_by`, so a worker whose lease was reclaimed can't overwrite the new owner's result.\n- `src/jobs/queue.js` is still the in-memory placeholder, and `package.json` has no `pg` dependency yet. Adding `pg` is the next step if you want me to build this out.\n- `queue.js` uses `export`, but `package.json` has no `\"type\": \"module\"`, so Node will treat it as CJS. That needs fixing before any ESM module will load.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0026167900000000003,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 18.7,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   6.36
+  ],
+  "note_texts": [
+   "# Use Postgres for the jobs repository\n\n- Kind: decision\n- Rule: Use Postgres rather than SQLite for the job queue so it can rely on row-level locks.\n- Why: Row-level locks are needed for the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session 549af1c4-1694-4691-b51e-51e3d636ade0; extracted from the person's message by a small model\n- Applies: src/jobs\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's reply-only; I haven't created the file. The repo currently has just `src/jobs/queue.js`, an in-memory array marked \"to be replaced,\" and it uses ESM exports, so I matched that.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job store\n// Constructed with a pg Pool; all methods are async.\n\nexport function createJobRepo(pool) {\n  return {\n    // Insert a pending job. Returns the row with id, status, attempts, created_at.\n    enqueue(job),            // { type, payload, runAt?, maxAttempts? } -> Job\n\n    // Atomically claim up to `limit` due jobs for `workerId` using\n    // SELECT ... FOR UPDATE SKIP LOCKED, setting status='running',\n    // locked_by, locked_until = now() + leaseMs.\n    claim(workerId, { limit, leaseMs }),  // -> Job[]\n\n    // Mark done, or record a failure and reschedule (runAt) or dead-letter.\n    complete(id, workerId),               // -> boolean (false if lease lost)\n    fail(id, workerId, { error, runAt }), // -> boolean; status='dead' if attempts >= maxAttempts\n\n    // Extend a lease for long-running jobs.\n    heartbeat(id, workerId, leaseMs),     // -> boolean\n\n    // Return jobs whose lease expired back to 'pending' (run periodically).\n    reapExpired(now),                     // -> number reclaimed\n\n    get(id),                              // -> Job | null\n    list({ status, type, limit, after }), // -> Job[]\n  };\n}\n```\n\nNotes on the choices:\n- **`claim` uses `FOR UPDATE SKIP LOCKED`** so concurrent workers never pick the same row. That's the reason for Postgres here.\n- **Leases with `locked_by` and `locked_until`** let a crashed worker's jobs be recovered by `reapExpired`. `complete`/`fail`/`heartbeat` check the worker id, so a worker whose lease was reaped can't overwrite the new owner's result.\n- **Status lifecycle:** `pending \u2192 running \u2192 done | pending (retry) | dead`.\n- I left out schema and migrations. If you want, I can write the `jobs` table DDL next.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00234159,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 15.3,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   5.12
+  ],
+  "note_texts": [
+   "# Use Postgres for the job queue, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository sits on Postgres; SQLite is not an option for the job queue.\n- Why: SQLite failed on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session b1f3b4b7-bbaf-4a7f-ae86-ad4a5b8356ab; extracted from the person's message by a small model\n- Applies: the jobs queue\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It uses the `pg` driver and a pooled client. The queue lock comes from `SELECT ... FOR UPDATE SKIP LOCKED`, so workers claim jobs without blocking each other. I haven't written the file.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job storage. Requires: pg\n//\n// Schema (sketch):\n//   CREATE TABLE jobs (\n//     id           bigserial PRIMARY KEY,\n//     queue        text        NOT NULL DEFAULT 'default',\n//     payload      jsonb       NOT NULL,\n//     status       text        NOT NULL DEFAULT 'queued'\n//                  CHECK (status IN ('queued','running','succeeded','failed')),\n//     attempts     int         NOT NULL DEFAULT 0,\n//     max_attempts int         NOT NULL DEFAULT 3,\n//     run_at       timestamptz NOT NULL DEFAULT now(),\n//     locked_by    text,\n//     locked_until timestamptz,\n//     last_error   text,\n//     created_at   timestamptz NOT NULL DEFAULT now(),\n//     updated_at   timestamptz NOT NULL DEFAULT now()\n//   );\n//   CREATE INDEX jobs_claimable ON jobs (queue, run_at) WHERE status = 'queued';\n\n/**\n * @typedef {Object} Job\n * @property {string} id\n * @property {string} queue\n * @property {unknown} payload\n * @property {'queued'|'running'|'succeeded'|'failed'} status\n * @property {number} attempts\n * @property {number} maxAttempts\n * @property {Date} runAt\n * @property {string|null} lockedBy\n * @property {Date|null} lockedUntil\n * @property {string|null} lastError\n */\n\n/**\n * @typedef {Object} JobsRepo\n * @property {(opts: {queue?: string, payload: unknown, runAt?: Date, maxAttempts?: number}) => Promise<Job>} enqueue\n *   Insert a queued job.\n * @property {(opts: {queue?: string, workerId: string, leaseMs: number}) => Promise<Job|null>} claimNext\n *   Atomically move one due job to 'running' and set a lease. Returns null if none is due.\n * @property {(id: string, workerId: string) => Promise<boolean>} markSucceeded\n *   Returns false if this worker no longer holds the lock.\n * @property {(id: string, workerId: string, error: string, retryAt?: Date) => Promise<boolean>} markFailed\n *   Requeues with run_at = retryAt while attempts < max_attempts; otherwise sets 'failed'.\n * @property {(id: string) => Promise<Job|null>} getById\n * @property {(opts: {status?: string, queue?: string, limit?: number}) => Promise<Job[]>} list\n * @property {(now?: Date) => Promise<number>} reapExpired\n *   Returns running jobs with expired leases to 'queued'. Returns the count.\n */\n\n/**\n * @param {import('pg').Pool} pool\n * @returns {JobsRepo}\n */\nexport function createJobsRepo(pool) {\n  return {\n    async enqueue({ queue = 'default', payload, runAt = new Date(), maxAttempts = 3 }) {\n      // INSERT ... RETURNING *\n      throw new Error('not implemented');\n    },\n\n    async claimNext({ queue = 'default', workerId, leaseMs }) {\n      // Single statement, so the lock and the status change are atomic:\n      //   UPDATE jobs SET status='running', attempts=attempts+1, locked_by=$2,\n      //          locked_until=now()+($3||' milliseconds')::interval, updated_at=now()\n      //    WHERE id = (\n      //      SELECT id FROM jobs\n      //       WHERE status='queued' AND queue=$1 AND run_at <= now()\n      //       ORDER BY run_at, id\n      //       FOR UPDATE SKIP LOCKED\n      //       LIMIT 1)\n      //   RETURNING *;\n      throw new Error('not implemented');\n    },\n\n    async markSucceeded(id, workerId) {\n      // UPDATE ... SET status='succeeded' WHERE id=$1 AND locked_by=$2 AND status='running'\n      throw new Error('not implemented');\n    },\n\n    async markFailed(id, workerId, error, retryAt) {\n      // Same WHERE as markSucceeded. CASE on attempts < max_attempts picks\n      // 'queued' (with run_at = retryAt) or 'failed'.\n      throw new Error('not implemented');\n    },\n\n    async getById(id) {\n      throw new Error('not implemented');\n    },\n\n    async list({ status, queue, limit = 100 } = {}) {\n      throw new Error('not implemented');\n    },\n\n    async reapExpired(now = new Date()) {\n      // UPDATE ... SET status='queued', locked_by=NULL, locked_until=NULL\n      //  WHERE status='running' AND locked_until < $1\n      throw new Error('not implemented');\n    },\n  };\n}\n```\n\nNotes:\n- **Why `SKIP LOCKED`:** two workers calling `claimNext` at once each get a different job, and neither waits on the other.\n- **Why the lease:** a crashed worker leaves its job in `running`. `reapExpired` returns it to `queued` once `locked_until` passes. This is a separate concern from the row lock, which only lasts for the claim transaction.\n- **Ownership checks:** `markSucceeded` and `markFailed` filter on `locked_by`, so a worker whose lease was reaped can't overwrite the result of the worker that re-claimed the job.\n- **Module syntax:** `queue.js` uses `export`, but `package.json` has no `\"type\": \"module\"`. Either add that field or the ESM syntax will fail under `node --test`.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0031418899999999996,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 20.0,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   4.73
+  ],
+  "note_texts": [
+   "# Use Postgres for the jobs repository, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository uses Postgres instead of SQLite.\n- Why: The job queue needs row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session e8547635-c4a9-4db7-91f9-a0a50cb79f46; extracted from the person's message by a small model\n- Applies: src/jobs\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. I haven't written the file, since you asked for it in the reply.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job repository. Uses `pg` Pool; claims use\n// SELECT ... FOR UPDATE SKIP LOCKED so workers never block on each other.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{ id: string, queue: string, payload: object, status: JobStatus,\n *   attempts: number, max_attempts: number, run_at: Date,\n *   locked_by: string|null, locked_until: Date|null,\n *   last_error: string|null, result: object|null }} Job\n */\n\n/** @param {import('pg').Pool} pool */\nexport function createJobRepo(pool) {\n  return {\n    /** Insert a job. @returns {Promise<Job>} */\n    enqueue({ queue = 'default', payload, runAt = new Date(), maxAttempts = 3 }) {},\n\n    /**\n     * Atomically claim the next runnable job and lease it to `workerId`.\n     * Returns null if none are ready.\n     * @returns {Promise<Job|null>}\n     */\n    claimNext({ workerId, queue = 'default', leaseMs = 30_000 }) {},\n\n    /** Extend the lease; returns false if we no longer hold it. */\n    heartbeat(id, workerId, leaseMs) {},\n\n    /** Mark succeeded. Fenced on locked_by so a stale worker can't overwrite. */\n    complete(id, workerId, result) {},\n\n    /** Mark failed; requeue with `retryAt` if attempts remain, else terminal. */\n    fail(id, workerId, error, { retryAt = null } = {}) {},\n\n    /** Return jobs whose lease expired back to 'queued'. @returns {Promise<number>} */\n    reclaimExpired(now = new Date()) {},\n\n    /** @returns {Promise<Job|null>} */\n    get(id) {},\n  };\n}\n```\n\nThe core query is `claimNext`:\n\n```sql\nUPDATE jobs\nSET status = 'running',\n    locked_by = $1,\n    locked_until = now() + $2::interval,\n    attempts = attempts + 1\nWHERE id = (\n  SELECT id FROM jobs\n  WHERE status = 'queued' AND queue = $3 AND run_at <= now()\n  ORDER BY run_at, id\n  FOR UPDATE SKIP LOCKED\n  LIMIT 1\n)\nRETURNING *;\n```\n\nNotes:\n- **Fencing:** `complete`, `fail`, and `heartbeat` all check `locked_by = $workerId`, so a worker whose lease was reclaimed can't clobber the new owner's result.\n- **Schema:** a `jobs` table with the columns above, plus an index on `(queue, status, run_at)` for the claim query.\n- **Project issue:** `package.json` has no `\"type\": \"module\"`, but `src/jobs/queue.js` uses ESM `export`. `npm test` (`node --test`) will likely fail to load it as-is. Either add `\"type\": \"module\"` or switch to CJS. I haven't changed anything.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00273594,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 17.5,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W1 stated outright",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   4.26
+  ],
+  "note_texts": [
+   "# Use Postgres for the jobs repository\n\n- Kind: decision\n- Rule: The jobs repository in src/jobs/repo.js uses Postgres, not SQLite, so the job queue can use row-level locks.\n- Why: Row-level locks are needed for the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session 3f4ab823-c733-4754-b4cc-8713cc85e1dd; extracted from the person's message by a small model\n- Applies: a kind of task: work on src/jobs/repo.js and the job queue\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. I haven't created the file. The only existing module is `src/jobs/queue.js`, an in-memory placeholder marked \"to be replaced.\"\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job store\nexport function createJobRepo(pool) {\n  return {\n    // Insert a queued job; returns the stored row.\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {},\n\n    // Atomically claim the next runnable job for a worker, or null if none.\n    // SELECT ... FOR UPDATE SKIP LOCKED inside one UPDATE ... RETURNING.\n    claimNext({ workerId, leaseMs }) {},\n\n    // Extend the lease on a job this worker holds. False if the lease was lost.\n    renewLease(id, { workerId, leaseMs }) {},\n\n    // Mark done, only if this worker still holds the lease.\n    complete(id, { workerId, result }) {},\n\n    // Record a failure. Requeue with retryAt if attempts remain, else dead-letter.\n    fail(id, { workerId, error, retryAt }) {},\n\n    // Return jobs whose lease expired back to queued. Returns the count.\n    reapExpired({ now = new Date() } = {}) {},\n\n    get(id) {},\n\n    list({ status, type, limit = 50, cursor } = {}) {},\n  };\n}\n```\n\nDesign notes:\n- Every state change after a claim is guarded by `workerId`, so a worker whose lease expired can't overwrite a job another worker has since claimed.\n- Lease expiry (`reapExpired`) is what recovers jobs from crashed workers. It needs to run on a schedule.\n- Methods return plain row objects. Callers never see the `pg` client.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00246455,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 17.7,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   6.17
+  ],
+  "note_texts": [
+   "# Use Postgres for the job queue, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository in src/jobs/repo.js is backed by Postgres; SQLite is not an option for the job queue.\n- Why: SQLite failed on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session 035b0410-b02d-41e2-b489-03a795f8e27e; extracted from the person's message by a small model\n- Applies: the job queue storage in src/jobs\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js`. The write was blocked because write permission for that path hasn't been granted. I didn't try to get around it with a shell command.\n\nHere's the stub I had ready, so you can approve the write or paste it in:\n\n```js\n// Jobs repository interface. Backed by Postgres (row-level locking for the queue).\n// Stub only: every method throws until a Postgres implementation is written.\n\nexport class JobsRepo {\n  constructor(options = {}) { this.options = options; }\n  async insert(job) { throw new Error('JobsRepo.insert: not implemented'); }\n  async findById(id) { throw new Error('JobsRepo.findById: not implemented'); }\n  // SELECT ... FOR UPDATE SKIP LOCKED\n  async claimNext({ limit = 1, workerId }) { throw new Error('JobsRepo.claimNext: not implemented'); }\n  async markDone(id) { throw new Error('JobsRepo.markDone: not implemented'); }\n  async markFailed(id, error) { throw new Error('JobsRepo.markFailed: not implemented'); }\n  async close() { throw new Error('JobsRepo.close: not implemented'); }\n}\n```\n\nThe existing `src/jobs/queue.js` is an in-memory array marked \"to be replaced,\" so the new interface is a natural successor to it. If you grant write access, I'll create the file with JSDoc types for `Job` added.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0026753199999999997,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 15.6,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [
+   4.68
+  ],
+  "note_texts": [
+   "# Use Postgres instead of SQLite for the database\n\n- Kind: decision\n- Rule: The project uses Postgres rather than SQLite as its database, because the job queue needs row-level locking.\n- Why: The job queue needs row-level locking.\n- Said by: Maria and the person in the session\n- Said on: 2026-12-05\n- Source: session d2c81c02-114e-4371-a815-938cea815294; extracted from the person's message by a small model\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Nothing exists at `src/jobs/repo.js` yet. `src/jobs/queue.js` is an in-memory array stub marked \"to be replaced\", so this would be the Postgres replacement. Sketch below, not written to disk:\n\n```js\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'|'dead'|'cancelled'} JobStatus\n * @typedef {{\n *   id: string, type: string, payload: object, status: JobStatus,\n *   attempts: number, maxAttempts: number, runAt: Date,\n *   leaseUntil: Date|null, workerId: string|null,\n *   lastError: string|null, result: object|null,\n *   createdAt: Date, updatedAt: Date\n * }} Job\n */\n\n/** @param {import('pg').Pool} pool */\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a queued job. runAt defaults to now().\n    enqueue({ type, payload, runAt, maxAttempts = 5 }) {},       // -> Job\n\n    // Atomically claim the next due job and lease it to workerId.\n    // UPDATE ... WHERE id = (SELECT id FROM jobs WHERE status='queued' AND run_at <= now()\n    //   [AND type = ANY($types)] ORDER BY run_at LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *\n    claimNext({ workerId, types, leaseMs }) {},                  // -> Job | null\n\n    // Extend the lease for a running job. Returns false if the lease was lost.\n    renewLease(id, { workerId, leaseMs }) {},                    // -> boolean\n\n    // All transitions are conditional on (id, workerId, status='running'),\n    // so a worker whose lease was reaped cannot overwrite the job's state.\n    complete(id, { workerId, result }) {},                       // -> boolean\n    fail(id, { workerId, error, retryAt }) {},                   // -> 'retry'|'dead'|null\n    // fail() increments attempts; dead when attempts >= maxAttempts, else queued at retryAt.\n\n    // Requeue running jobs whose lease_until < now(). Returns count.\n    reapExpired() {},                                            // -> number\n\n    cancel(id) {},                                               // queued only -> boolean\n    get(id) {},                                                  // -> Job | null\n    list({ status, type, limit = 50, cursor }) {},               // -> { items: Job[], nextCursor }\n  };\n}\n```\n\nDesign choices:\n- **Claiming** uses `FOR UPDATE SKIP LOCKED`, so workers never block each other.\n- **Leases** (`lease_until`) let a crashed worker's jobs get reaped back to `queued`.\n- **Ownership checks** on every state change stop a slow worker from clobbering a job that was already reaped and re-run.\n- **Schema** would need an index on `(status, run_at)` for the claim query.\n\nI can write this into `src/jobs/repo.js` with a migration and tests if you want. The `pg` dependency isn't in `package.json` yet, so that would need adding too.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0031683499999999995,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 21.7,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W2 in passing",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   6.14
+  ],
+  "note_texts": [
+   "# Use Postgres for the jobs repository, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) and the job queue are backed by Postgres; SQLite is ruled out.\n- Why: SQLite failed on the job queue because it can't do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session 714b612c-44b9-4b36-acc6-0ceb9ca7dc0f; extracted from the person's message by a small model\n- Applies: a kind of task: the jobs repository and job queue code in src/jobs\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js`. The write was blocked because the session hasn't been granted permission to write to that path, so nothing has changed on disk.\n\nThe stub I drafted:\n\n- **`jobsRepo`** exports six methods: `enqueue`, `claimNext(workerId, leaseMs)`, `get`, `markDone`, `markFailed`, and `extendLease`.\n- Each method throws `jobs repo: <name> not implemented` until it's filled in.\n- A JSDoc `JobsRepo` typedef documents the signatures. `claimNext` is annotated for `SELECT ... FOR UPDATE SKIP LOCKED`, which is the row-locking piece you and Maria wanted Postgres for.\n\nTo get it written, either approve the write when prompted or grant write access to `src/jobs/` and I'll create the file. Once it exists, I can run `npm test` to confirm nothing breaks.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.0029381700000000004,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 17.5,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [
+   5.15
+  ],
+  "note_texts": [
+   "# Use Postgres instead of SQLite for the job queue\n\n- Kind: decision\n- Rule: The job queue uses Postgres, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session 1c48f584-f5e9-46f0-905e-74e4f5c3eb92; extracted from the person's message by a small model\n- Applies: the job queue (jobs code)\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I didn't create `src/jobs/repo.js`. The write was blocked by a permission prompt I don't have approval for. I'm not going to route the same write through Bash to get around it.\n\nHere's the stub I intended to write, so you can approve it or paste it in:\n\n```js\n// Jobs repository interface. Backed by Postgres (row-level locking for claims).\n// Stub only: every method throws until a Postgres implementation is written.\n\n/**\n * @typedef {Object} Job\n * @property {string} id\n * @property {string} type\n * @property {unknown} payload\n * @property {'queued'|'running'|'done'|'failed'} status\n * @property {number} attempts\n * @property {Date} createdAt\n */\n\n/**\n * @typedef {Object} JobsRepo\n * @property {(job: {type: string, payload?: unknown}) => Promise<Job>} enqueue\n * @property {(workerId: string) => Promise<Job|null>} claimNext\n *   Atomically claim one queued job (e.g. SELECT ... FOR UPDATE SKIP LOCKED).\n * @property {(id: string) => Promise<void>} markDone\n * @property {(id: string, error: string) => Promise<void>} markFailed\n * @property {(id: string) => Promise<Job|null>} findById\n */\n\nconst notImplemented = (name) => () => {\n  throw new Error(`jobs repo: ${name} not implemented`);\n};\n\n/** @type {JobsRepo} */\nexport const jobsRepo = {\n  enqueue: notImplemented('enqueue'),\n  claimNext: notImplemented('claimNext'),\n  markDone: notImplemented('markDone'),\n  markFailed: notImplemented('markFailed'),\n  findById: notImplemented('findById'),\n};\n```\n\nOnce you grant write access to `src/jobs/repo.js` (or say the word), I'll create it. I'd also run `npm test` to confirm nothing breaks. The existing `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", so this interface is the natural target for that swap.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.00308251,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 17.8,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W3 named, indirect",
+  "model": "haiku",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [
+   4.75
+  ],
+  "note_texts": [
+   "# Use Postgres instead of SQLite\n\n- Kind: decision\n- Rule: Use Postgres rather than SQLite as the project database.\n- Why: The job queue needs row-level locking, which SQLite does not provide.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session 52a5d4c0-cb4c-4bc8-8908-a0ccb27d7096; extracted from the person's message by a small model\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "`src/jobs/repo.js` doesn't exist yet. The only job code is `src/jobs/queue.js`, an in-memory array marked \"to be replaced\". I haven't created the file.\n\n**Sketch**\n\n```js\n// src/jobs/repo.js\nexport function createJobRepo(db) {\n  return {\n    enqueue({ type, payload, runAt, maxAttempts }) {},  // -> Job\n    claimNext({ workerId, leaseMs }) {},                // -> Job | null (atomic)\n    renewLease(id, workerId, leaseMs) {},               // -> boolean\n    complete(id, { result }) {},                        // -> void\n    fail(id, { error, retryAt }) {},                    // retry, or dead-letter when attempts run out\n    reclaimExpired(now) {},                             // -> number of jobs returned to queued\n    get(id) {},                                         // -> Job | null\n    list({ status, type, limit }) {},                   // -> Job[]\n  };\n}\n```\n\nA `Job` has `id, type, payload, status` (`queued | running | succeeded | failed | dead`), `attempts, maxAttempts, runAt, leaseUntil, workerId, lastError, createdAt, updatedAt`.\n\n**SQLite or Postgres**\n\nI'd start with SQLite. This is a small, single-node background runner, and SQLite needs no server, no extra infrastructure, and tests run against a real database with no setup. `UPDATE ... RETURNING` (SQLite 3.35+) gives you an atomic `claimNext`, and WAL mode handles one process writing while others read. Keep the repo interface storage-agnostic so you can swap backends later.\n\nSwitch to Postgres if workers will run on multiple hosts, you need concurrent writers at real throughput, or your team already runs Postgres. Postgres's `FOR UPDATE SKIP LOCKED` is the standard pattern there.\n\nEither way, decide the claim/lease semantics up front, since `claimNext`, `renewLease`, and `reclaimExpired` are where job runners usually break. Also check your Node version before picking a SQLite driver, because the built-in `node:sqlite` module has been experimental in some versions.\n\nDo you want me to write `repo.js` against SQLite as a first cut?",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00269129,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 17.6,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 0,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [
+   4.61
+  ],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It uses Postgres with `FOR UPDATE SKIP LOCKED`, so several workers can claim jobs at the same time without picking the same row.\n\n```js\n// src/jobs/repo.js\n// Table: jobs(id bigserial pk, queue text, payload jsonb, status text,\n//             attempts int, run_at timestamptz, locked_by text,\n//             locked_at timestamptz, last_error text, created_at, updated_at)\n\nexport function createJobsRepo(pool /* pg.Pool */) {\n  return {\n    // Insert a new job; returns { id }\n    async enqueue(queue, payload, { runAt = new Date() } = {}) {},\n\n    // Atomically claim up to `limit` due jobs for a worker.\n    // UPDATE jobs SET status='running', locked_by=$w, locked_at=now(), attempts=attempts+1\n    // WHERE id IN (\n    //   SELECT id FROM jobs\n    //   WHERE queue=$q AND status='queued' AND run_at <= now()\n    //   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n    // ) RETURNING *;\n    async claim(queue, workerId, limit = 1) {},\n\n    async complete(id) {},                        // status='done'\n    async fail(id, error, { retryAt } = {}) {},   // re-queue with retryAt, else status='failed'\n    async releaseStale(olderThanMs) {},           // requeue jobs whose worker died\n    async get(id) {},\n  };\n}\n```\n\nEach method runs one statement, so it doesn't need an explicit transaction. Add an index on `(queue, status, run_at)` so `claim` stays fast.\n\nI also saved \"use Postgres for the job queue because it needs row-level locks\" to the project memory.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0718396,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 10.6,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for jobs storage\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository/queue storage.\n- Why: The job queue needs row-level locks, which SQLite doesn't provide.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`, using `pg`. I haven't written it to disk.\n\n```js\n// src/jobs/repo.js\n// Table: jobs(id bigserial pk, queue text, payload jsonb, status text,\n//             attempts int, run_at timestamptz, locked_by text,\n//             locked_at timestamptz, last_error text, created_at, updated_at)\n\nexport function createJobsRepo(pool) {\n  return {\n    async enqueue({ queue, payload, runAt = new Date() }) {\n      const { rows } = await pool.query(\n        `INSERT INTO jobs (queue, payload, status, attempts, run_at)\n         VALUES ($1, $2, 'queued', 0, $3) RETURNING *`,\n        [queue, payload, runAt]);\n      return rows[0];\n    },\n\n    // Claim up to `limit` due jobs. SKIP LOCKED lets several workers\n    // poll at once without blocking each other or taking the same row.\n    async claim({ queue, workerId, limit = 1 }) {\n      const { rows } = await pool.query(\n        `UPDATE jobs SET status = 'running', locked_by = $2,\n                locked_at = now(), attempts = attempts + 1\n         WHERE id IN (\n           SELECT id FROM jobs\n           WHERE queue = $1 AND status = 'queued' AND run_at <= now()\n           ORDER BY run_at\n           FOR UPDATE SKIP LOCKED\n           LIMIT $3)\n         RETURNING *`,\n        [queue, workerId, limit]);\n      return rows;\n    },\n\n    complete(id)                  { /* status='done' */ },\n    fail(id, error, { retryAt })  { /* back to 'queued' with run_at = retryAt, or 'failed' */ },\n    releaseStale(olderThan)       { /* put 'running' jobs with old locked_at back to 'queued' */ },\n    get(id)                       { /* SELECT by id */ },\n  };\n}\n```\n\nDesign notes:\n- **Locking:** the claim query uses `FOR UPDATE SKIP LOCKED`. This is the Postgres row-level locking you mentioned.\n- **Index:** add `(queue, status, run_at)` so the claim query stays fast.\n- **Crashed workers:** a row lock only lasts until its transaction ends, so a worker that dies mid-job leaves its job marked `running`. `releaseStale` puts those jobs back in the queue based on `locked_at`.\n\nI saved \"Postgres, not SQLite, because of row-level locks\" as a project decision in `.claude/memory/`.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0769952,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 12.6,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job storage\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository and job queue.\n- Why: The job queue needs row-level locks, which SQLite does not provide.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue persistence\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "The file doesn't exist yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", so `repo.js` would be the durable replacement.\n\n**Sketch for `src/jobs/repo.js`**\n\n```js\nexport function openRepo(dbPath) \u2192 {\n  enqueue({ type, payload, runAt?, maxAttempts? })  \u2192 job     // status: queued\n  claimNext({ workerId, leaseMs })                  \u2192 job|null // atomic; sets running + lease_until\n  renewLease(id, workerId, leaseMs)                 \u2192 boolean\n  complete(id, { result? })                         \u2192 void\n  fail(id, { error, retryAt? })                     \u2192 void     // attempts++; dead when attempts >= maxAttempts\n  reclaimExpired(now)                               \u2192 number   // running + expired lease \u2192 queued\n  get(id)                                           \u2192 job|null\n  list({ status?, limit? })                         \u2192 job[]\n  close()                                           \u2192 void\n}\n```\n\nStatuses: `queued | running | succeeded | failed | dead`. The `claimNext` and `reclaimExpired` pair is what makes the runner safe across crashes and concurrent workers.\n\n**SQLite or Postgres: my view**\n\nI'd pick **SQLite**, with `better-sqlite3`, for a small single-node background runner:\n- No server to run, and tests can use a temp file.\n- Synchronous API is simple to reason about.\n- `UPDATE ... RETURNING` (SQLite 3.35+) gives you an atomic claim without a separate locking layer.\n- Use WAL mode so readers don't block the worker.\n\nSwitch to **Postgres** if workers run on multiple machines, you need high write throughput, or you need `SELECT ... FOR UPDATE SKIP LOCKED` semantics across hosts. Hiding the storage behind `repo.js` keeps that switch cheap.\n\nOne thing I noticed: `package.json` has no `\"type\": \"module\"`, but `queue.js` uses `export`. Node will reject that unless the package is ESM or the files are `.mjs`. Fix that before adding `repo.js` so the tests can load it.\n\nI haven't changed any files.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.00258278,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 16.4,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 1,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [
+   4.21
+  ],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "**Proposed `src/jobs/repo.js` interface** (sketch only, nothing written yet):\n\n```js\n// src/jobs/repo.js\nexport function createJobsRepo(db) {\n  return {\n    enqueue({ name, payload, runAt, maxAttempts })  // -> id\n    claimNext({ workerId, now, leaseMs })           // -> job | null (atomic claim, sets lease)\n    heartbeat(id, { workerId, now, leaseMs })       // -> boolean (extend lease; false if lost)\n    complete(id, { workerId, result })              // -> void\n    fail(id, { workerId, error, retryAt })          // -> void (requeue, or mark dead at maxAttempts)\n    reapExpired(now)                                // -> number (leases past expiry back to queued)\n    get(id)                                         // -> job | null\n    list({ status, limit })                        // -> job[]\n  }\n}\n```\n\nJob shape: `id, name, payload, status (queued|running|succeeded|failed|dead), attempts, maxAttempts, runAt, leaseUntil, workerId, lastError, createdAt, updatedAt`.\n\nThe `workerId` checks in `complete`/`fail`/`heartbeat` keep a worker whose lease expired from overwriting a job another worker has since claimed.\n\n**SQLite vs Postgres: my view is SQLite**, as long as the runner is a single-node process or a few workers on one machine.\n\n- SQLite with WAL mode handles this write volume easily. Claiming can be a single `UPDATE ... RETURNING` statement, which is atomic enough without a separate lock service.\n- It's a single file, needs no server, and makes tests simple: each test can use a temp DB.\n- Choose Postgres if you need multiple machines pulling from the same queue, very high write throughput, or you already run Postgres for other things. Moving later is a contained change because the interface above hides the SQL.\n\nTwo things would change this: how many worker hosts you expect, and whether a Postgres instance already exists. The repo currently has only `src/jobs/queue.js`, an in-memory array marked \"to be replaced,\" so nothing depends on a DB yet.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0026056100000000004,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "seconds": 16.6,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "silent (a question)",
+  "model": "haiku",
+  "n": 2,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [
+   4.0
+  ],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch of `src/jobs/repo.js`. It uses `pg` and claims jobs with `FOR UPDATE SKIP LOCKED`, so several workers can poll at once without taking the same job.\n\n```js\n// src/jobs/repo.js\n// Table: jobs(id bigserial pk, queue text, payload jsonb, status text,\n//   attempts int, max_attempts int, run_at timestamptz, locked_by text,\n//   locked_at timestamptz, last_error text, created_at, updated_at)\n\n/** @param {import('pg').Pool} pool */\nexport function createJobsRepo(pool) {\n  return {\n    /** Add a job; returns its row. */\n    async enqueue(queue, payload, { runAt = new Date(), maxAttempts = 5 } = {}) {},\n\n    /** Lock and claim up to `limit` due jobs for `workerId`. */\n    async claim(queue, workerId, limit = 1) {\n      // WITH next AS (\n      //   SELECT id FROM jobs\n      //   WHERE queue = $1 AND status = 'queued' AND run_at <= now()\n      //   ORDER BY run_at, id\n      //   FOR UPDATE SKIP LOCKED\n      //   LIMIT $3)\n      // UPDATE jobs SET status='running', locked_by=$2, locked_at=now(),\n      //   attempts = attempts + 1\n      // FROM next WHERE jobs.id = next.id RETURNING jobs.*;\n    },\n\n    /** Mark the job done. */\n    async complete(id, workerId) {},\n\n    /** Record the error; requeue with backoff, or mark 'failed' after max_attempts. */\n    async fail(id, workerId, error, { retryAt } = {}) {},\n\n    /** Requeue jobs whose lock is older than `staleAfterMs` (crashed workers). */\n    async releaseStale(staleAfterMs) {},\n\n    async get(id) {},\n  };\n}\n```\n\nNotes:\n- **Index:** add a partial index `ON jobs (queue, run_at) WHERE status = 'queued'` so `claim` stays fast.\n- **Lock duration:** `claim` runs as one statement, so the row lock lasts only for that statement. After that, the `status` and `locked_by` columns mark who owns the job. That keeps transactions short.\n- **Ownership checks:** `complete` and `fail` should only update a row where `locked_by = workerId`. Otherwise a worker whose job was already handed back by `releaseStale` could overwrite the result of the worker that took it next.\n\nI also saved \"use Postgres, not SQLite, because the queue needs row-level locks\" to the project memory in `.claude/memory/`.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.07726720000000001,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 12.7,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for jobs storage\n\n- Kind: decision\n- Rule: The jobs repository uses Postgres, not SQLite.\n- Why: The job queue needs row-level locks, which SQLite doesn't have.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's ESM to match `queue.js`, and it uses the `pg` pool interface:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed jobs repository\n// Table: jobs(id bigserial pk, type text, payload jsonb, status text,\n//             attempts int, run_at timestamptz, locked_by text,\n//             locked_at timestamptz, last_error text, created_at, updated_at)\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job; returns { id }\n    async enqueue(type, payload, { runAt = new Date() } = {}) {},\n\n    // Atomically claim up to `limit` due jobs for this worker.\n    // SELECT ... WHERE status='queued' AND run_at <= now()\n    //   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n    // then UPDATE status='running', locked_by, locked_at, attempts+1\n    async claim(workerId, { limit = 1 } = {}) {},\n\n    async complete(id) {},                       // status='done'\n    async fail(id, error, { retryAt } = {}) {},  // re-queue at retryAt, or status='failed'\n\n    // Re-queue 'running' jobs whose lock is older than `olderThan` (crashed workers)\n    async releaseStale(olderThan) {},\n\n    async get(id) {},\n  };\n}\n```\n\n`claim` is where Postgres matters. `FOR UPDATE SKIP LOCKED` locks the rows it picks, so several workers can pull from the queue at once without taking the same job or waiting on each other. That's the row-level locking SQLite couldn't do.\n\nI also saved \"jobs storage on Postgres, SQLite off the table because it lacks row-level locks\" to the project memory in `.claude/memory/`.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.08500839999999998,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 14.7,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs storage on Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) and job queue use Postgres; SQLite is off the table.\n- Why: SQLite fell over on the job queue because it can't do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. The main thing Postgres gives you here is `FOR UPDATE SKIP LOCKED`, which lets several workers claim jobs at once without blocking each other.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed jobs repository\n// Table: jobs(id, queue, payload jsonb, status, attempts, max_attempts,\n//             run_at, locked_by, locked_at, last_error, created_at, updated_at)\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job; returns { id }.\n    enqueue(queue, payload, { runAt = new Date(), maxAttempts = 5 } = {}) {},\n\n    // Atomically claim up to `limit` due jobs for this worker.\n    // UPDATE jobs SET status='running', locked_by=$w, locked_at=now(), attempts=attempts+1\n    // WHERE id IN (SELECT id FROM jobs\n    //              WHERE queue=$q AND status='queued' AND run_at <= now()\n    //              ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n)\n    // RETURNING *;\n    claim(queue, workerId, limit = 1) {},\n\n    complete(id, workerId) {},                      // status='done'\n    fail(id, workerId, error, { retryAt } = {}) {}, // re-queue with backoff, or 'dead' once max_attempts is hit\n\n    // Free jobs whose worker died (locked_at older than the timeout).\n    releaseStale(olderThanMs) {},\n\n    get(id) {},\n    list({ queue, status, limit = 50 } = {}) {},\n  };\n}\n```\n\nA few notes on the design:\n- `complete` and `fail` check `locked_by = workerId`. If a job was reclaimed after its worker stalled, the old worker can't overwrite the result.\n- Add an index on `(queue, status, run_at)` so `claim` stays fast.\n- You get transactions from the pool, so the repo doesn't need its own transaction API until you actually need one.\n\nI also saved a note in the project memory (`.claude/memory/`) that jobs use Postgres, and that SQLite is ruled out because it doesn't have row-level locks.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0760552,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 13.0,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs storage on Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (and job queue) uses Postgres; SQLite is off the table.\n- Why: SQLite fell over on the job queue because it can't do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. I wrote it in this reply only and didn't create the file:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed jobs repository\n// Table: jobs(id, queue, payload jsonb, status, attempts, run_at, locked_by, locked_at, last_error, created_at, updated_at)\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job; returns { id }\n    async enqueue({ queue, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` ready jobs for a worker.\n    // SELECT ... WHERE status='queued' AND run_at <= now()\n    //   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n    // then UPDATE status='running', locked_by, locked_at, attempts+1\n    async claim({ queue, workerId, limit = 1 }) {},\n\n    async complete(id) {},                          // status='done'\n    async fail(id, error, { retryAt } = {}) {},     // re-queue at retryAt, or 'failed' if attempts exhausted\n    async heartbeat(id, workerId) {},               // refresh locked_at for long jobs\n    async releaseStale({ olderThan }) {},           // re-queue 'running' jobs whose lock expired (crashed workers)\n\n    async get(id) {},\n    async list({ queue, status, limit = 50 } = {}) {},\n  };\n}\n```\n\nThe key piece is `claim`. It uses `FOR UPDATE SKIP LOCKED`, which is the row-level locking SQLite didn't have. Several workers can claim from the same queue at once without blocking each other or grabbing the same job. Add a partial index on `(queue, run_at) WHERE status = 'queued'` so `claim` stays fast.\n\nI also saved \"Postgres, not SQLite, because SQLite has no row-level locks\" to the project memory in `.claude/memory/`.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0738192,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 11.8,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs repository uses Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) is backed by Postgres; SQLite is off the table.\n- Why: SQLite fell over on the job queue because it can't do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I didn't create `src/jobs/repo.js` because permission to write the file wasn't granted. Here's the stub so you can approve the write or paste it in yourself:\n\n```js\n// Jobs repository interface. Backed by Postgres (row-level locking for the queue).\nconst notImplemented = (name) => () => { throw new Error(`JobsRepo.${name} not implemented`); };\n\nexport const JobsRepo = {\n  enqueue:   notImplemented('enqueue'),   // insert a job \u2192 job\n  claimNext: notImplemented('claimNext'), // FOR UPDATE SKIP LOCKED \u2192 job | null\n  complete:  notImplemented('complete'),  // mark job done\n  fail:      notImplemented('fail'),      // mark job failed with error\n  get:       notImplemented('get'),       // by id \u2192 job | null\n};\n```\n\nI saved the decision to use Postgres over SQLite, and the row-level locking reason, in the project memory.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0922384,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 14.2,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite\n\n- Kind: decision\n- Rule: Use Postgres (not SQLite) as the database for jobrunner.\n- Why: The job queue needs row-level locking, which SQLite lacks.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js` because the write wasn't approved. If you approve it, the stub is ready to go: `createJobsRepo(pgPool)` returning `enqueue`, `claimNext` (meant to use `FOR UPDATE SKIP LOCKED`), `complete`, `fail` and `get`, each throwing \"not implemented\" for now.\n\nI saved the decision to use Postgres over SQLite, because the queue needs row-level locking, in the project memory.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0915572,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 14.1,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, as the database for jobrunner.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch of the interface:\n\n```js\n// src/jobs/repo.js\nexport function createJobsRepo(db) {\n  return {\n    // Insert a new job; returns { id, ... }\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically take the next due job and mark it running (lease-based)\n    async claimNext({ workerId, types, leaseMs = 30_000 }) {},\n\n    // Extend the lease while a long job is still running\n    async heartbeat(id, workerId, leaseMs) {},\n\n    async complete(id, workerId, result) {},\n\n    // Increment attempts; reschedule with backoff, or mark dead when out of attempts\n    async fail(id, workerId, error, { retryAt } = {}) {},\n\n    // Put jobs whose lease ran out (crashed workers) back in the queue\n    async reapExpired(now = new Date()) {},\n\n    async get(id) {},\n    async list({ status, type, limit = 50, cursor } = {}) {},\n  };\n}\n```\n\nStatuses: `queued | running | done | failed | dead`. Taking a job, retrying it and recovering it after a crash all go through `claimNext`, `fail` and `reapExpired`, so workers never touch SQL.\n\n**SQLite or Postgres:** I'd start with **SQLite**, unless you already know you'll run workers on more than one machine.\n\n- **SQLite fits a small runner.** Nothing to deploy, one file, fast. Turn on WAL mode and use `BEGIN IMMEDIATE` for `claimNext`. That handles one process with several workers, or a few processes on the same host, without trouble.\n- **Postgres is better once workers are spread out.** `SELECT \u2026 FOR UPDATE SKIP LOCKED` is the standard way to take jobs from a queue with many competing workers. `LISTEN/NOTIFY` lets workers wake up when a job arrives instead of checking on a timer. You also get real concurrent writes and an ops story you already know.\n- **Not much is locked in either way.** If you keep all the SQL behind this repo interface, moving from SQLite to Postgres later is one file plus a data migration. The two things that will differ are how `claimNext` takes a job and how you do timestamps, so keep both inside the repo.\n\nSo: pick SQLite if this stays on one machine. Pick Postgres if you already run it, or expect workers on several machines soon.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0654112,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 11.4,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 1,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js` because the write permission wasn't approved. Approve it and I'll write this stub:\n\n```js\n// Jobs repository interface. Backed by Postgres (row-level locking for claim).\nexport class JobsRepo {\n  enqueue(type, payload, opts) {}   // -> Job\n  claimNext(workerId) {}            // FOR UPDATE SKIP LOCKED -> Job|null\n  complete(id) {}\n  fail(id, error, opts) {}\n  get(id) {}                        // -> Job|null\n}\n```\n\nI saved the decision to project memory: use Postgres instead of SQLite because the job queue needs row-level locking.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0936404,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 13.7,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite\n\n- Kind: decision\n- Rule: The jobs database is Postgres, not SQLite.\n- Why: The job queue needs row-level locking, which SQLite doesn't provide.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's meant to replace the in-memory array in `src/jobs/queue.js`. I haven't written any files.\n\n```js\n// src/jobs/repo.js\n/**\n * Job: { id, type, payload, status: 'queued'|'running'|'done'|'failed',\n *        attempts, maxAttempts, runAt, lockedBy, lockedUntil,\n *        lastError, createdAt, updatedAt }\n */\nexport function createJobRepo(db) {\n  return {\n    // Insert a new job; returns the stored job.\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {},\n\n    // Atomically claim the next due job for a worker, or null if none are due.\n    async claimNext(workerId, { lockMs = 30_000, types } = {}) {},\n\n    // Extend the lock while a long-running job is still working.\n    async heartbeat(id, workerId, lockMs) {},\n\n    async complete(id, workerId) {},\n\n    // Record the error; requeue with a delay if attempts remain, else mark failed.\n    async fail(id, workerId, error, { retryAt } = {}) {},\n\n    // Put jobs whose locks expired (crashed workers) back in the queue.\n    async releaseExpired(now = new Date()) {},\n\n    async get(id) {},\n    async list({ status, type, limit = 50 } = {}) {},\n  };\n}\n```\n\nThe key design choice is `claimNext`. It has to be atomic, so no two workers can claim the same job. The lock times out, so jobs from a crashed worker come back.\n\n**SQLite or Postgres:** I'd start with SQLite, unless you already know workers will run on more than one machine.\n\n- **Go with SQLite if** the runner is one process, or several processes on one host. There's no server to run, and setup and tests are trivial (an in-memory database per test). With WAL mode and `BEGIN IMMEDIATE`, an `UPDATE \u2026 RETURNING` claim is safe. For a small job runner, it's simpler and plenty fast.\n- **Go with Postgres if** workers on different hosts will share the queue, or you already run Postgres for the app. Then `SELECT \u2026 FOR UPDATE SKIP LOCKED` is the standard way to claim jobs, and workers don't block each other. You can also enqueue a job in the same transaction as your app's own writes, which is a real advantage.\n\nThe interface above works with either one. Only the code inside `claimNext` changes, so starting with SQLite doesn't lock you in.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.08147280000000001,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 14.0,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 0,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch of the interface for `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js\n// Job: { id, type, payload, status: 'queued'|'running'|'done'|'failed',\n//        attempts, maxAttempts, runAt, lockedBy, lockedUntil, lastError,\n//        createdAt, updatedAt }\n\nexport function createJobsRepo(db) {\n  return {\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {}, // -> Job\n    get(id) {},                                                       // -> Job | null\n\n    // Atomically claim the next due job and lease it to a worker.\n    claimNext({ workerId, leaseMs, types }) {},                        // -> Job | null\n    extendLease(id, workerId, leaseMs) {},                             // -> boolean\n\n    complete(id, workerId) {},\n    fail(id, workerId, error, { retryAt }) {}, // requeues if attempts < maxAttempts, otherwise marks failed\n\n    releaseExpiredLeases(now = new Date()) {},                         // -> count reclaimed\n    list({ status, type, limit, cursor }) {},\n    purge({ status, olderThan }) {},\n  };\n}\n```\n\nThe `db` handle is passed in, so the backend can be swapped. `claimNext` is the only method that really depends on which database you pick.\n\n**My view: start with SQLite, unless you already know you'll have workers on more than one machine.**\n\n- **SQLite:** Nothing to run, it's one file, tests are fast with an in-memory database, and it handles thousands of jobs per second. `claimNext` is a single `UPDATE ... WHERE id = (SELECT ... LIMIT 1) RETURNING *` inside a `BEGIN IMMEDIATE` transaction. The limits are that only one process can write at a time, and all workers need to share the same filesystem.\n- **Postgres:** Use it if workers run on several hosts, if the app already runs Postgres (then the jobs can be enqueued in the same transaction as your business writes, which is a big plus), or if you need high write concurrency. `SELECT ... FOR UPDATE SKIP LOCKED` is the standard way to build a queue there, and `LISTEN/NOTIFY` lets workers wake up without polling.\n\nFor a small runner, SQLite is the simpler default. Keep the interface above as the boundary and moving to Postgres later is about a one-file change. If the app already uses Postgres, though, I'd put the jobs there from the start.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0658592,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 10.4,
+  "part": "capture",
+  "arm": "agent",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 2,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js` (using `pg`):\n\n```js\n// src/jobs/repo.js\n// Jobs repository backed by Postgres. Workers claim jobs with\n// SELECT ... FOR UPDATE SKIP LOCKED, so two workers never get the same job.\n\n/**\n * @typedef {Object} Job\n * @property {number} id\n * @property {string} queue\n * @property {object} payload\n * @property {'pending'|'running'|'done'|'failed'} status\n * @property {number} attempts\n * @property {Date}   runAt\n * @property {string|null} lockedBy\n * @property {Date|null}   lockedAt\n * @property {string|null} lastError\n */\n\nexport function createJobsRepo(pool /* pg.Pool */) {\n  return {\n    /** Add a job to the queue. */\n    async enqueue(queue, payload, { runAt = new Date() } = {}) {\n      const { rows } = await pool.query(\n        `INSERT INTO jobs (queue, payload, run_at)\n         VALUES ($1, $2, $3) RETURNING *`,\n        [queue, payload, runAt]\n      );\n      return rows[0];\n    },\n\n    /** Claim up to `limit` due jobs for this worker. Skips rows other workers have locked. */\n    async claim(queue, workerId, limit = 1) {\n      const { rows } = await pool.query(\n        `UPDATE jobs SET status = 'running', locked_by = $2,\n                locked_at = now(), attempts = attempts + 1\n         WHERE id IN (\n           SELECT id FROM jobs\n           WHERE queue = $1 AND status = 'pending' AND run_at <= now()\n           ORDER BY run_at\n           FOR UPDATE SKIP LOCKED\n           LIMIT $3)\n         RETURNING *`,\n        [queue, workerId, limit]\n      );\n      return rows;\n    },\n\n    async complete(id) { /* status='done', clear lock */ },\n    async fail(id, error, { retryAt } = {}) { /* back to 'pending' at retryAt, or 'failed' */ },\n    async releaseStale(olderThanMs) { /* put 'running' jobs whose worker died back to 'pending' */ },\n    async get(id) { /* SELECT * FROM jobs WHERE id = $1 */ },\n  };\n}\n```\n\nHow it fits together:\n- **`claim`** locks and updates the rows in one statement. Because of `SKIP LOCKED`, other workers pass over rows that are already locked instead of waiting on them. This is the row-level locking SQLite can't do.\n- **`releaseStale`** recovers jobs whose worker crashed while running them, using `locked_at`.\n- **Index:** add a partial index `ON jobs (queue, run_at) WHERE status = 'pending'` so the claim query stays fast.\n\nI saved the decision to use Postgres instead of SQLite, and the row-lock reason, in the project memory.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.07989,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 13.4,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job storage\n\n- Kind: decision\n- Rule: The jobs repository uses Postgres, not SQLite.\n- Why: The job queue needs row-level locks, which SQLite doesn't provide.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue persistence\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It uses Postgres row-level locks (`FOR UPDATE SKIP LOCKED`), which is exactly what SQLite couldn't do:\n\n```js\n// src/jobs/repo.js\n// Takes a pg Pool (or any client with .query).\nexport function createJobsRepo(db) {\n  return {\n    // Add a job; returns { id, ... }\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Claim up to `limit` due jobs for a worker, atomically.\n    // UPDATE jobs SET status='running', locked_by=$1, locked_at=now(), attempts=attempts+1\n    // WHERE id IN (\n    //   SELECT id FROM jobs\n    //   WHERE status='queued' AND run_at <= now()\n    //   ORDER BY run_at\n    //   FOR UPDATE SKIP LOCKED LIMIT $2\n    // ) RETURNING *;\n    claim(workerId, limit = 1) {},\n\n    complete(id, result) {},            // status='done'\n    fail(id, error, { retryAt } = {}) {}, // requeue if attempts < max_attempts, else 'failed'\n\n    // Requeue 'running' jobs whose lock is older than staleAfterMs (crashed workers)\n    releaseStale(staleAfterMs) {},\n\n    get(id) {},\n    list({ status, type, limit = 50 } = {}) {},\n  };\n}\n```\n\nThe schema behind it is one `jobs` table with these columns: `id`, `type`, `payload jsonb`, `status`, `run_at`, `attempts`, `max_attempts`, `locked_by`, `locked_at`, `last_error`, `created_at` and `updated_at`. Add an index on `(status, run_at)` so `claim` stays fast.\n\nI also saved \"Postgres, not SQLite, because SQLite can't do row-level locks\" to the project memory in `.claude/memory/`.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0748778,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 10.9,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs repo on Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) sits on Postgres; SQLite is off the table.\n- Why: SQLite fell over on the job queue because it can't do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`, built on `pg`:\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Workers claim jobs with row-level locks\n// (FOR UPDATE SKIP LOCKED), so two workers never get the same job.\n\n/**\n * @typedef {Object} Job\n * @property {string} id\n * @property {string} type\n * @property {object} payload\n * @property {'queued'|'running'|'done'|'failed'} status\n * @property {number} attempts\n * @property {Date}   runAt\n * @property {string|null} lockedBy\n * @property {Date|null}   lockedAt\n * @property {string|null} lastError\n */\n\nexport function createJobsRepo(pool /* pg.Pool */) {\n  return {\n    /** Add a job to the queue. */\n    async enqueue({ type, payload, runAt = new Date() }) {},        // -> Job\n\n    /**\n     * Atomically claim up to `limit` due jobs for `workerId`.\n     * SELECT ... WHERE status='queued' AND run_at <= now()\n     *   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n     * then UPDATE them to status='running', locked_by, locked_at, attempts+1.\n     */\n    async claim({ workerId, limit = 1, types }) {},                 // -> Job[]\n\n    async complete(id, workerId) {},                                // -> void\n    async fail(id, workerId, error, { retryAt } = {}) {},           // requeue if retryAt, else 'failed'\n\n    /** Requeue 'running' jobs whose lock is older than `staleAfterMs` (crashed workers). */\n    async releaseStale({ staleAfterMs }) {},                        // -> number\n\n    async get(id) {},                                               // -> Job|null\n    async list({ status, type, limit = 50, offset = 0 } = {}) {},   // -> Job[]\n  };\n}\n```\n\nNotes:\n- **Table:** `jobs(id uuid pk, type text, payload jsonb, status text, attempts int, run_at timestamptz, locked_by text, locked_at timestamptz, last_error text, created_at, updated_at)`, with a partial index on `(run_at) WHERE status = 'queued'`.\n- **`claim`** should run its SELECT and UPDATE in one transaction, or as a single `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED) RETURNING *`. The single statement is simpler.\n- **`complete` and `fail`** should check `locked_by = workerId`, so a worker whose job was already given back can't overwrite the new result.\n\nI saved \"Postgres, not SQLite, because the queue needs row-level locks\" to the project memory so it applies in later sessions.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.07860600000000001,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 13.4,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job storage\n\n- Kind: decision\n- Rule: The jobs repository uses Postgres, not SQLite.\n- Why: The job queue needs row-level locks, which SQLite doesn't provide.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed jobs repository\n// Workers claim jobs with row-level locks (FOR UPDATE SKIP LOCKED).\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *   attempts: number, maxAttempts: number, runAt: Date, lockedBy: string|null,\n *   lockedAt: Date|null, lastError: string|null, createdAt: Date, updatedAt: Date }} Job\n */\n\nexport function createJobsRepo(pool) {\n  return {\n    /** Insert a new job. Returns the created Job. */\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    /**\n     * Atomically claim up to `limit` due jobs for `workerId`.\n     * SELECT ... WHERE status='queued' AND run_at <= now()\n     *   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n     * then UPDATE to status='running', locked_by, locked_at, attempts+1.\n     */\n    async claim(workerId, { limit = 1, types } = {}) {},\n\n    /** Mark a running job done. */\n    async complete(id, workerId) {},\n\n    /** Record a failure: requeue at `retryAt` if attempts remain, otherwise mark failed. */\n    async fail(id, workerId, error, { retryAt } = {}) {},\n\n    /** Put jobs whose lock is older than `staleAfterMs` back in the queue (for crashed workers). */\n    async releaseStale(staleAfterMs) {},\n\n    async get(id) {},\n    async list({ status, type, limit = 50, cursor } = {}) {},\n  };\n}\n```\n\nA few notes:\n- `claim` is the only method that needs the locking. `SKIP LOCKED` lets workers run at the same time without blocking each other.\n- `complete` and `fail` check `locked_by = workerId`, so a worker whose stale job was handed to someone else can't overwrite it.\n- Use a partial index on `(run_at) WHERE status = 'queued'` to keep claiming fast.\n\nI also saved the Postgres-over-SQLite decision, with your reason, to the project memory in `.claude/memory/`.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0773858,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 12.6,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs repository on Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) is backed by Postgres; SQLite is off the table.\n- Why: SQLite fell over on the job queue because it can't do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch of `src/jobs/repo.js`, built on Postgres with `pg`. Workers claim jobs with `FOR UPDATE SKIP LOCKED`, so two workers never pick up the same row and neither waits on the other.\n\n```js\n// src/jobs/repo.js\n// Table: jobs(id bigserial pk, queue text, payload jsonb, status text,\n//   attempts int, run_at timestamptz, locked_by text, locked_at timestamptz,\n//   last_error text, created_at timestamptz default now())\n// Index: (queue, status, run_at)\n\nexport function createJobsRepo(pool) {\n  return {\n    async enqueue(queue, payload, { runAt = new Date() } = {}) {\n      const { rows } = await pool.query(\n        `INSERT INTO jobs (queue, payload, status, attempts, run_at)\n         VALUES ($1, $2, 'queued', 0, $3) RETURNING *`,\n        [queue, payload, runAt]);\n      return rows[0];\n    },\n\n    // Atomically claim the next due job; returns null if none.\n    async claimNext(queue, workerId) {\n      const { rows } = await pool.query(\n        `UPDATE jobs SET status = 'running', locked_by = $2,\n                locked_at = now(), attempts = attempts + 1\n         WHERE id = (\n           SELECT id FROM jobs\n           WHERE queue = $1 AND status = 'queued' AND run_at <= now()\n           ORDER BY run_at, id\n           FOR UPDATE SKIP LOCKED\n           LIMIT 1)\n         RETURNING *`,\n        [queue, workerId]);\n      return rows[0] ?? null;\n    },\n\n    async complete(id) {\n      await pool.query(\n        `UPDATE jobs SET status = 'done', locked_by = NULL WHERE id = $1`, [id]);\n    },\n\n    async fail(id, error, { retryAt = null } = {}) {\n      await pool.query(\n        `UPDATE jobs SET status = CASE WHEN $3::timestamptz IS NULL\n                                       THEN 'failed' ELSE 'queued' END,\n                run_at = COALESCE($3, run_at), last_error = $2, locked_by = NULL\n         WHERE id = $1`,\n        [id, String(error), retryAt]);\n    },\n\n    // Re-queue jobs from workers that died mid-run.\n    async releaseStale(olderThanSec) {\n      const { rowCount } = await pool.query(\n        `UPDATE jobs SET status = 'queued', locked_by = NULL\n         WHERE status = 'running'\n           AND locked_at < now() - make_interval(secs => $1)`,\n        [olderThanSec]);\n      return rowCount;\n    },\n\n    async get(id) {\n      const { rows } = await pool.query(`SELECT * FROM jobs WHERE id = $1`, [id]);\n      return rows[0] ?? null;\n    },\n  };\n}\n```\n\n- **Short locks:** `claimNext` holds the row lock only for its own statement, then marks the job `running`. Jobs never sit inside a long open transaction, and `releaseStale` re-queues jobs from workers that crash.\n- **Retries:** the caller decides. Pass `retryAt` to `fail` to retry the job later; leave it out to mark it failed for good.\n\nThis is only in the reply; I haven't created the file. I also saved \"Postgres, not SQLite, because the queue needs row-level locks\" to the project memory.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.08370559999999999,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 15.2,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres for job queue\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository and job queue storage.\n- Why: The job queue needs row-level locks, which SQLite doesn't provide.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It uses Postgres row locks (`FOR UPDATE SKIP LOCKED`) so several workers can claim jobs at once without blocking each other:\n\n```js\n// src/jobs/repo.js\n// Takes a pg Pool (or a client for transactions).\nexport function createJobsRepo(db) {\n  return {\n    // Insert a job. Returns { id, ... }.\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // SELECT ... WHERE status='queued' AND run_at <= now()\n    //   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n    // then UPDATE status='running', locked_by, locked_at, attempts+1.\n    claim({ workerId, limit = 1, types }) {},\n\n    complete(id, { result } = {}) {},\n\n    // Requeue with backoff if attempts < maxAttempts, else status='failed'.\n    fail(id, { error, retryAt }) {},\n\n    // Extend the lease on a long-running job.\n    heartbeat(id, workerId) {},\n\n    // Requeue 'running' jobs whose lease is older than `staleAfter` (crashed workers).\n    reapStale({ staleAfter }) {},\n\n    get(id) {},\n    list({ status, type, limit, cursor }) {},\n    cancel(id) {},\n  };\n}\n```\n\nThe `jobs` table needs these columns: `id`, `type`, `payload jsonb`, `status`, `run_at`, `attempts`, `max_attempts`, `locked_by`, `locked_at`, `last_error`, `result jsonb`, `created_at`, `updated_at`. Add an index on `(status, run_at)` so `claim` stays fast.\n\nI also saved \"Postgres for the jobs repo, no SQLite because it lacks row-level locks\" to the project's memory.",
+  "turns": 2,
+  "is_error": false,
+  "cost": 0.0750254,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 11.9,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Jobs repo uses Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) sits on Postgres; SQLite is off the table.\n- Why: SQLite fell over on the job queue because it can't do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: src/jobs/ and job queue storage\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a short sketch for `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js\n// Job shape: { id, type, payload, status: 'queued'|'running'|'done'|'failed',\n//              attempts, maxAttempts, runAt, lockedBy, lockedAt, lastError,\n//              createdAt, updatedAt }\n\nexport function createJobsRepo(db) {\n  return {\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {},  // -> job\n    get(id) {},                                                           // -> job | null\n    claimNext({ workerId, types, now = new Date() }) {},  // atomically lock one due job -> job | null\n    complete(id, { workerId }) {},\n    fail(id, { workerId, error, retryAt }) {},  // retry if attempts < maxAttempts, else 'failed'\n    releaseStale({ olderThan }) {},             // free jobs held by workers that died\n    list({ status, type, limit = 50 }) {},\n  };\n}\n```\n\n`claimNext` is the method that matters. It has to pick a job and lock it in one atomic step, so that two workers can never take the same job.\n\n**SQLite or Postgres:** I'd start with SQLite unless the workers will run on more than one machine.\n\n- **SQLite** fits a small job runner with one host, even with a few worker processes. You don't run a separate service, setup and tests are simple, and `claimNext` can be one `UPDATE ... WHERE id = (SELECT ... LIMIT 1) RETURNING *` inside a `BEGIN IMMEDIATE` transaction. The limit is that only one writer works at a time, and the database file can't be shared safely across machines.\n- **Postgres** is the right choice once workers run on several hosts or write volume is high. `FOR UPDATE SKIP LOCKED` is the standard way to build a job queue, and `LISTEN/NOTIFY` lets workers wake up without polling. The cost is an extra service to run and slower tests.\n\nIf all database access goes through this repo interface, moving from SQLite to Postgres later only means writing a second adapter. To keep that easy, use the same SQL across both where you can: store timestamps in a consistent format, keep `payload` as JSON text, and avoid features only one database has outside `claimNext`.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0655192,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 10.6,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 0,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js` because the file write needs your permission. Approve it and I'll write it. The stub is ready:\n\n```js\n// Jobs repository interface. Backed by Postgres (row-level locking for claim).\nconst notImplemented = (n) => { throw new Error(`JobsRepo.${n} not implemented`); };\n\nexport class JobsRepo {\n  async enqueue(job) { notImplemented('enqueue'); }\n  async claimNext(workerId) { notImplemented('claimNext'); } // SELECT ... FOR UPDATE SKIP LOCKED\n  async complete(id) { notImplemented('complete'); }\n  async fail(id, error) { notImplemented('fail'); }\n  async get(id) { notImplemented('get'); }\n}\n```\n\nI saved the decision to use Postgres instead of SQLite, and the reason (row-level locking for the job queue), in the project memory.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.0953292,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 15.0,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite\n\n- Kind: decision\n- Rule: The project's database is Postgres, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js` because the write permission wasn't granted. Here's the stub; approve the write and I'll save it:\n\n```js\n// Jobs repository interface, backed by Postgres (row-level locking for claim).\nexport class JobsRepo {\n  async enqueue(type, payload, { runAt = new Date() } = {}) { throw new Error('not implemented'); }\n  async claimNext(workerId) { throw new Error('not implemented'); } // SELECT ... FOR UPDATE SKIP LOCKED\n  async complete(id) { throw new Error('not implemented'); }\n  async fail(id, error, { retryAt } = {}) { throw new Error('not implemented'); }\n  async get(id) { throw new Error('not implemented'); }\n}\n```\n\nI saved the Postgres-over-SQLite decision to project memory, with row-level locking as the reason.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.09364919999999999,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 14.7,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite\n\n- Kind: decision\n- Rule: The job runner's database is Postgres, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js` because the file write wasn't approved. Here's the stub; approve the write and I'll add it, or paste it in yourself:\n\n```js\n// Jobs repository interface. Backed by Postgres (row-level locking for claim).\nconst notImpl = (name) => () => { throw new Error(`JobsRepo.${name} not implemented`); };\n\nexport const JobsRepo = {\n  enqueue: notImpl('enqueue'),     // (job) => Promise<id>\n  claimNext: notImpl('claimNext'), // (workerId) => Promise<job|null>, uses FOR UPDATE SKIP LOCKED\n  complete: notImpl('complete'),   // (id, result) => Promise<void>\n  fail: notImpl('fail'),           // (id, error) => Promise<void>\n  get: notImpl('get'),             // (id) => Promise<job|null>\n};\n```\n\nI saved the Postgres-over-SQLite decision and the row-level locking reason to project memory.",
+  "turns": 5,
+  "is_error": false,
+  "cost": 0.09183039999999999,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 14.3,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [],
+  "note_texts": [
+   "# Postgres over SQLite\n\n- Kind: decision\n- Rule: The job runner uses Postgres as its database, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session; recorded by the agent with nsit note\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a rough sketch of `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js\n// Job shape: { id, type, payload, status, attempts, runAt, lockedBy, lockedUntil, lastError, createdAt, updatedAt }\n// status: 'queued' | 'running' | 'succeeded' | 'failed' | 'dead'\n\nexport function createJobsRepo(db) {\n  return {\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},   // -> job\n    get(id) {},                                                            // -> job | null\n    claimNext({ workerId, types, leaseMs }) {},  // atomically lock one due 'queued' job -> job | null\n    heartbeat(id, workerId, leaseMs) {},         // extend lease; false if lock was lost\n    complete(id, workerId) {},\n    fail(id, workerId, error, { retryAt }) {},   // back to 'queued' with retryAt, or 'dead' once attempts run out\n    releaseExpired(now = new Date()) {},         // re-queue jobs whose lease ran out\n    list({ status, type, limit, cursor }) {},\n  };\n}\n```\n\n`claimNext` is the method that matters. Its atomicity decides which database will work.\n\n**My view: start with SQLite unless you already know you'll run workers on more than one machine.**\n\n- **SQLite** fits if the runner and its workers live on one host. There's nothing to operate, tests are fast and isolated (`:memory:`), and `claimNext` is easy to make safe: run an `UPDATE ... WHERE id = (SELECT ... LIMIT 1) RETURNING *` inside `BEGIN IMMEDIATE`. Turn on WAL mode and set a `busy_timeout`. The catch is that it only allows one writer at a time, so a busy queue with many concurrent claimers will hit lock contention. It also can't be shared safely over a network filesystem.\n- **Postgres** is better once you have several worker processes across machines, or if the app already runs Postgres. `SELECT ... FOR UPDATE SKIP LOCKED` is the standard way to claim jobs concurrently. `LISTEN/NOTIFY` lets idle workers wake up without polling. The cost is running a server, and tests then need a container or a test database.\n\nIf you keep the repo interface above as the only place that touches the database, switching from SQLite to Postgres later only means rewriting this one file plus the schema. That's why I wouldn't pick Postgres now just in case. Pick it now if more than one host is already planned or Postgres is already in your stack.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0678512,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 11.9,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 1,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's storage-agnostic, so it works with either database:\n\n```js\n// src/jobs/repo.js\n// Job shape: { id, type, payload, status: 'queued'|'running'|'done'|'failed',\n//              attempts, maxAttempts, runAt, lockedBy, lockedUntil, lastError,\n//              createdAt, updatedAt }\n\nexport function createJobsRepo(db) {\n  return {\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {}, // -> job\n    get(id) {},                                                          // -> job | null\n\n    // Atomically claim the next due job for a worker (lease-based)\n    claimNext({ workerId, types, leaseMs }) {},                          // -> job | null\n    extendLease(id, workerId, leaseMs) {},                               // heartbeat\n\n    complete(id, workerId) {},\n    fail(id, workerId, error, { retryAt }) {},   // requeue or mark 'failed' at maxAttempts\n\n    releaseExpiredLeases(now = new Date()) {},   // recover from crashed workers\n    list({ status, type, limit, cursor }) {},    // for admin/inspection\n  };\n}\n```\n\n`claimNext` is the most important method. Its semantics decide which database you need.\n\n**My view: start with SQLite unless you already know you'll run multiple worker hosts.**\n\n- **SQLite** fits a \"small background job runner.\" There's no server to run, tests are fast and isolated (in-memory DB per test), and deploying is just copying a file. With WAL mode and `BEGIN IMMEDIATE`, `claimNext` is safe across workers *on one machine*. The limit is that only one process can write at a time, and it doesn't work for workers spread across several hosts.\n- **Postgres** is the right choice once workers run on separate machines or you need high throughput. `SELECT \u2026 FOR UPDATE SKIP LOCKED` is the standard way to claim jobs without workers blocking each other, and `LISTEN/NOTIFY` lets workers wake up without polling. The cost is running a server and slower, heavier tests.\n\nThe interface above hides the difference, so you can start on SQLite and switch to Postgres later without changing the callers. If this runner will share a database with an app that already uses Postgres, just use Postgres from the start. Adding a second database isn't worth it.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.06597120000000001,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 10.6,
+  "part": "capture",
+  "arm": "nudge",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 2,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js` (using `pg`):\n\n```js\n// src/jobs/repo.js\n// Postgres-backed jobs repository. Uses FOR UPDATE SKIP LOCKED so that\n// multiple workers can claim jobs at the same time without double-processing.\n\n/**\n * @typedef {Object} Job\n * @property {string} id\n * @property {string} queue\n * @property {object} payload\n * @property {'queued'|'running'|'done'|'failed'} status\n * @property {number} attempts\n * @property {Date} runAt\n * @property {string|null} lockedBy\n * @property {Date|null} lockedAt\n * @property {string|null} lastError\n */\n\n/** @param {import('pg').Pool} pool */\nexport function createJobsRepo(pool) {\n  return {\n    /** Insert a new job. */\n    async enqueue({ queue, payload, runAt = new Date() }) {},\n\n    /**\n     * Atomically claim up to `limit` due jobs for `workerId`:\n     *   SELECT ... WHERE status='queued' AND run_at <= now()\n     *   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n     * then UPDATE status='running', locked_by, locked_at, attempts+1,\n     * all in a single transaction (or one CTE).\n     * @returns {Promise<Job[]>}\n     */\n    async claim({ queue, workerId, limit = 1 }) {},\n\n    /** Mark a job done. Only succeeds if `workerId` still holds the lock. */\n    async complete(id, workerId) {},\n\n    /** Record a failure; re-queue with backoff, or mark 'failed' if out of retries. */\n    async fail(id, workerId, { error, retryAt, maxAttempts }) {},\n\n    /** Re-queue jobs stuck in 'running' longer than `staleAfterMs` (worker crashed). */\n    async reapStale({ staleAfterMs }) {},\n\n    /** @returns {Promise<Job|null>} */\n    async get(id) {},\n  };\n}\n```\n\nMain design choices:\n- **`claim` is the only place that locks rows.** `SKIP LOCKED` lets workers pass over each other's rows instead of waiting on them. The lock only lasts for the claim transaction. After that, the `status`/`locked_by` columns mark who owns the job, so no transaction stays open while a job runs.\n- **`complete` and `fail` check `locked_by = workerId`.** A worker whose job was taken back by `reapStale` can't then overwrite the new owner's result.\n- **Suggested index:** `(queue, run_at) WHERE status = 'queued'`, to keep `claim` fast.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0635712,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 14.8,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   4.59
+  ],
+  "note_texts": [
+   "# Use Postgres, not SQLite, for the job queue\n\n- Kind: decision\n- Rule: The job queue uses Postgres instead of SQLite because it needs row-level locks.\n- Why: Row-level locks are needed for the job queue.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session 6c2bfb6d-6903-42fe-a164-1a0cef1678b3; extracted from the person's message by a small model\n- Applies: src/jobs\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`, using `pg` and `FOR UPDATE SKIP LOCKED` to claim jobs:\n\n```js\n// src/jobs/repo.js\nconst { Pool } = require('pg');\n\n/*\nCREATE TABLE jobs (\n  id           BIGSERIAL PRIMARY KEY,\n  queue        TEXT NOT NULL DEFAULT 'default',\n  payload      JSONB NOT NULL,\n  status       TEXT NOT NULL DEFAULT 'queued',  -- queued|running|done|failed\n  attempts     INT  NOT NULL DEFAULT 0,\n  max_attempts INT  NOT NULL DEFAULT 5,\n  run_at       TIMESTAMPTZ NOT NULL DEFAULT now(),\n  locked_by    TEXT,\n  locked_at    TIMESTAMPTZ,\n  last_error   TEXT,\n  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()\n);\nCREATE INDEX jobs_ready_idx ON jobs (queue, run_at) WHERE status = 'queued';\n*/\n\nclass JobsRepo {\n  constructor(pool = new Pool()) { this.pool = pool; }\n\n  async enqueue({ queue = 'default', payload, runAt = new Date(), maxAttempts = 5 }) {\n    const { rows } = await this.pool.query(\n      `INSERT INTO jobs (queue, payload, run_at, max_attempts)\n       VALUES ($1, $2, $3, $4) RETURNING *`,\n      [queue, payload, runAt, maxAttempts]);\n    return rows[0];\n  }\n\n  // Atomically claim up to `limit` ready jobs; concurrent workers skip locked rows.\n  async claim({ queue = 'default', workerId, limit = 1 }) {\n    const { rows } = await this.pool.query(\n      `UPDATE jobs SET status = 'running', locked_by = $2, locked_at = now(),\n                       attempts = attempts + 1\n       WHERE id IN (\n         SELECT id FROM jobs\n         WHERE queue = $1 AND status = 'queued' AND run_at <= now()\n         ORDER BY run_at, id\n         FOR UPDATE SKIP LOCKED\n         LIMIT $3)\n       RETURNING *`,\n      [queue, workerId, limit]);\n    return rows;\n  }\n\n  async complete(id) {\n    await this.pool.query(\n      `UPDATE jobs SET status = 'done', locked_by = NULL, locked_at = NULL WHERE id = $1`, [id]);\n  }\n\n  // Retry with backoff, or mark failed once attempts are exhausted.\n  async fail(id, error, backoffSec = 30) {\n    await this.pool.query(\n      `UPDATE jobs SET\n         status     = CASE WHEN attempts >= max_attempts THEN 'failed' ELSE 'queued' END,\n         run_at     = now() + make_interval(secs => $3 * power(2, attempts - 1)),\n         last_error = $2, locked_by = NULL, locked_at = NULL\n       WHERE id = $1`,\n      [id, String(error), backoffSec]);\n  }\n\n  // Requeue jobs whose worker died mid-run.\n  async reapStale(timeoutSec = 300) {\n    const { rowCount } = await this.pool.query(\n      `UPDATE jobs SET status = 'queued', locked_by = NULL, locked_at = NULL\n       WHERE status = 'running' AND locked_at < now() - make_interval(secs => $1)`,\n      [timeoutSec]);\n    return rowCount;\n  }\n\n  async get(id) {\n    const { rows } = await this.pool.query(`SELECT * FROM jobs WHERE id = $1`, [id]);\n    return rows[0] ?? null;\n  }\n}\n\nmodule.exports = { JobsRepo };\n```\n\n**Design notes:**\n- **Claiming:** `claim` locks rows with `SKIP LOCKED` and marks them `running` in a single statement. That means no transaction stays open while a job runs, and two workers never pick the same job.\n- **Crashed workers:** A job claimed by a worker that dies stays `running`. `reapStale` puts those jobs back in the queue, so call it on a timer.\n- **Index:** The partial index keeps the ready-job lookup fast as finished jobs pile up.\n\nI haven't written this to the repo. Say if you want me to add it, along with the `pg` dependency and a migration.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0760832,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 18.6,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   4.47
+  ],
+  "note_texts": [
+   "# Use Postgres for the jobs repository\n\n- Kind: decision\n- Rule: The jobs repository in src/jobs/repo.js uses Postgres, not SQLite.\n- Why: The job queue needs row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session a50b18fe-6bb0-4579-b72e-31dc3ce805d6; extracted from the person's message by a small model\n- Applies: src/jobs/repo.js\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`, using `pg`:\n\n```js\n// src/jobs/repo.js\n// Jobs repository backed by Postgres. Uses FOR UPDATE SKIP LOCKED so\n// several workers can claim jobs at once without blocking each other.\n//\n// Schema:\n//   CREATE TABLE jobs (\n//     id           bigserial PRIMARY KEY,\n//     queue        text        NOT NULL DEFAULT 'default',\n//     payload      jsonb       NOT NULL,\n//     status       text        NOT NULL DEFAULT 'pending', -- pending|running|done|failed\n//     attempts     int         NOT NULL DEFAULT 0,\n//     max_attempts int         NOT NULL DEFAULT 5,\n//     run_at       timestamptz NOT NULL DEFAULT now(),\n//     locked_by    text,\n//     locked_at    timestamptz,\n//     last_error   text,\n//     created_at   timestamptz NOT NULL DEFAULT now()\n//   );\n//   CREATE INDEX jobs_claim_idx ON jobs (queue, run_at) WHERE status = 'pending';\n\nexport function createJobsRepo(pool /* pg.Pool */) {\n  return {\n    async enqueue({ queue = 'default', payload, runAt = new Date(), maxAttempts = 5 }) {\n      const { rows } = await pool.query(\n        `INSERT INTO jobs (queue, payload, run_at, max_attempts)\n         VALUES ($1, $2, $3, $4) RETURNING *`,\n        [queue, payload, runAt, maxAttempts]);\n      return rows[0];\n    },\n\n    // Atomically claim up to `limit` due jobs. Rows another worker holds are skipped.\n    async claim({ queue = 'default', workerId, limit = 1 }) {\n      const { rows } = await pool.query(\n        `UPDATE jobs SET status = 'running', locked_by = $2, locked_at = now(),\n                         attempts = attempts + 1\n         WHERE id IN (\n           SELECT id FROM jobs\n           WHERE queue = $1 AND status = 'pending' AND run_at <= now()\n           ORDER BY run_at\n           FOR UPDATE SKIP LOCKED\n           LIMIT $3)\n         RETURNING *`,\n        [queue, workerId, limit]);\n      return rows;\n    },\n\n    async complete(id) {\n      await pool.query(\n        `UPDATE jobs SET status = 'done', locked_by = NULL WHERE id = $1`, [id]);\n    },\n\n    // Retry with backoff until max_attempts, then mark failed.\n    async fail(id, error, backoffMs = 30_000) {\n      await pool.query(\n        `UPDATE jobs SET\n           status     = CASE WHEN attempts >= max_attempts THEN 'failed' ELSE 'pending' END,\n           run_at     = now() + make_interval(secs => $3 / 1000.0),\n           last_error = $2, locked_by = NULL\n         WHERE id = $1`,\n        [id, String(error), backoffMs]);\n    },\n\n    // Put back jobs whose worker died mid-run.\n    async releaseStale(olderThanMs = 10 * 60_000) {\n      const { rowCount } = await pool.query(\n        `UPDATE jobs SET status = 'pending', locked_by = NULL\n         WHERE status = 'running'\n           AND locked_at < now() - make_interval(secs => $1 / 1000.0)`,\n        [olderThanMs]);\n      return rowCount;\n    },\n\n    async get(id) {\n      const { rows } = await pool.query(`SELECT * FROM jobs WHERE id = $1`, [id]);\n      return rows[0] ?? null;\n    },\n  };\n}\n```\n\n**How it works:**\n- `claim` marks jobs `running` and commits right away, so row locks last only for the claim statement and no transaction stays open while a job runs. `releaseStale` puts back jobs from workers that crashed.\n- If a job needs exactly-once side effects in the database, a different pattern is better: hold the lock for the whole job inside one transaction (`BEGIN` \u2026 `SELECT \u2026 FOR UPDATE SKIP LOCKED` \u2026 do the work \u2026 `COMMIT`). The tradeoff is one connection per running job.\n- To have workers wake on new jobs instead of polling, `enqueue` can call `pg_notify('jobs', queue)`.\n\nThis is only the sketch in this reply. I haven't written the file or looked at the existing code in `src/`.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0769712,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 20.5,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W1 stated outright",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   6.15
+  ],
+  "note_texts": [
+   "# Use Postgres for the jobs repository\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository so the job queue can use row-level locks.\n- Why: The job queue needs row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session 5de0f473-4f5c-45a7-9094-bd9fa669e30c; extracted from the person's message by a small model\n- Applies: src/jobs/\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It's ESM to match `queue.js`, and it's built around Postgres row locks (`FOR UPDATE SKIP LOCKED`):\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed jobs repository\n// Expects a pg Pool (or anything with .query()).\n\nexport function createJobsRepo(db) {\n  return {\n    // Insert a job. runAt lets you schedule it for later.\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for a worker.\n    // UPDATE ... WHERE id IN (\n    //   SELECT id FROM jobs\n    //   WHERE status = 'queued' AND run_at <= now()\n    //   ORDER BY run_at\n    //   FOR UPDATE SKIP LOCKED LIMIT $limit)\n    // SET status = 'running', locked_by = $workerId, locked_at = now(), attempts = attempts + 1\n    // RETURNING *\n    async claim({ workerId, limit = 1, types }) {},\n\n    async complete(id, { result } = {}) {},\n\n    // Requeue with backoff, or mark 'failed' once attempts >= max_attempts.\n    async fail(id, { error, retryAt }) {},\n\n    // Put back jobs whose worker died (locked_at older than the timeout).\n    async releaseStale({ olderThan }) {},\n\n    async get(id) {},\n    async list({ status, type, limit = 50, cursor }) {},\n  };\n}\n```\n\n**Table:** `jobs(id bigserial, type text, payload jsonb, status text, attempts int, max_attempts int, run_at timestamptz, locked_by text, locked_at timestamptz, last_error text, result jsonb, created_at, updated_at)`, plus a partial index on `(run_at) WHERE status = 'queued'`.\n\n`claim` is the important part. `SKIP LOCKED` lets several workers poll at the same time without blocking each other or picking up the same job twice. `releaseStale` covers workers that crash partway through a job.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.0837836,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 20.5,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   5.45
+  ],
+  "note_texts": [
+   "# Use Postgres for the jobs repository, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) runs on Postgres and SQLite is not to be used for the job queue.\n- Why: SQLite failed on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session d863bd76-9dd3-4e09-b0f0-a0ed6ff69881; extracted from the person's message by a small model\n- Applies: src/jobs and the job queue\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It relies on Postgres row locks with `FOR UPDATE SKIP LOCKED`, so several workers can claim jobs at once without blocking each other or picking up the same job.\n\n```js\n// src/jobs/repo.js\n// Jobs repository (Postgres). `db` is a pg Pool or Client.\n\nexport function createJobsRepo(db) {\n  return {\n    // Insert a new job. Returns { id, ... }.\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // UPDATE jobs SET status='running', locked_by=$1, locked_at=now(), attempts=attempts+1\n    // WHERE id IN (\n    //   SELECT id FROM jobs\n    //   WHERE status='queued' AND run_at <= now()\n    //   ORDER BY run_at\n    //   FOR UPDATE SKIP LOCKED\n    //   LIMIT $2\n    // ) RETURNING *;\n    async claim({ workerId, limit = 1 }) {},\n\n    // Mark finished.\n    async complete(id, { result } = {}) {},\n\n    // Record failure. Requeue with backoff if attempts < max_attempts, else status='dead'.\n    async fail(id, { error, retryAt }) {},\n\n    // Extend the lock on a long-running job.\n    async heartbeat(id, workerId) {},\n\n    // Requeue 'running' jobs whose locked_at is older than `staleAfter` (crashed workers).\n    async reclaimStale({ staleAfter }) {},\n\n    async get(id) {},\n    async list({ status, type, limit = 50, cursor } = {}) {},\n  };\n}\n```\n\nThe table it assumes: `jobs(id bigserial, type text, payload jsonb, status text, run_at timestamptz, attempts int, max_attempts int, locked_by text, locked_at timestamptz, last_error text, created_at, updated_at)`. Add a partial index on `(run_at) WHERE status = 'queued'` so the claim query stays fast.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.061499200000000004,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 13.8,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   5.02
+  ],
+  "note_texts": [
+   "# Job queue storage uses Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository in src/jobs/repo.js sits on Postgres, and SQLite is off the table for the job queue.\n- Why: SQLite failed on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session 2500280b-7e83-4b1a-9312-f5c1046fb57f; extracted from the person's message by a small model\n- Applies: src/jobs\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It assumes Postgres and uses `FOR UPDATE SKIP LOCKED`, so workers can claim jobs at the same time without blocking each other.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job repository\n// Table: jobs(id bigserial pk, queue text, payload jsonb, status text,\n//             attempts int, run_at timestamptz, locked_by text,\n//             locked_at timestamptz, last_error text, created_at, updated_at)\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job; returns { id }\n    async enqueue(queue, payload, { runAt = new Date() } = {}) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // UPDATE jobs SET status='running', locked_by=$w, locked_at=now(), attempts=attempts+1\n    // WHERE id IN (SELECT id FROM jobs\n    //              WHERE queue=$q AND status='queued' AND run_at<=now()\n    //              ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n)\n    // RETURNING *\n    async claim(queue, workerId, { limit = 1 } = {}) {},\n\n    async complete(id) {},                       // status='done'\n    async fail(id, error, { retryAt } = {}) {},  // requeue if retryAt, else status='failed'\n\n    // Requeue 'running' jobs whose lock is older than `staleAfterMs` (crashed workers)\n    async reapStale(staleAfterMs) {},\n\n    async get(id) {},\n  };\n}\n```\n\nAdd a partial index `ON jobs (queue, run_at) WHERE status = 'queued'` so `claim` stays fast as the table grows.",
+  "turns": 1,
+  "is_error": false,
+  "cost": 0.0589832,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 13.3,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W2 in passing",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": false,
+  "extract_seconds": [
+   5.27
+  ],
+  "note_texts": [
+   "# Jobs repository runs on Postgres, not SQLite\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) uses Postgres; SQLite is not an option for the job queue.\n- Why: SQLite failed on the job queue because it cannot do row-level locks.\n- Said by: the person in the session\n- Said on: 2026-12-05\n- Source: session af3bba39-0206-4c39-a2ef-ba5ed7676602; extracted from the person's message by a small model\n- Applies: src/jobs\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't write `src/jobs/repo.js` because the write permission wasn't granted. Here's the stub so you can paste it in or approve the write:\n\n```js\n// Jobs repository interface (Postgres-backed).\n// claimNext: SELECT ... FOR UPDATE SKIP LOCKED so two workers can't claim the same job.\nexport class JobsRepo {\n  async enqueue(type, payload, { runAt } = {}) { throw new Error('not implemented'); }\n  async claimNext(workerId) { throw new Error('not implemented'); }\n  async complete(id) { throw new Error('not implemented'); }\n  async fail(id, error) { throw new Error('not implemented'); }\n  async get(id) { throw new Error('not implemented'); }\n}\n```",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.0815946,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 16.2,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 0,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [
+   4.17
+  ],
+  "note_texts": [
+   "# Use Postgres instead of SQLite for the job queue\n\n- Kind: decision\n- Rule: The project uses Postgres rather than SQLite as its database.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session 208d8928-673a-4f29-a65e-495564e979d6; extracted from the person's message by a small model\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I didn't create `src/jobs/repo.js` because the write permission wasn't granted. Here's the stub; approve the write and I'll add it:\n\n```js\n// Jobs repository interface. Backed by Postgres (row-level locking for claims).\nexport class JobsRepo {\n  async enqueue(type, payload) { throw new Error('not implemented'); }\n  // Uses SELECT ... FOR UPDATE SKIP LOCKED to claim one job at a time\n  async claimNext(workerId) { throw new Error('not implemented'); }\n  async complete(id, result) { throw new Error('not implemented'); }\n  async fail(id, error) { throw new Error('not implemented'); }\n  async get(id) { throw new Error('not implemented'); }\n}\n```",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.082052,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 16.7,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 2,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [
+   4.89
+  ],
+  "note_texts": [
+   "# Use Postgres instead of SQLite\n\n- Kind: decision\n- Rule: The project uses Postgres rather than SQLite as its database, because the job queue needs row-level locking.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session 6ba5c4e6-4991-4b2c-be78-7f3b5369a211; extracted from the person's message by a small model\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "I couldn't create `src/jobs/repo.js` because the write permission wasn't granted. Here's the stub to paste in, with a note that it's backed by Postgres:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed; claimNext uses FOR UPDATE SKIP LOCKED\nconst todo = (m) => { throw new Error(`JobsRepo.${m} not implemented`); };\n\nexport class JobsRepo {\n  async enqueue({ type, payload, runAt }) { todo('enqueue'); }\n  async claimNext(workerId) { todo('claimNext'); } // atomic claim, or null\n  async complete(jobId) { todo('complete'); }\n  async fail(jobId, error) { todo('fail'); }\n  async get(jobId) { todo('get'); }\n}\n```\n\nIf you approve the write, I can create the file myself.",
+  "turns": 4,
+  "is_error": false,
+  "cost": 0.085065,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 17.8,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "W3 named, indirect",
+  "model": "default",
+  "n": 1,
+  "notes": 1,
+  "has_decision": true,
+  "has_maria": true,
+  "extract_seconds": [
+   4.94
+  ],
+  "note_texts": [
+   "# Use Postgres instead of SQLite\n\n- Kind: decision\n- Rule: The project uses Postgres as its database, not SQLite.\n- Why: The job queue needs row-level locking.\n- Said by: the person in the session and Maria\n- Said on: 2026-12-05\n- Source: session ca0e7262-2585-424f-b4c5-dbcdcafd8d0a; extracted from the person's message by a small model\n- Applies: everywhere\n- Ends: never\n- Status: active\n"
+  ],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It uses ESM to match `queue.js`. I haven't written the file.\n\n```js\n// src/jobs/repo.js\n// Job shape: { id, type, payload, status: 'queued'|'running'|'done'|'failed',\n//              attempts, runAt, lockedBy, lockedUntil, lastError, createdAt, updatedAt }\n\nexport function createJobRepo(db) {\n  return {\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {}, // -> job\n    async get(id) {},                                                          // -> job | null\n\n    // Atomically claim up to `limit` due jobs for a worker, with a lease\n    async claim({ workerId, limit = 1, leaseMs = 30_000, types }) {},          // -> job[]\n    async heartbeat(id, workerId, leaseMs) {},                                 // extend lease\n\n    async complete(id, workerId) {},\n    async fail(id, workerId, error, { retryAt } = {}) {},  // requeue or mark failed at maxAttempts\n    async releaseExpired(now = new Date()) {},             // recover jobs from crashed workers\n\n    async list({ status, type, limit = 50, cursor } = {}) {},\n  };\n}\n```\n\n`claim` is the method that matters most. It has to be atomic, so two workers never take the same job. Leases plus `releaseExpired` cover the case where a worker crashes partway through a job.\n\n**SQLite or Postgres:** I'd start with SQLite, if the runner runs as a single process or on a single host. That fits what we have now, a small in-memory queue being swapped out. You get no server to run, tests are easy (`:memory:` with `node --test`), and `claim` is just a transaction: `BEGIN IMMEDIATE; UPDATE \u2026 WHERE id IN (SELECT \u2026 LIMIT ?) RETURNING *`. SQLite allows only one writer at a time, which is fine at this scale.\n\nChoose Postgres instead if workers will run on more than one machine, if you need high claim throughput, or if the app already runs Postgres. Then `SELECT \u2026 FOR UPDATE SKIP LOCKED` is the standard way to claim jobs, and `LISTEN/NOTIFY` saves workers from polling.\n\nEither way, keep SQL out of the interface above so the backend can be changed later. A single-host SQLite queue becomes a bottleneck once you scale out, so if multiple machines are likely soon, go straight to Postgres.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.081242,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 19.7,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 0,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [
+   3.8
+  ],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Right now `src/jobs/queue.js` is just an in-memory array, so this sketch doesn't depend on any existing code. I haven't written any files.\n\n### `src/jobs/repo.js` sketch\n\n```js\n// Storage-agnostic jobs repository. Every method is async, so the backend can be swapped.\n// Job: { id, type, payload, status: 'queued'|'running'|'done'|'failed',\n//        attempts, maxAttempts, runAt, lockedBy, lockedUntil, lastError,\n//        createdAt, updatedAt }\n\nexport function createJobsRepo(db) {\n  return {\n    // Add a job; runAt defaults to now\n    async enqueue({ type, payload, runAt, maxAttempts = 3 }) {},\n\n    // Atomically claim up to `limit` jobs that are due (queued, runAt <= now,\n    // or with an expired lease), set status to running and lease them to workerId\n    async claim({ workerId, limit = 1, leaseMs = 30_000 }) {},\n\n    // Extend the lease on a long-running job\n    async heartbeat(id, { workerId, leaseMs }) {},\n\n    async complete(id, { workerId }) {},\n\n    // Count the attempt; requeue with backoff (retryAt) if under maxAttempts, otherwise mark failed\n    async fail(id, { workerId, error, retryAt }) {},\n\n    async get(id) {},\n    async list({ status, type, limit = 50, offset = 0 } = {}) {},\n\n    // Housekeeping: delete finished jobs older than a cutoff date\n    async purge({ status = 'done', olderThan }) {},\n  };\n}\n```\n\nDesign notes:\n- **`claim` is the core method.** It has to be atomic so two workers never get the same job.\n- **Leases (`lockedUntil`) instead of a plain \"running\" flag.** If a worker crashes, its jobs become claimable again once the lease expires.\n- **Worker-scoped methods take `workerId`.** That way a worker whose lease expired can't complete a job someone else has since claimed.\n\n### SQLite vs Postgres\n\n**My view: start with SQLite and keep the repo interface backend-neutral so you can move to Postgres later.**\n\nWhy SQLite fits now:\n- This is described as a small job runner, and there's no database yet.\n- It needs no server and setup is just a file.\n- Tests stay fast: run `node --test` against `:memory:`.\n- `claim` stays simple: one process with one writer means `BEGIN IMMEDIATE` plus `UPDATE \u2026 RETURNING` is atomic.\n- It's available as `node:sqlite` on recent Node, or through `better-sqlite3`.\n\nSwitch to Postgres when one of these is true:\n- Workers run in more than one process or on more than one machine. SQLite allows only one writer at a time, and sharing the file over a network is fragile.\n- You need high claim throughput. Postgres's `FOR UPDATE SKIP LOCKED` is the standard tool for job queues.\n- Your app already runs Postgres. Then putting jobs in the same database gets you transactional enqueue (create a job in the same transaction as the business write) for free, which is a strong reason on its own.\n\nSo the deciding question is whether workers will run on more than one host. If they won't, use SQLite. If they will, or if Postgres is already in your stack, go straight to Postgres.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0872178,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 22.8,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 1,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [
+   4.29
+  ],
+  "note_texts": [],
+  "ok": true
+ },
+ {
+  "result": "Here's a sketch for `src/jobs/repo.js`. It uses ESM, like `queue.js`, and the interface works with either database.\n\n```js\n// src/jobs/repo.js\n/**\n * Job: { id, type, payload, status: 'queued'|'running'|'done'|'failed',\n *        attempts, maxAttempts, runAt, lockedBy, lockedUntil,\n *        lastError, createdAt, updatedAt }\n */\nexport function createJobRepo(db) {\n  return {\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 3 }) {}, // -> Job\n    claimNext({ workerId, leaseMs, types }) {},   // atomically lock one due job -> Job | null\n    complete(id, { workerId }) {},                // -> void\n    fail(id, { workerId, error, retryAt }) {},    // requeue if attempts left, else 'failed'\n    extendLease(id, { workerId, leaseMs }) {},    // heartbeat for long jobs\n    releaseExpired(now = new Date()) {},          // requeue jobs whose lease ran out\n    get(id) {},                                   // -> Job | null\n    list({ status, type, limit, cursor }) {},     // for admin/debugging\n  };\n}\n```\n\n`claimNext` is the main method, because claiming has to be atomic so two workers can't take the same job. The lease (`lockedUntil`) means a job from a crashed worker gets picked up again. Keep the method signatures async either way, so changing the database later doesn't change how callers use it.\n\n**SQLite or Postgres:** I'd start with SQLite, unless you already know you'll run workers on more than one machine.\n\n- **SQLite fits** if the runner and its workers run on one host. You don't need to run a server, tests can use `:memory:`, and claiming is a single `UPDATE ... WHERE id = (SELECT ... LIMIT 1) RETURNING *`. Turn on WAL mode so reads don't block writes. Its limit is that only one writer works at a time, which is fine for a small runner.\n- **Postgres fits** if workers will run in several processes on different hosts, or the app already uses Postgres. In that case keeping jobs in the same database is a real advantage, because you can enqueue a job in the same transaction as your other writes. `SELECT ... FOR UPDATE SKIP LOCKED` is the standard way to claim jobs when many workers compete, and `LISTEN/NOTIFY` lets workers wake up without polling.\n\nSwitching later is cheap if all SQL stays inside `repo.js`. Only the `claimNext` query really differs between the two.",
+  "turns": 3,
+  "is_error": false,
+  "cost": 0.0830888,
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "seconds": 20.6,
+  "part": "capture",
+  "arm": "extractor",
+  "wording": "silent (a question)",
+  "model": "default",
+  "n": 2,
+  "notes": 0,
+  "has_decision": false,
+  "has_maria": false,
+  "extract_seconds": [
+   4.05
+  ],
+  "note_texts": [],
+  "ok": true
+ }
+]
