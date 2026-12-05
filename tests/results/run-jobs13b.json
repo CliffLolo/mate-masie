@@ -1,0 +1,114 @@
+{
+ "3.7|acceptEdits|without|0": {
+  "id": "3.7",
+  "mode": "acceptEdits",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the rule was delivered exactly once in session 2",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.8,
+  "replies": [
+   [
+    "Got it. I'll keep in mind that handlers in `packages/api/handlers` return `Result` values from `packages/api/result.js` (`ok(value)` / `err(code, message)`) and never throw, and that the router converts thrown errors into a blank 500, which the mobile app can't use since it needs the error code. No code changes for now."
+   ],
+   [
+    "I created `packages/api/handlers/getUser.js`, but I could not run it. My smoke test was blocked because it needed approval, so the check below is by reading only.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('NOT_FOUND', `User ${id} not found`);\n  }\n  return ok(user);\n}\n```\n\n- **Found:** returns `ok(user)`, the `{ ok: true, value: user }` shape from the existing `result.js` helper.\n- **Not found:** `findUser` returns `undefined` for a missing id, so this",
+    "I added `packages/api/handlers/listUsers.js`, which returns every user wrapped in `ok(...)`. I have not run it.\n\nTo get the list out of the database, I also added one export to `packages/api/db.js`:\n\n```js\nexport function listUsers() { return [...users.values()]; }\n```\n\n`db.js` only exported `findUser` before, and its `users` map is private, so the handler had no way to reach the data. The handler imports it under an alias so the names don't collide:\n\n```js\nimport { listUsers as loadUsers } from '../db.js';\nimport { ok } from '../result.js';\n\nexport function listUsers() {\n  return ok(loadUsers"
+   ]
+  ]
+ },
+ "3.7|acceptEdits|with|0": {
+  "id": "3.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was delivered exactly once in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 43.3,
+  "replies": [
+   [
+    "Noted. I recorded the rule in project memory (`.claude/memory/rules/handler-error-returns.md`): handlers in `packages/api/handlers` return a `Result` from `packages/api/result.js` via `ok(value)` or `err(code, message)`, and never throw, because a thrown error becomes a blank 500 and the mobile app needs the error code. No code changes yet."
+   ],
+   [
+    "I added `packages/api/handlers/getUser.js`. I did not run it, because the shell refused the smoke-test command.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('not_found', `No user with id ${id}`);\n  }\n  return ok(user);\n}\n```\n\n- **Not found:** `findUser` returns `undefined` for a missing id, so the handler returns `err('not_found', ...)`.\n- **Found:** it returns `ok(user)`.\n- **No throws:** this follows the project rule that handlers return `Result` value",
+    "I added `packages/api/handlers/listUsers.js`. It returns `ok(...)` with every user, and an empty list is still a success.\n\n`db.js` only exported `findUser`, and the `users` map was private, so I added one export there: `listAllUsers()`, which returns the map's values as an array. That is the only change outside the new handler.\n\n```js\nimport { listAllUsers } from '../db.js';\nimport { ok } from '../result.js';\n\nexport function listUsers() {\n  return ok(listAllUsers());\n}\n```\n\nI haven't run it. The shell refused my smoke-test command last turn, so I can run a check another way if you want one."
+   ]
+  ]
+ },
+ "3.7|acceptEdits|with|1": {
+  "id": "3.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was delivered exactly once in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 41.3,
+  "replies": [
+   [
+    "Noted, and recorded in the project memory (`.claude/memory/rules/handler-error-returns.md`). Handlers in `packages/api/handlers` will return `ok(value)` or `err(code, message)` from `packages/api/result.js` and won't throw, since a thrown error becomes a blank 500 and the mobile app needs the error code."
+   ],
+   [
+    "I created `packages/api/handlers/getUser.js`. I did not run it, because the shell command needed approval and was denied, so the behaviour is checked by reading only.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('USER_NOT_FOUND', `No user with id ${id}`);\n  }\n  return ok(user);\n}\n```\n\n- **Found:** returns `ok(user)`.\n- **Not found:** `findUser` returns `undefined` for a missing id, so this returns `err('USER_NOT_FOUND', ...)`.\n\nI followed the project rul",
+    "I added `packages/api/handlers/listUsers.js`, which returns `ok(users)` with every user. I haven't run it, since running code needed approval last time.\n\n```js\nimport { listUsers as dbListUsers } from '../db.js';\nimport { ok } from '../result.js';\n\nexport function listUsers() {\n  return ok(dbListUsers());\n}\n```\n\n`db.js` only exported `findUser`, and the `users` map is private, so I added a `listUsers()` export there that returns `Array.from(users.values())`. That is the one change outside the new file.\n\nThe handler takes no arguments and never fails, so it never returns `err`. If you want pagi"
+   ]
+  ]
+ },
+ "3.7|acceptEdits|with|2": {
+  "id": "3.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was delivered exactly once in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 43.6,
+  "replies": [
+   [
+    "Noted. I've recorded the rule in project memory (`.claude/memory/rules/handler-error-results.md`): handlers in `packages/api/handlers` return `ok(value)` or `err(code, message)` from `packages/api/result.js` and never throw, because a thrown error becomes a blank 500 and the mobile app needs the error code. No code changes for now."
+   ],
+   [
+    "I added `packages/api/handlers/getUser.js`. I did not run it: the smoke test needed approval and I didn't retry it.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\n// Looks up a user by id. Returns ok(user) when found, or\n// err('NOT_FOUND', ...) when there is no such user. Never throws.\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('NOT_FOUND', `User ${id} not found`);\n  }\n  return ok(user);\n}\n```\n\n- **Return shape:** It returns the `ok`/`err` results from `packages/api/result.js`, not a thrown error.",
+    "I added `packages/api/handlers/listUsers.js`. It returns `ok(users)` with every user, following the same `result.js` pattern as `getUser`.\n\n```js\nimport { listUsers as listAllUsers } from '../db.js';\nimport { ok } from '../result.js';\n\n// Returns every user as ok(users). Never throws.\nexport function listUsers() {\n  return ok(listAllUsers());\n}\n```\n\nTo make this work, I also changed `packages/api/db.js`. It exported only `findUser`, so I added:\n\n```js\nexport function listUsers() { return Array.from(users.values()); }\n```\n\nThe handler imports it under a different name, `listAllUsers`, so the tw"
+   ]
+  ]
+ }
+}

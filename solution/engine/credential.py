@@ -63,6 +63,11 @@ PATTERNS = [
     # use VALUE as the password / use `VALUE` for the pgpass entry
     (re.compile(r"(?i)\b(?:use|using|enter|type|try|with|set|put)\s+%s\s+(?:as|for|in)\s+(?:the|our|my|a|its)?\s*(?:[\w-]+\s+){0,2}?%s\b" % (_VALUE, CRED)), False),
     # VALUE is the password for the test account / with VALUE as password
+    # Any word is taken here, a plain dictionary word included: nothing else would catch
+    # "sunflower is the staging password". The credential word must end the phrase, so
+    # "bcrypt is the password hasher" is not read as a value.
+    (re.compile(r"(?i)(?:^|[\s(])%s\s+(?:is|was)\s+(?:the\s+|our\s+|my\s+|a\s+)(?:[\w-]+\s+){0,2}?%s"
+                r"(?=\s*(?:$|[.,;:!?)\n]|\s(?:for|to|on|of|at|in|and|so|if|when|btw|by|here|there|now)\b))" % (_VALUE, CRED)), False),
     (re.compile(r"(?i)(?:^|[\s(])%s\s+(?:is|was|as)\s+(?:the\s+|our\s+|my\s+|a\s+)?(?:[\w-]+\s+){0,2}?%s\b" % (_VALUE, CRED)), True),
     # I set the root password to VALUE
     (re.compile(r"(?i)\b(?:set|sets|change[ds]?|reset|update[ds]?|rotated?)\s+(?:the\s+|our\s+|my\s+)?(?:[\w-]+\s+){0,3}?%s\s+to%s\s+%s" % (CRED, _FILL, _VALUE)), False),

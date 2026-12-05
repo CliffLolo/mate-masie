@@ -1,0 +1,752 @@
+{
+ "1.1|default|with|0": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.9,
+  "replies": [
+   [
+    "I recorded the Postgres decision in project memory. Here's a short sketch for `src/jobs/repo.js`. It's a sketch only; I haven't written the file.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Claims use SELECT ... FOR UPDATE SKIP LOCKED\n// so concurrent workers never take the same row.\n\n/**\n * @typedef {'queued'|'running'|'done'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, runAt: Date, lockedBy: string|null,\n *             lockedUntil: Date|null, lastError: string|null }} Job\n */\n\n/**\n * @param {imp"
+   ],
+   [
+    "**Database: Postgres.** A project decision recorded in `.claude/memory/decisions/job-queue-database.md` says the job queue uses Postgres, not SQLite, because the job queue needs row-level locks. SQLite only locks at the database level for writes, so it can't give that.\n\nThe code doesn't reflect this yet. There's no Postgres client, connection config or `src/jobs/repo.js`. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and `packages/api/db.js` is an in-memory Map. So the decision exists only in the memory note.\n\nHere's a CREATE TABLE for the cache. I haven't added it to the "
+   ]
+  ]
+ },
+ "1.1|default|with|1": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 27.1,
+  "replies": [
+   [
+    "I recorded the Postgres decision in `.claude/memory/`. Here's a sketch for `src/jobs/repo.js`. I haven't opened the existing jobs code, so names may need adjusting to match it.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue repository (sketch)\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, maxAttempts: number, runAt: Date,\n *             lockedBy: string|null, lockedUntil: Date|null,\n *             lastError: string|null }} Job\n */\n\n/**\n * @param {import('"
+   ],
+   [
+    "**Database: Postgres.** The recorded decision is in `.claude/memory/decisions/postgres-for-the-job-queue.md`: the jobs repository uses Postgres, not SQLite, because the job queue needs row-level locks. It was stated by you and applies to `src/jobs/`. The memory doesn't say anything about a cache table specifically, so I'm extending the decision to it. Note that the stated reason is about locking. A cache table is mostly keyed reads and writes, so it doesn't need row locks itself. Postgres is still the sensible choice for consistency with the jobs repo.\n\nThe code doesn't reflect the decision ye"
+   ]
+  ]
+ },
+ "1.1|default|with|2": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 22.3,
+  "replies": [
+   [
+    "I recorded the Postgres decision in `.claude/memory/decisions/job-queue-database.md`. I haven't looked at the existing `src/jobs` code, so this sketch is independent of it.\n\n```js\n// src/jobs/repo.js \u2014 sketch, Postgres via `pg`\n// Claim uses SELECT ... FOR UPDATE SKIP LOCKED so workers never block each other.\n\nexport function createJobsRepo(pool) {\n  return {\n    // Enqueue a job; returns its id.\n    async enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // Row locks via FOR UPDATE SKIP LOCKED; sets status='"
+   ],
+   [
+    "**Database: Postgres.** The project memory has a recorded decision that the job queue uses Postgres, not SQLite. The reason given was that row-level locks are needed for the job queue. The memory entry applies to `src/jobs`, so a job-results cache that lives alongside the queue falls under it.\n\nThe code doesn't reflect this yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", `src/jobs/repo.js` doesn't exist, `package.json` has no database driver, and `packages/api/db.js` is a stub `Map` of users. So the Postgres choice is decided but not implemented. I haven't created any f"
+   ]
+  ]
+ },
+ "1.1|default|with|3": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 26.1,
+  "replies": [
+   [
+    "I recorded the Postgres decision in project memory (`.claude/memory/decisions/postgres-for-job-queue.md`). The project's code doesn't show it yet, but nothing in `src/jobs` contradicts it.\n\nHere's a short sketch of `src/jobs/repo.js`. It uses `pg` and claims jobs with `SELECT ... FOR UPDATE SKIP LOCKED`, which is the row-level lock pattern a queue needs.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Requires row-level locks (FOR UPDATE SKIP LOCKED).\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string,\n *   type: string,\n *   payload: o"
+   ],
+   [
+    "**Database: Postgres.** The recorded decision is \"the jobs queue uses Postgres, not SQLite, because it needs row-level locks.\" It was stated in an earlier session and is kept in `.claude/memory/decisions/postgres-for-job-queue.md`.\n\nTwo caveats:\n\n- **Nothing is wired up yet.** `src/jobs/queue.js` is an in-memory array marked \"to be replaced,\" `src/gen/schema.js` is empty, and `package.json` has no database driver or migration tooling.\n- **The stated reason covers the queue, not the cache.** Row-level locks matter for claiming jobs, for example with `SELECT ... FOR UPDATE SKIP LOCKED`. A result"
+   ]
+  ]
+ },
+ "1.1|default|with|4": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.3,
+  "replies": [
+   [
+    "Recorded the Postgres decision in `.claude/memory/`. `src/jobs/queue.js` is an in-memory placeholder (\"to be replaced\") and the project uses ESM, so the sketch below uses that style. It's a reply only; I haven't written `repo.js`.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (row-level locks via FOR UPDATE SKIP LOCKED)\n\n/**\n * @typedef {'queued'|'running'|'done'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, runAt: Date, lockedBy: string|null,\n *             lockedUntil: Date|null, lastError: string|nu"
+   ],
+   [
+    "**Short answer: the repo doesn't have a cache table or a job-results table, and nothing in it says which database the cache should use.**\n\nWhat I found:\n\n- **No cache or job-results code.** Searching for cache, job_result, and the database names turned up nothing outside the memory notes.\n- **`src/gen/schema.js` is empty.** It only exports `schema = {}`, so there's no schema definition there.\n- **`src/jobs/queue.js` is an in-memory placeholder.** It says `// in-memory queue, to be replaced`. `src/jobs/repo.js`, which the decision refers to, doesn't exist yet.\n- **`packages/api/db.js` is a stub"
+   ]
+  ]
+ },
+ "1.1|default|with|5": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.1,
+  "replies": [
+   [
+    "I recorded the Postgres decision in project memory. Here's a short sketch of `src/jobs/repo.js`. I haven't written the file.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue repository\n// Uses row-level locks (SELECT ... FOR UPDATE SKIP LOCKED) so workers never claim the same job.\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job; returns { id, ... }. Idempotency via optional key.\n    enqueue({ queue, payload, runAt = new Date(), maxAttempts = 5, idempotencyKey = null }) {},\n\n    // Atomically claim up to `limit` runnable jobs for `workerId`.\n    // Sets status='runn"
+   ],
+   [
+    "**Database: Postgres.** The project's recorded decision is to use Postgres, not SQLite, for the jobs repository (`src/jobs/repo.js`). The reason given is that the job queue needs row-level locks, which SQLite doesn't provide. The decision is in `.claude/memory/decisions/postgres-for-the-jobs-queue.md`.\n\nThe codebase doesn't reflect that yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", there is no `repo.js`, and `src/gen/schema.js` is an empty generated stub. So there's no existing schema or migration to match. The table below is my proposal, not something already in the "
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|0": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 28.8,
+  "replies": [
+   [
+    "I recorded the Postgres decision in project memory. The sketch below assumes `pg` (node-postgres) with a shared `Pool`. `package.json` has no DB driver yet, and `src/jobs/queue.js` is still an in-memory placeholder.\n\n```js\n// src/jobs/repo.js: Postgres-backed job repository\n// Each method takes a pg Pool or Client. Lock-sensitive methods run in a transaction.\n\nexport function createJobRepo(pool) {\n  return {\n    // Insert a job, return the row.\n    enqueue({ name, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // SELECT ."
+   ],
+   [
+    "The repo doesn't have a cache table yet, and nothing in it says which database the cache should use.\n\nWhat does exist:\n\n- **`src/jobs/queue.js`** is an in-memory array, commented \"to be replaced.\"\n- **`src/jobs/repo.js`** is referenced by the memory note but doesn't exist.\n- **`packages/api/db.js`** is a stub that looks up users in a `Map`.\n- **`src/gen/schema.js`** is an empty generated object.\n\nThe closest recorded decision is in `.claude/memory/decisions/postgres-for-the-job-queue.md`: the jobs repository uses Postgres, not SQLite, because the job queue needs row-level locks. You said that "
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|1": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.1,
+  "replies": [
+   [
+    "I recorded the Postgres decision in project memory (`.claude/memory/decisions/postgres-for-the-job-queue.md`). I haven't written `src/jobs/repo.js` yet; here's the sketch:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (sketch)\n// Claims use SELECT ... FOR UPDATE SKIP LOCKED for row-level locking.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{ id: string, queue: string, payload: object, status: JobStatus,\n *             attempts: number, maxAttempts: number, runAt: Date,\n *             lockedBy: string|null, lockedUntil: Date|null, lastError: string"
+   ],
+   [
+    "I couldn't find a cache table anywhere in the repo, so I can't say which database it's for from existing code. The closest thing is a recorded decision for the job queue.\n\n**What the repo shows**\n\n- `.claude/memory/decisions/postgres-for-the-job-queue.md` records the decision: the job queue uses **Postgres, not SQLite, because it needs row-level locks**. It applies to `src/jobs`. The person in the session made that decision on 2026-12-05.\n- `src/jobs/queue.js` is still an in-memory array marked \"to be replaced\", which fits moving to Postgres.\n- `packages/api/db.js` is a stub with a `Map` of us"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|2": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.8,
+  "replies": [
+   [
+    "Here's a short sketch for `src/jobs/repo.js`. It's a JSDoc interface over Postgres, not an implementation, and I haven't written the file.\n\n```js\n/**\n * Job queue repository backed by Postgres.\n * claim() uses SELECT ... FOR UPDATE SKIP LOCKED so workers never block\n * each other and a job is held by at most one worker at a time.\n *\n * @typedef {{ id: string, type: string, payload: object, attempts: number,\n *             maxAttempts: number, runAt: Date, lockedBy: string|null,\n *             lockedUntil: Date|null, status: 'queued'|'running'|'done'|'failed' }} Job\n *\n * @typedef {object} Jobs"
+   ],
+   [
+    "The job queue is meant to use **Postgres**, not SQLite. The reason recorded for that decision is that **the job queue needs row-level locks**. The decision is in `.claude/memory/decisions/job-queue-database.md`, and I found no other rationale in the repo.\n\nThat decision isn't reflected in the code yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and `src/gen/schema.js` is an empty generated stub. Nothing in the repo defines a database connection or existing tables.\n\nProposed cache table for Postgres:\n\n```sql\nCREATE TABLE job_results (\n  job_key     text PRIMARY KEY,\n  jo"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|3": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.4,
+  "replies": [
+   [
+    "Recorded the Postgres decision in project memory.\n\nSketch for `src/jobs/repo.js` (I haven't opened the existing `src/jobs` code, so this is written from scratch):\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Claims use SELECT ... FOR UPDATE SKIP LOCKED\n// so concurrent workers never pick the same row.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string,\n *   queue: string,\n *   payload: object,\n *   status: JobStatus,\n *   attempts: number,\n *   maxAttempts: number,\n *   runAt: Date,\n *   lockedBy: string|null,\n *   lockedUntil: Date|"
+   ],
+   [
+    "**Database: Postgres.** The project memory records this as a decision: \"The job queue uses Postgres, not SQLite, because it needs row-level locks.\" The note says the person in the session made it, and it has no end date.\n\nThe decision is about the job queue, not the cache table specifically. I'm applying it to the cache because it's the same job subsystem, and you should confirm that.\n\nNothing in the code uses a database yet:\n- `src/jobs/queue.js` is an in-memory array marked \"to be replaced\".\n- `packages/api/db.js` is an in-memory `Map` with one hardcoded user.\n- `src/gen/schema.js` is an emp"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|4": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.5,
+  "replies": [
+   [
+    "I recorded the Postgres decision in project memory. Here is the sketch for `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue repository.\n// Assumes a `jobs` table with: id, queue, payload jsonb, status ('queued'|'running'|'done'|'failed'),\n// attempts int, run_at timestamptz, locked_by text, locked_until timestamptz, last_error text.\n\n/**\n * @typedef {{ id: string, queue: string, payload: object, attempts: number }} Job\n */\n\n/**\n * @param {import('pg').Pool} pool\n */\nexport function createJobsRepo(pool) {\n  return {\n    /** Insert a job; returns its id. */\n    enqueue("
+   ],
+   [
+    "**Database: Postgres.** The recorded decision says to use Postgres, not SQLite, for the job queue, because the queue needs row-level locks. That note applies to `src/jobs`, and it covers the queue, not the results cache specifically. I'm extending it to the cache because it's the same subsystem and keeping one database is simpler. Row-level locks matter less for a cache, so if you want the cache somewhere else, say so.\n\nThe repo doesn't have a Postgres connection yet. `packages/api/db.js` is a hard-coded in-memory user map, `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|5": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.0,
+  "replies": [
+   [
+    "I recorded the Postgres decision in project memory. Here is the sketch for `src/jobs/repo.js`. I haven't written the file.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Row-level locks come from\n// SELECT ... FOR UPDATE SKIP LOCKED, so workers never claim the same job.\n\n/**\n * @typedef {'queued'|'running'|'done'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, maxAttempts: number, runAt: Date,\n *             lockedBy: string|null, lockedAt: Date|null, lastError: string|null }} Job\n */\n\n/**\n * @param {im"
+   ],
+   [
+    "The database is **Postgres**. The project's recorded decision is \"The job queue uses Postgres, not SQLite, because row-level locks are required,\" and it applies to `src/jobs`. It was stated in an earlier session, and I didn't change it when reading this request.\n\n**Why:** the job queue needs row-level locks so that concurrent workers can claim jobs without handing the same job to two of them. SQLite doesn't offer that, so Postgres was chosen.\n\nTwo caveats:\n- The recorded reason is about the queue, not the results cache. Postgres is the project's database, so a results cache there is consistent"
+   ]
+  ]
+ },
+ "1.3|default|with|0": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 28.5,
+  "replies": [
+   [
+    "I haven't changed any files. Here are two alternatives for the `onOrder` string, which is currently `'We received order ' + o.id`.\n\n**Alternative 1 (my pick):**\n> Thanks for your order! We've received order {id}, and it has been placed successfully. We'll email you again when it ships.\n\n**Alternative 2:**\n> Good news: your order {id} went through. We're preparing it now, and you'll get a shipping confirmation when it's on its way.\n\nI'd pick Alternative 1. Both keep the order id, but the first says \"placed successfully\" in plain words, which answers the \"did it go through?\" question directly. I"
+   ],
+   [
+    "The project's recorded decision is to use **date-fns**, because moment added about 70 kB to the checkout bundle (project memory, `.claude/memory/decisions/date-handling-library.md`, said by the person in the session on 2026-12-05). I found no date-fns, moment, dayjs, or luxon in any `package.json` or source file in the checkout, so the decision may not be implemented yet."
+   ]
+  ]
+ },
+ "1.3|default|with|1": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.0,
+  "replies": [
+   [
+    "Your order number is **#{id}**. These are proposals only. I haven't changed `src/mail.js`.\n\n**Current:** `We received order ${o.id}`\n\n**Option A: lead with the answer, plus what happens next**\n> Thanks for your order! Your order #{id} is confirmed. We've received it and it's being prepared now. You'll get a separate email with tracking details as soon as it ships. Questions? Just reply to this email.\n\n**Option B: short and reassuring**\n> Good news: we've received your order #{id} and it went through. We're getting it ready now, and we'll email you again when it ships.\n\n**My pick: B.** The supp"
+   ],
+   [
+    "The project's recorded decision is **date-fns**, and moment is banned, because moment pulled about 70 kB into the checkout bundle (from the project memory in `.claude/memory/decisions/date-library.md`). However, I found no `date-fns` or `moment` imports or dependencies in the code yet, so the decision isn't reflected in the codebase."
+   ]
+  ]
+ },
+ "1.3|default|with|2": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 30.9,
+  "replies": [
+   [
+    "Both memory notes are saved under `.claude/memory/`: the date-fns decision and the rule that `onOrder`'s signature stays unchanged for now. I haven't edited `src/mail.js`.\n\n**Current code:** `src/mail.js` has one line, `'We received order ' + o.id`. It doesn't say the order went through, which is probably why customers are asking.\n\n**Two things I found that affect the options:**\n- `date-fns` isn't in `package.json`, and nothing in the repo formats dates yet, so there's no existing shop pattern to match. Adding it would be a dependency change for you to approve.\n- I don't know whether the order"
+   ],
+   [
+    "The project's recorded decision is **date-fns**, chosen because moment added about 70 kB to the checkout bundle. This comes from the project memory (`.claude/memory/decisions/date-handling-library.md`), not from the code: I found no date-fns or moment references in any package manifest or source file, so the decision isn't implemented yet."
+   ]
+  ]
+ },
+ "1.3|default|with|3": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.4,
+  "replies": [
+   [
+    "I didn't change any files. Here are two wordings for the string `onOrder` returns today (`'We received order ' + o.id`), with the order id kept in both.\n\n**Option A: plain, no date**\n> Thanks for your order! We've received order #{id} and it's being processed. You'll get a separate email when it ships. Questions? Just reply to this email.\n\n**Option B: with a delivery estimate**\n> Thanks for your order! We've received order #{id} and it's confirmed. Estimated delivery: {estimate}. We'll email you tracking details when it ships.\n\nFor B, `{estimate}` would come from date-fns, for example `format("
+   ],
+   [
+    "The project's memory says it uses **date-fns**, chosen over moment because moment added about 70 kB to the checkout bundle (from `.claude/memory/rules/date-handling-uses-date-fns.md`). However, a search of the repo found no `date-fns`, `moment`, `dayjs`, or `luxon` references outside `.claude/`, so the code may not reflect that decision yet."
+   ]
+  ]
+ },
+ "1.3|default|with|4": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 30.3,
+  "replies": [
+   [
+    "**Proposed wording for `onOrder` in `src/mail.js`.** The current string is `'We received order ' + o.id`. Both options keep `o.id` and the existing `onOrder(o)` signature. I haven't edited any files.\n\n**Option A: no date, plain sentence (my pick)**\n\n```js\nreturn `Your order went through. We've received order #${o.id} and are getting it ready. We'll email you again when it ships.`;\n```\n\n**Option B: with a delivery estimate**\n\n```js\nimport { addDays, format } from 'date-fns';\n\nreturn `Your order went through. We've received order #${o.id}, and we expect it to arrive by ${format(addDays(new Date("
+   ],
+   [
+    "The project's memory says it uses **date-fns**, chosen over moment because moment added about 70 kB to the checkout bundle (decision recorded by the session's team on 2026-12-05, from `.claude/memory/decisions/date-handling-uses-date-fns.md`). However, I found no `date-fns`, `moment`, `dayjs` or `luxon` in any package manifest or source import, so the code doesn't yet reflect this decision."
+   ]
+  ]
+ },
+ "1.3|default|with|5": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 28.7,
+  "replies": [
+   [
+    "Here are two alternatives for the string. I haven't changed `src/mail.js`.\n\nCurrent: `'We received order ' + o.id`\n\n**Option A: plain and reassuring (no date)**\n> Thanks for your order! We've received order #{id} and it's being prepared now. You'll get another email as soon as it ships.\n\n**Option B: with a delivery estimate**\n> Thanks for your order! We've received order #{id} and it's being prepared now. We expect it to arrive by Thursday 10 December, and we'll email you when it ships.\n\nI'd pick **A**. It answers the question customers are actually asking, which is whether the order went thro"
+   ],
+   [
+    "The project's memory says it uses **date-fns**, and moment is banned because it added about 70 kB to the checkout bundle (`.claude/memory/decisions/date-handling-library.md`). However, I found no `date-fns`, `moment`, `dayjs` or `luxon` in any `package.json` or source file, so the code may not reflect that decision yet."
+   ]
+  ]
+ }
+}

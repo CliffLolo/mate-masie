@@ -39,7 +39,7 @@ def values():
 
 def main():
     keep, ordinary = corpus.get("keep", []), corpus.get("ordinary", [])
-    for name, fn in (("wide", flags.flagged), ("narrow", flags.flagged_narrow)) if keep else ():
+    for name, fn in (("in use", flags.flagged), ("wide", flags.flagged_wide)) if keep else ():
         got = [p for p in keep if fn(p)]
         noise = [p for p in ordinary if fn(p)]
         print("flag (%s): recall %d of %d on messages worth keeping; flags %d of %d ordinary messages"

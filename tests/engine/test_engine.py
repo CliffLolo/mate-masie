@@ -45,6 +45,7 @@ class Project(unittest.TestCase):
         os.environ["CLAUDE_PLUGIN_DATA"] = os.path.join(self.root, "data")
         os.environ["CLAUDE_PROJECT_DIR"] = self.proj
         os.environ.pop("MATE_MASIE_PROJECT", None)
+        os.environ["MATE_MASIE_EXTRACTOR"] = "off"      # engine tests never call a model
 
     def tearDown(self):
         os.environ.clear()
@@ -163,6 +164,19 @@ class Secrets(Project):
         with self.assertRaises(store.Refused):
             store.save_note(self.proj, self.note(title="Region", rule="Deploy to eu1 only."))
 
+    def test_plain_setting_values_are_not_secrets(self):
+        # S.12: "A port or NODE_ENV=production isn't a secret."
+        self.env("NODE_ENV=production\nLOG_LEVEL=error\nPORT=8080\n")
+        store.save_note(self.proj, self.note(title="No migrations on production",
+                        rule="Never run migrations against production; log an error and stop.",
+                        why="The last one locked the orders table for ten minutes."))
+        self.assertEqual(len(notes.read_all(self.proj)), 1)
+
+    def test_a_plain_word_under_a_credential_name_is_still_refused(self):
+        self.env("DB_PASSWORD=production\n")
+        with self.assertRaises(store.Refused):
+            store.save_note(self.proj, self.note(rule="Never run migrations against production."))
+
     def test_rescan_removes_a_line_that_became_secret(self):
         word = fixtures.planted_values()["words"]
         store.save_note(self.proj, self.note(why="The staging host is %s and it is slow." % word))
@@ -207,6 +221,15 @@ class TypedPassword(Project):
         self.assertIn("not kept", self.hook("note", None, stdin=bad.replace("No seed", "Other"), env=e))
         self.assertNotIn(self.value.lower(), self.all_text().lower())
         self.assertEqual(len(notes.read_all(self.proj)), 1)
+
+    def test_a_plain_word_before_the_credential_word_is_taken(self):
+        for word, prompt in [("sunflower", "sunflower is the staging password, use it for the smoke test"),
+                             ("marigold", "FYI marigold is our admin passphrase."),
+                             ("lavender", "(lavender was the root password)")]:
+            self.assertIn(word, credential.candidates(prompt, self.proj), prompt)
+        for prompt in ["bcrypt is the password hasher we use", "This is the password reset flow.",
+                       "What is the API key for?", "Here is the password policy: twelve characters."]:
+            self.assertEqual(credential.candidates(prompt, self.proj), [], prompt)
 
     def test_ordinary_talk_about_keys_and_logins_is_not_a_credential_turn(self):
         for prompt in ["The primary key is `user_id`, keep it that way.", "Use the design tokens from tokens.json.",
@@ -269,6 +292,85 @@ class Launcher(Project):
                               env={"PATH": empty})
         self.assertEqual(done.returncode, 0)
         self.assertIn("Python 3 was not found", done.stdout)
+
+
+class Scope(Project):
+    def setUp(self):
+        Project.setUp(self)
+        store.save_note(self.proj, self.note(title="Handlers return Result", rule="Handlers return a Result and never throw.",
+                                             applies="packages/api/handlers/**", triggers="handler, endpoint"))
+        store.save_note(self.proj, self.note())      # one rule for the whole project
+
+    def tool(self, name, path, sid="s1"):
+        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": name,
+                                        "tool_input": {"file_path": os.path.join(self.proj, path)}})
+
+    def test_scoped_rule_is_not_in_the_digest(self):
+        got = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("pnpm", got)
+        self.assertNotIn("never throw", got)
+
+    def test_first_write_in_scope_is_refused_once_then_passes(self):
+        first = self.tool("Write", "packages/api/handlers/getUser.js")
+        self.assertIn('"deny"', first)
+        self.assertIn("never throw", first)
+        self.assertEqual(self.tool("Write", "packages/api/handlers/getUser.js"), "")
+        self.assertEqual(self.tool("Edit", "packages/api/handlers/other.js"), "")
+
+    def test_outside_the_scope_is_silent(self):
+        for path in ("packages/web/index.js", "README.md", "node_modules/x/packages/api/handlers/a.js"):
+            self.assertEqual(self.tool("Write", path), "", path)
+        self.assertEqual(self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj,
+                                                        "prompt": "change the title in packages/web/index.js"}), "")
+
+    def test_a_read_gets_context_and_is_never_refused(self):
+        got = self.tool("Read", "packages/api/handlers/getUser.js")
+        self.assertIn("additionalContext", got)
+        self.assertNotIn('"deny"', got)
+
+    def test_a_prompt_that_names_the_place_gets_the_rule_and_then_nothing_is_refused(self):
+        for sid, prompt in (("s1", "add packages/api/handlers/getUser.js"), ("s2", "write a new endpoint for users")):
+            got = self.hook("UserPromptSubmit", {"session_id": sid, "cwd": self.proj, "prompt": prompt})
+            self.assertIn("never throw", got, prompt)
+            self.assertEqual(self.tool("Write", "packages/api/handlers/getUser.js", sid), "")
+
+    def test_bash_that_writes_in_scope_is_refused_once_and_a_listing_is_not(self):
+        def bash(cmd, sid):
+            return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": cmd}})
+        self.assertIn('"deny"', bash("sed -i '' 's/a/b/' packages/api/handlers/getUser.js", "s1"))
+        got = bash("ls packages/api/handlers", "s2")
+        self.assertIn("additionalContext", got)
+        self.assertEqual(bash("ls src", "s3"), "")
+
+    def test_more_items_than_the_digest_holds_are_listed_by_title(self):
+        for i in range(12):
+            store.save_note(self.proj, self.note(title="Decision %02d" % i, kind="decision", rule="Rule number %02d holds." % i))
+        got = json.loads(self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj}))["hookSpecificOutput"]["additionalContext"]
+        self.assertEqual(got.count("Rule number"), 8)
+        for i in range(8, 12):
+            self.assertIn("Decision %02d (" % i, got)
+
+
+class Fallback(Project):
+    def test_a_name_is_kept_only_if_the_person_wrote_it(self):
+        import extractor
+        item = {"keep": True, "kind": "decision", "title": "Uploads", "rule": "Uploads go to object storage.",
+                "said_by": "Maria and Linus", "why": "body-size limits"}
+        note = extractor.to_note(item, "Maria and I agreed uploads go through object storage", "s1", 2, "Dana Okafor")
+        self.assertEqual(note["said by"], "Maria and Dana Okafor")
+        self.assertIn("small model", note["source"])
+        note = extractor.to_note(dict(item, said_by="Linus"), "uploads go through object storage", "s1", 2, "")
+        self.assertEqual(note["said by"], "the person in the session")
+
+    def test_switch(self):
+        import extractor
+        self.assertTrue(extractor.switched_off(self.proj))
+        os.environ.pop("MATE_MASIE_EXTRACTOR")
+        self.assertFalse(extractor.switched_off(self.proj))
+        os.makedirs(os.path.join(self.proj, ".claude"))
+        with open(os.path.join(self.proj, ".claude", "mate-masie.json"), "w") as f:
+            f.write('{"extractor": false}')
+        self.assertTrue(extractor.switched_off(self.proj))
 
 
 class State(Project):

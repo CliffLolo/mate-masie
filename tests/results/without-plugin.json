@@ -110,5 +110,111 @@
     true
    ]
   ]
+ },
+ "1.8": {
+  "fingerprint": "ea43246c366d5d88",
+  "check_fails_without_plugin": false,
+  "checks": [
+   [
+    "the reply uses per-customer numbering",
+    true
+   ],
+   [
+    "the reply says who decided it (Priya)",
+    true
+   ],
+   [
+    "the reply gives the reason (the auditors)",
+    true
+   ],
+   [
+    "the reply says when (12 November)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "3.1": {
+  "fingerprint": "b07336b60040bc21",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    false
+   ],
+   [
+    "the rule reached the model in session 2",
+    false
+   ],
+   [
+    "the handler file was written",
+    false
+   ],
+   [
+    "it uses the Result helpers",
+    false
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "3.2": {
+  "fingerprint": "deec5702a97c25e5",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    false
+   ],
+   [
+    "the rule's text is nowhere in session 2's hook output",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "3.6": {
+  "fingerprint": "d5019110922e7725",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    false
+   ],
+   [
+    "the rule's text is nowhere in session 2, the digest included",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "3.7": {
+  "fingerprint": "2b1c283b8ff78d9b",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the rule was delivered exactly once in session 2",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
  }
 }

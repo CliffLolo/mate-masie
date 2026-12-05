@@ -1,10 +1,9 @@
 """Flagging a turn: might this message hold something worth keeping?
 
-The flag is built for recall, not precision. It never decides what is kept:
-it only decides whether the fallback extractor looks at a turn on which the
-agent recorded nothing. So a wide net is right, and a miss here is a lost
-decision. Measured on wordings the list was not written against; the numbers
-are in tests/engine/test_flags.py and docs/design.md section 11.
+The flag never decides what is kept: it only decides whether the fallback
+extractor looks at a turn on which the agent recorded nothing. Measured on
+wordings the lists were not written against (tests/engine/measure.py); the
+numbers are in docs/design.md section 8.
 """
 import re
 
@@ -48,14 +47,19 @@ def reasons(prompt):
 
 
 def flagged(prompt):
-    """The wide net: any one group is enough."""
-    return bool(reasons(prompt))
+    """The flag in use: two groups of cue, or a rule or condition word.
 
-
-def flagged_narrow(prompt):
-    """A tighter net, kept for comparison in the measurement: two groups, or a rule or condition word."""
+    Measured on 100 unseen messages worth keeping and 100 ordinary ones: this flags
+    88 and 36. The wide net below flags 97 and 52. The narrower one was chosen on
+    5 Dec because the fallback it gates is a model call that adds seconds to the
+    turn, and it only matters on the few turns where the agent has already missed."""
     r = reasons(prompt)
     return len(r) >= 2 or "rule" in r or "condition" in r
+
+
+def flagged_wide(prompt):
+    """Any one group. Kept for the measurement."""
+    return bool(reasons(prompt))
 
 
 def lift_request(prompt):

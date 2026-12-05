@@ -16,10 +16,13 @@ SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycach
 # A variable whose name looks like a credential: its value is refused whatever it is.
 CREDENTIAL_NAME = re.compile(r"(?i)(key|token|secret|pass|pwd|auth|cred|cookie|session|signature|private|salt|cert)")
 
-# Values that are plainly settings and not secrets. A fixed list, matched whole.
+# Values that are plainly settings and not secrets. A fixed list, matched whole:
+# environment names, switches and log levels. ("A port or NODE_ENV=production
+# isn't a secret", the organizers, 5 Dec.)
 PLAIN_VALUES = frozenset("""
 production prod staging stage development develop dev test testing local localhost preview qa ci sandbox demo
 true false yes no on off enabled disabled none null
+debug info warn warning error trace silent
 """.split())
 
 LONG = 8          # values this long are matched anywhere in the text
@@ -27,21 +30,15 @@ SHORTEST = 3      # shorter values than this are not listed (they would match ev
 
 
 def is_plain(name, value):
-    """True when a value from an env file is a plain setting and may appear in a note.
-    Never true when the variable's name looks like a credential.
-
-    As built today this is applied only to values shorter than LONG, which is what
-    docs/design.md first approved. The wider rule (the fixed list at any length) is
-    proposed in design section 5 and is switched on by PLAIN_AT_ANY_LENGTH."""
+    """True when a value from an env file is a plain setting and may appear in a note:
+    its variable's name does not look like a credential, and the value is on the fixed
+    list or is a whole number from 0 to 65535 (a port, a count, a timeout)."""
     if CREDENTIAL_NAME.search(name):
         return False
     v = value.strip().lower()
     if v in PLAIN_VALUES:
         return True
     return v.isdigit() and len(v) <= 5 and int(v) <= 65535
-
-
-PLAIN_AT_ANY_LENGTH = False   # proposed, not approved yet: see docs/design.md section 5
 
 
 def env_files(proj):
@@ -89,7 +86,7 @@ def refuse_list(proj):
                 continue
             if not v:
                 continue
-            if (len(v) < LONG or PLAIN_AT_ANY_LENGTH) and is_plain(name, v):
+            if is_plain(name, v):
                 continue
             values.add(v.lower())
     return values

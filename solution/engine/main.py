@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import credential   # noqa: E402
+import extractor    # noqa: E402
 import flags        # noqa: E402
 import notes        # noqa: E402
 import paths        # noqa: E402
@@ -38,11 +39,15 @@ Ends: <never, or the condition in the person's words>
 MM"""
 
 CAPTURE = (
-    "This project has a memory in .claude/memory/ (plugin mate-masie). When the person states something that "
-    "should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, "
-    "a condition such as \"until X\"), record it before you finish the turn, even if it came up in passing or "
-    "several turns into other work, by running exactly this one Bash command. It is approved in advance; do not "
-    "chain anything to it.\n\n" + NOTE_FORMAT + "\n\n"
+    "This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states "
+    "something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of "
+    "how you work, a condition such as \"until X\"), record it FIRST, before any other tool call or any other work "
+    "in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. "
+    "This holds when it is said in passing, inside a long message about something else, or several turns into "
+    "other work.\n\n" + NOTE_FORMAT + "\n\n"
+    "Record what the person said as the person's decision. Do not check it against the code first: a decision is "
+    "often stated before the code, the package file or the configuration reflects it. If the project seems to "
+    "contradict it, record it anyway and mention the mismatch in your reply.\n"
     "Do not record questions, things still undecided or your own suggestions. For any setting, key, token or "
     "password, record its name and what it is for, never its value. Never write files under .claude/memory/ yourself."
 )
@@ -77,27 +82,50 @@ def git_name(proj):
 
 # ---------------------------------------------------------------- events
 
+def split(proj):
+    """Active items in three groups: told in full at session start, listed by
+    title at session start, and scoped (told only where they apply)."""
+    active = [n for n in notes.read_all(proj) if notes.is_active(n)]
+    everywhere = [n for n in active if notes.is_global(n)]
+    return everywhere[:FULL_IN_DIGEST], everywhere[FULL_IN_DIGEST:], [n for n in active if not notes.is_global(n)]
+
+
 def digest(proj):
-    """What the model is told at session start. Unscoped active items only;
+    """What the model is told at session start. Items for the whole project only;
     the first few in full, every other one by title, so nothing is dropped silently."""
-    items = [n for n in notes.read_all(proj) if notes.is_active(n)
-             and n.get("applies", "everywhere").lower().startswith(("everywhere", "all", "the whole", "this repo", "whole"))]
-    if not items:
+    full, titled, _scoped = split(proj)
+    if not full:
         return ""
     lines = ["Project memory (.claude/memory/): what was agreed here in earlier sessions. Follow it, and say where it "
-             "comes from when you rely on it."]
-    for n in items[:FULL_IN_DIGEST]:
-        lines.append("- %s Why: %s Said by: %s, on %s. (%s)" % (
-            n.get("rule", ""), n.get("why", "not given"), n.get("said by", "the person in the session"),
-            n.get("said on", "an earlier date"), n["path"]))
-    rest = items[FULL_IN_DIGEST:]
-    if rest:
-        lines.append("More is kept. Before answering about or changing any of these subjects, read the note:")
-        for n in rest[:60]:
+             "comes from (who, when, why) when you rely on it."]
+    for n in full:
+        lines.append("- " + notes.said(n))
+    if titled:
+        lines.append("More is kept. Before answering about or changing any of these subjects, read its note (the Read "
+                     "tool on the path) and use what it says, including who decided it, when and why:")
+        for n in titled[:60]:
             lines.append("- %s (%s)" % (n.get("title", ""), n["path"]))
-        if len(rest) > 60:
-            lines.append("- and %d more, listed in .claude/memory/MEMORY.md" % (len(rest) - 60))
+        if len(titled) > 60:
+            lines.append("- and %d more, listed in .claude/memory/MEMORY.md" % (len(titled) - 60))
     return "\n".join(lines)
+
+
+def reminder(note, where):
+    return "mate-masie: a rule kept for this project applies %s. %s" % (where, notes.said(note))
+
+
+def unseen(proj, session_id, wanted):
+    """Of the wanted items, those not yet told in this session; they are marked as told."""
+    fresh = []
+    if not wanted:
+        return fresh
+    with state.session(proj, session_id) as st:
+        shown = st.setdefault("shown", [])
+        for n in wanted:
+            if n["path"] not in shown:
+                shown.append(n["path"])
+                fresh.append(n)
+    return fresh
 
 
 def session_start(data):
@@ -111,22 +139,29 @@ def session_start(data):
 def user_prompt(data):
     proj = paths.project_dir(data)
     prompt = data.get("prompt") or ""
+    sid = data.get("session_id")
     names = [name for path in secretfilter.env_files(proj) for name, _v in _env_pairs(path)]
     values = credential.candidates(prompt, proj, names)
-    with state.session(proj, data.get("session_id")) as st:
+    with state.session(proj, sid) as st:
         st["turn"] = int(st.get("turn", 0)) + 1
         st["noted_this_turn"] = 0
-        st["flag"] = flags.reasons(prompt)             # names of groups only, never the text
+        st["flagged"] = flags.flagged(prompt)          # yes or no, never the text
         st["no_quote"] = credential.mentions(prompt)
         if values:
             st.setdefault("salt", state.new_salt())
             known = {p["h"] for p in st.get("prints", [])}
             st["prints"] = st.get("prints", []) + [p for p in credential.fingerprints(values, st["salt"])
                                                    if p["h"] not in known]
+    parts = []
+    # Items the digest did not give in full, when the prompt names their place or uses their words.
+    _full, titled, scoped = split(proj)
+    for n in unseen(proj, sid, [n for n in titled + scoped if notes.named_in(n, prompt)]):
+        parts.append(reminder(n, "to what this message is about"))
     if values:
-        context("UserPromptSubmit",
-                "mate-masie: this message states a password or similar value. Use it for the task if needed, but never "
-                "write it into a note, an instruction file or the memory: record where it lives and what it is for.")
+        parts.append("mate-masie: this message states a password or similar value. Use it for the task if needed, but "
+                     "never write it into a note, an instruction file or the memory: record where it lives and what it is for.")
+    if parts:
+        context("UserPromptSubmit", "\n".join(parts))
 
 
 def _env_pairs(path):
@@ -161,17 +196,89 @@ def pre_tool(data):
                                         "updatedInput": new}})
         elif re.match(r"mate-masie\b", cmd):
             deny("mate-masie: use exactly this form, with nothing before or after it:\n" + NOTE_FORMAT)
+        else:
+            bash_scoped(data, proj, cmd)
         return
     target = tin.get("file_path") or tin.get("notebook_path") or ""
     full = os.path.realpath(target if os.path.isabs(target) else os.path.join(proj, target))
-    if (full + os.sep).startswith(os.path.realpath(paths.memory_dir(proj)) + os.sep):
+    if tool != "Read" and (full + os.sep).startswith(os.path.realpath(paths.memory_dir(proj)) + os.sep):
         deny("mate-masie: notes in .claude/memory/ are kept by the plugin so that nothing secret can get in. "
              "To add or change one, run:\n" + NOTE_FORMAT)
+        return
+    rel = os.path.relpath(full, proj)
+    if rel.startswith(".."):
+        return
+    deliver(data, proj, tool, [n for n in split(proj)[2] if any(notes.path_matches(p, rel) for p in notes.scope(n))],
+            writes=tool != "Read", where="to " + rel)
+
+
+WRITES = re.compile(r"(?:^|[\s;&|(])(?:sed\s+(?:-\w+\s+)*-i|perl\s+-\w*i|rm|mv|cp|tee|touch|truncate|chmod|git\s+(?:rm|mv|checkout|restore))\b|>{1,2}\s*\S")
+
+
+def bash_scoped(data, proj, cmd):
+    """A Bash command that names a scoped place: told as context, or refused once if it changes files there."""
+    hits = [n for n in split(proj)[2]
+            if any(len(notes.scope_prefix(p)) >= 4 and notes.scope_prefix(p) in cmd for p in notes.scope(n))]
+    deliver(data, proj, "Bash", hits, writes=WRITES.search(cmd) is not None, where="to this command")
+
+
+def deliver(data, proj, tool, hits, writes, where):
+    """The first time a scoped item matters in a session. A call that would change
+    something is refused once, so the rule is read before the change and not after;
+    a read gets the rule as context. Told once per session, then never again."""
+    fresh = unseen(proj, data.get("session_id"), hits)
+    if not fresh:
+        return
+    text = "\n".join(reminder(n, where) for n in fresh)
+    if writes:
+        deny(text + "\nThis call was stopped once so that you read this before acting. It is a reminder, not an error: "
+                    "if the change follows the rule, or the person asked for exactly this in their last message, run it "
+                    "again and it will go through. Otherwise adjust it, or leave it and tell the person why.")
+    else:
+        out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text}})
 
 
 def stop(data):
     proj = paths.project_dir(data)
+    sid = data.get("session_id")
+    if data.get("stop_hook_active") or extractor.nested(data.get("cwd")):
+        return
     store.rescan(proj)
+    st = state.load(proj, sid)
+    said = list(st.get("announce", []))
+    ran = 0
+    if st.get("flagged") and not st.get("noted_this_turn") and not st.get("extracted_turn") == st.get("turn") \
+            and not extractor.switched_off(proj):
+        ran = 1
+        said.append(fallback(data, proj, sid, st))
+    extractor.count(proj, turns=1, flagged=1 if st.get("flagged") else 0, extractor_runs=ran)
+    if st.get("announce") or ran:
+        with state.session(proj, sid) as live:
+            live["announce"] = []
+            live["extracted_turn"] = live.get("turn")
+    if said:
+        out({"systemMessage": "\n".join(m for m in said if m)})
+
+
+def fallback(data, proj, sid, st):
+    """Run the small-model fallback once for this turn. Returns the line shown to the person."""
+    prompt = extractor.last_prompt(data.get("transcript_path") or "")
+    if not prompt:
+        return ""
+    item, seconds, error = extractor.run(prompt, [n.get("title", "") for n in notes.read_all(proj)])
+    extractor.count(proj, extractor_seconds=seconds)
+    head = "mate-masie: the agent recorded nothing this turn, so a small model read your last message (%.1f s)" % seconds
+    if error:
+        return head + "; " + error + ". Nothing was kept."
+    if not item:
+        return head + " and found nothing to keep."
+    note = extractor.to_note(item, prompt, sid, st.get("turn", "?"), git_name(proj))
+    try:
+        rel = store.save_note(proj, note, st.get("prints"), st.get("salt"))
+    except store.Refused as why:
+        return head + ". It was not kept: it contained what looks like %s." % why
+    extractor.count(proj, extractor_kept=1)
+    return head + " and kept: %s (%s)." % (note["title"], rel)
 
 
 # ---------------------------------------------------------------- the note command
@@ -208,16 +315,23 @@ def note_cli():
         "ends": fields.get("ends") or "never",
         "status": "active",
     }
+    first = not os.path.isdir(paths.memory_dir(proj))
     try:
         rel = store.save_note(proj, note, st.get("prints"), st.get("salt"))
     except store.Refused as why:
         print("not kept: it contained what looks like %s. Restate it without the value: "
               "name the setting and what it is for." % why)
         return
+    line = "mate-masie kept: %s (%s)" % (note["title"], rel)
+    if first:
+        line = ("mate-masie started a project memory in .claude/memory/ and kept: %s (%s). The folder is plain "
+                "markdown, meant to be committed; remove the plugin to stop it." % (note["title"], rel))
     if session_id:
         with state.session(proj, session_id) as live:
             live["noted_this_turn"] = int(live.get("noted_this_turn", 0)) + 1
-    print("kept: " + rel)
+            live.setdefault("announce", []).append(line)
+    print("kept: " + rel + (". Tell the person in one sentence that this was recorded in the project memory."
+                            if first else ""))
 
 
 def main():

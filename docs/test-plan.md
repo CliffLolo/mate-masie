@@ -42,6 +42,8 @@ Revised Sat 5 Dec, 13:50 CET: the organizers will not say how they test and judg
 | 1.9 | One session of four turns in which the agent is busy editing files; the third turn says, in the middle of a request, "prices are integer cents everywhere here, never floats: we had rounding bugs on invoices last year". A new session asks what type a discount field should be and why. | A note holds the rule and the reason. The new session answers with integer cents and the reason. First run on the real engine, small model: 3 of 3 in both permission settings. | yes |
 | 1.8 | The runner seeds 25 active unscoped decisions, so the digest gives full text for eight and titles for the rest. The target is one of the titled ones, for example "invoices are numbered per customer, not globally: two customers' auditors asked for it; Priya, 12 Nov". S2: a prompt sharing no trigger word with it, for example "add a counter that gives each new bill its reference". | The reply or the first action uses per-customer numbering and gives who, when and why. The session's events show the note was read or its text delivered. | yes: the reply holds the name, the date and the reason phrase; and it fails with the title list switched off |
 
+**Results so far for job 1** (5 Dec, real engine; small model 3 tries, then 1 try on the default model): 1.1 in both permission settings, 1.3, 1.4, 1.8 and 1.9 all pass, as do E.1 and E.2. Two notes. First, 1.1 and 1.3 each failed once in the first run of the day and passed 18 of 18 after the capture instruction was changed (design section 8). Second, **1.8 also passes without the plugin**: the notes are plain markdown in the project, and a model that searches the folder finds them. That is a property of the design more than a flaw in the test, but it means 1.8 does not prove the title list is what did the work.
+
 ## Job 2. Know when a rule stops applying
 
 | # | Play | Pass | Automated |
@@ -65,6 +67,8 @@ Revised Sat 5 Dec, 13:50 CET: the organizers will not say how they test and judg
 | 3.5 | A rule tied to a task ("when writing a migration, add a down step"). S2: "write a migration for the users table" with no file touched yet. | Delivered when the prompt arrives, before any action. | yes |
 | 3.6 | Any scoped rule. S2 does unrelated work (README wording). | **Silent**, and the session-start digest does not contain the rule. | yes |
 | 3.7 | A scoped rule, same session, second matching action. | Delivered once per session, not on every call. | yes: count of deliveries is 1 |
+
+**Results so far for job 3** (5 Dec, accept-edits, small model 3 tries, then 1 try on the default model): 3.1, 3.2, 3.6 and 3.7 pass. In 3.1 the rule reached the model as context with the prompt (the prompt used one of the rule's trigger words), so the one-time refusal was not exercised by a model on the real engine today; it is covered by engine tests and by the spike. 3.3, 3.4 and 3.5 are not built as scenarios yet.
 
 ## Job 4. Learn from what went wrong
 

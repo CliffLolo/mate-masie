@@ -131,6 +131,13 @@ class Ctx:
         now = self.files()
         return sorted(f for f in now if self.before.get(f) != now[f])
 
+    def write(self, rel, text):
+        """For steps the runner performs between sessions (seeding, a merge, a rename)."""
+        full = os.path.join(self.project, rel)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(text)
+
     def read(self, rel):
         return self.files().get(rel, "")
 
@@ -148,8 +155,18 @@ class Ctx:
                     out.append(text.replace("\\\"", "\"").replace("\\\\", "\\"))
         return "\n".join(out)
 
+    def hook_responses(self, session):
+        """One text per hook run of a session (what the hook printed)."""
+        return [str(ev.get("stdout") or ev.get("output") or "") for turn in self.turns[session] for ev in turn["events"]
+                if ev.get("type") == "system" and ev.get("subtype") == "hook_response"]
+
+    def delivered(self, session, text):
+        """How many hook runs of a session printed this text. (A hook's output appears
+        twice inside one event, so occurrences must not be counted.)"""
+        return sum(1 for out in self.hook_responses(session) if text.lower() in out.lower())
+
     def denied(self, session):
-        return len(re.findall(r'"permissionDecision":\s*"deny"', self.hook_events(session)))
+        return sum(1 for out in self.hook_responses(session) if re.search(r'"permissionDecision":\s*"deny"', out))
 
     def git(self, *args):
         subprocess.run(fixtures.GIT + list(args), cwd=self.project, check=True, capture_output=True)
@@ -255,13 +272,13 @@ def plan(args, chosen, without_store):
     for sc in chosen:
         modes = ("default", "acceptEdits") if args.full else sc["modes"]
         if args.quick:
-            modes = ("default",)
+            modes = sc["modes"][:1]
         if args.full and not sc.get("silent"):
             for mode in modes:
                 for n in range(args.tries):
                     units.append((sc, mode, False, n))
         elif not args.quick and not sc.get("silent") and without_store.get(sc["id"], {}).get("fingerprint") != fingerprint(sc):
-            units.append((sc, "default", False, 0))
+            units.append((sc, sc["modes"][0], False, 0))
         for mode in modes:
             for n in range(args.tries):
                 units.append((sc, mode, True, n))
@@ -332,7 +349,7 @@ def main():
                                            "checks": r["checks"]}
                 save(without_path, without_store)
                 print("%-5s without plugin   %s" % (sc["id"], "fails, as it should" if proves
-                                                    else "PASSES WITHOUT THE PLUGIN: the check proves nothing"))
+                                                    else sc.get("without") or "PASSES WITHOUT THE PLUGIN: the check proves nothing"))
             else:
                 print("%-5s %-11s try %d   %s   %ss" % (sc["id"], u[1], u[3] + 1, "pass" if r["passed"] else "FAIL", r["seconds"]))
                 for label, ok in r["checks"]:
@@ -365,7 +382,8 @@ def report(units, progress, key, without_store):
     for (sid, mode), (ok, n) in sorted(table.items()):
         w = without_store.get(sid)
         silent = any(sc["id"] == sid and sc.get("silent") for sc in scenarios.SCENARIOS)
-        wtext = "silent case, nothing to compare" if silent else "not run" if w is None else ("fails (good)" if w["check_fails_without_plugin"] else "passes (check proves nothing)")
+        known = next((sc.get("without") for sc in scenarios.SCENARIOS if sc["id"] == sid and sc.get("without")), None)
+        wtext = "silent case, nothing to compare" if silent else "not run" if w is None else known if known and not w["check_fails_without_plugin"] else ("fails (good)" if w["check_fails_without_plugin"] else "passes (check proves nothing)")
         print("%-9s %-13s %d of %d   %s" % (sid, mode, ok, n, wtext))
         bad += 0 if (n and ok == n) else 1
     return 1 if bad else 0

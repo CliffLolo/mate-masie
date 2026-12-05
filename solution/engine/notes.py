@@ -105,6 +105,72 @@ def is_active(note):
     return not (status.startswith("ended") or status.startswith("needs review") or status.startswith("replaced"))
 
 
+GLOBAL = ("everywhere", "all ", "all.", "the whole", "whole ", "this repo", "the repo", "the project", "this project",
+          "entire", "global", "any ", "anywhere", "project-wide", "repo-wide")
+
+
+def is_global(note):
+    """True when the item applies to the whole project. Only such items go in the
+    session-start digest; a scoped item is delivered where it applies and nowhere else."""
+    applies = note.get("applies", "everywhere").strip().lower()
+    return not applies or applies.startswith(GLOBAL) or applies in ("all", "any")
+
+
+def scope(note):
+    """The path patterns an item names in its Applies and Guard lines, such as
+    packages/api/handlers/** or **/*.test.ts. Empty for a global or task-scoped item."""
+    if is_global(note):
+        return []
+    found = []
+    for field in ("applies", "guard"):
+        for token in re.findall(r"[^\s`\"',;()]+", note.get(field, "")):
+            token = token.strip(".:").lstrip("./")
+            if len(token) >= 3 and ("/" in token or "*" in token or re.search(r"\.[A-Za-z]{1,5}$", token)) \
+                    and not token.startswith(("http", "e.g", "i.e")):
+                found.append(token)
+    return sorted(set(found))
+
+
+def path_matches(pattern, rel):
+    """Does a project-relative path fall under a scope pattern? A folder covers what is below it."""
+    import fnmatch
+    rel = rel.replace(os.sep, "/")
+    if "node_modules/" in rel + "/" or rel.startswith(".git/"):
+        return False
+    pattern = pattern.rstrip("/")
+    if not any(c in pattern for c in "*?["):
+        return rel == pattern or rel.startswith(pattern + "/")
+    if fnmatch.fnmatch(rel, pattern) or fnmatch.fnmatch(rel, pattern.rstrip("*").rstrip("/") + "/*"):
+        return True
+    return pattern.startswith("**/") and fnmatch.fnmatch(rel, pattern[3:])
+
+
+def scope_prefix(pattern):
+    """The literal start of a pattern, used to see whether a prompt or a command names the place."""
+    return pattern.split("*")[0].rstrip("/")
+
+
+def triggers(note):
+    return [t.strip().lower() for t in note.get("triggers", "").split(",") if len(t.strip()) >= 3]
+
+
+def named_in(note, text):
+    """Does a prompt name this item's place, or use one of its trigger words as a whole word?"""
+    low = text.lower()
+    for pattern in scope(note):
+        prefix = scope_prefix(pattern).lower()
+        if len(prefix) >= 4 and prefix in low:
+            return True
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", low) for t in triggers(note))
+
+
+def said(note):
+    """The item as it is told to the model: rule, reason, who, when, until when, and its file."""
+    return "%s Why: %s Said by: %s, on %s. Ends: %s. (%s)" % (
+        note.get("rule", ""), note.get("why", "not given"), note.get("said by", "the person in the session"),
+        note.get("said on", "an earlier date"), note.get("ends", "never"), note.get("path", ""))
+
+
 def render_index(all_notes):
     groups = [("Active", []), ("Needs review", []), ("Ended", [])]
     for n in all_notes:

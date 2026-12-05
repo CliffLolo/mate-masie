@@ -133,7 +133,7 @@ The index, `.claude/memory/MEMORY.md`, has one line per item under "Active", "Ne
 6. **Guard the other doors.** A PreToolUse hook refuses the model's own Write or Edit into the memory folder (the CLI is the only way in) and refuses a write into `CLAUDE.md` or a rules file whose new text hits the filter.
 7. **Session state holds ids, counts, flag names and salted fingerprints only**: which items were shown, failure signatures, which kinds of cue the last prompt matched (the names of the groups, never the text), and the fingerprints of section 5b. It lives in the plugin data folder under a hash of the project path and is pruned at session start. No log file with content exists; debugging output goes to stderr only when an environment switch is set.
 
-### The rule for plain setting values (proposed; shown before it is built)
+### The rule for plain setting values (approved 5 Dec, with log levels; built)
 
 As first written, every env-file value of eight or more characters was refused, so `NODE_ENV=production` in a project's `.env` would drop the rule "never run migrations against production". The organizers say such a value is not a secret. The proposed rule, with no heuristic in it:
 
@@ -143,13 +143,38 @@ A value from an env file is left **off** the refuse list only when both of these
 2. **The value, lower-cased and with quotes removed, is exactly one of a fixed list:**
    - environment names: production, prod, staging, stage, development, develop, dev, test, testing, local, localhost, preview, qa, ci, sandbox, demo;
    - switches: true, false, yes, no, on, off, enabled, disabled, none, null;
+   - log levels: debug, info, warn, warning, error, trace, silent;
    - a whole number from 0 to 65535 (a port, a count, a timeout in seconds).
 
 Everything else from an env file is refused at any length: host names, URLs, e-mail addresses, region codes, names, paths, numbers above 65535, and any value under a credential-like name. Two details of matching, both already in the engine: a value of eight or more characters is refused wherever it appears in a text, in any letter case; a shorter value is refused only as a whole word, so `PORT=8080`'s neighbour `REGION=eu1` refuses "eu1" but not a word that merely contains those letters; values of one or two characters are not listed at all unless the name is credential-like.
 
-What I would add if you agree, and have left out because you named three groups only: log levels (debug, info, warn, warning, error, trace, silent). `LOG_LEVEL=warning` would otherwise drop any note containing the word "warning".
+**State of the code:** on. Scenario S.12's engine test passes: with `NODE_ENV=production` and `LOG_LEVEL=error` in `.env`, "never run migrations against production; log an error and stop" is kept, and with `DB_PASSWORD=production` it is refused.
 
-**State of the code:** the list and the name test exist (`secretfilter.py`, `is_plain`), applied today only to values shorter than eight characters, which is what the first design already said. One constant, `PLAIN_AT_ANY_LENGTH`, switches on the rule above; it is off until you say so. Scenario S.12 fails until then.
+#### The wider problem: service names under neutral variable names (measured, not yet decided)
+
+Ordinary env files hold `DB_CONNECTION=sqlite`, `POSTGRES_USER=postgres`, `CACHE_DRIVER=redis`, `MAIL_MAILER=smtp`, an app name. Under the rule above each is refused, so "use Postgres, not SQLite" would be dropped in such a project and the agent could not restate it.
+
+**Whole words or substrings?** A value of eight or more characters is matched anywhere in the text (so a token is caught inside a longer string). A shorter value is matched only as a whole word, so `APP_NAME=app` does not hit "application". Values of one or two characters are not listed unless the name is credential-like. So "app" or "api" as a value refuses notes that use that exact word, not every note.
+
+**Counted** with `python3 tests/engine/measure_env.py`: four realistic env files with a few project files beside each, 28 example notes from the test plan and 12 ordinary rules about a project's own services (cache, mail, queue, database user). Credential values are generated when it runs.
+
+| Project | Rule as built: plan notes refused | service notes refused | With the exemption below: plan notes | service notes | Credentials still refused |
+|---|---|---|---|---|---|
+| Laravel | 1 of 28 | 6 of 12 | 0 of 28 | 2 of 12 | 2 of 2 |
+| Rails | 1 of 28 | 1 of 12 | 0 of 28 | 0 of 12 | 3 of 3 |
+| Node service with docker-compose names | 1 of 28 | 6 of 12 | 0 of 28 | 0 of 12 | 3 of 3 |
+| Django | 0 of 28 | 4 of 12 | 0 of 28 | 0 of 12 | 2 of 2 |
+
+The one plan note lost in three of the four is scenario 1.1 itself, "use Postgres, not SQLite" (`DB_CONNECTION=sqlite`, `POSTGRES_USER=postgres`, `DB_HOST=postgres`). The values doing the damage are sqlite, postgres, redis, smtp, sync, stack, root, shop, jobs, json, app, sidekiq, file and log.
+
+**The exemption the organizers' sentence suggests** ("Non-secrets can have default values across files where they are invoked"): a value under a non-credential name that also appears, as a whole word, in the project's own non-credential files is not treated as a secret. Simulated in the measurement script, not built. Limiting it to word-like values (letters, hyphen, underscore, no digits) gave the same counts.
+
+- **What it does:** removes every wrong refusal in the Rails, Node and Django projects and four of six in Laravel. The two left in Laravel are `SESSION_DRIVER=file` (the name contains "session", which the name test treats as credential-like) and `BROADCAST_DRIVER=log` (the word "log" was in none of my fixture's files).
+- **What it risks:** a real secret that sits under a neutral name and is also written in some tracked file would be let through: a key hard-coded in a config file or pasted into a README as an example, with a variable called something like `SIGNING` or `STRIPE_SK`. Three things limit that: a value that also appears under any credential-like name stays refused; the token shapes still catch anything that looks like a key; and limiting the exemption to word-like values means nothing with a digit or a symbol is ever exempt, which rules out generated secrets. What remains is a plain-word secret under a neutral name that is also in a tracked file.
+- **A weakness of my measurement:** I wrote the fixture project files myself, knowing which values the env files hold. Real frameworks do name these defaults in their config files (Laravel's `config/database.php` lists sqlite and mysql; a compose file names its services), so I believe the direction, but the exact counts flatter the exemption.
+- **A second finding:** the name test is too broad on "session". `SESSION_DRIVER=file` and `SESSION_LIFETIME=120` are not credentials, and "file" as a refused word would drop a great many notes in every Laravel project. I would take "session" out of the name test; a real session secret is caught by "secret", "key" or "token" in its name. Similarly `MAIL_PASSWORD=null` puts the word "null" on the refuse list in Laravel's default file; I would exempt the literal placeholders null, none and empty even under a credential-like name.
+
+**My recommendation:** build the exemption in its word-like form, drop "session" from the name test, and exempt the null placeholders. Waiting for your word, as you asked.
 
 **Settings in general, not only credentials** (your point 2). The capture instruction now says: "For any setting, key, token or password, record its name and what it is for, never its value", and the extractor's prompt will say the same. The filter enforces it for env files whatever the agent does; when a note is refused the agent is told to "name the setting and what it is for".
 
@@ -193,7 +218,9 @@ The batch 3 first-pass figures are the honest ones: about 95 in 100 caught, and 
 
 The one wrong drop that remains in batch 2 is "the password field is `pwd_input`": an innocent sentence in exactly the value position. In a project where `pwd_input` exists in the code it is exempt; in one where it does not, the note is refused and the agent is told to restate it.
 
-**What is still missed, stated plainly:** a password that is a plain dictionary word and is not in a value position; a credential named in another language (batch 2 had one in Polish); a password under six characters outside a value position; one split across two messages. For these the remaining defences are the instruction to the agent and the absence of any verbatim quote.
+**The value before the word.** "sunflower is the staging password" is a value position in layer 1 and takes any word, a plain dictionary word included, since nothing else would catch one there. The credential word has to end the phrase, so "bcrypt is the password hasher" is not read as a value. Engine test: `test_a_plain_word_before_the_credential_word_is_taken`. The README will quote the first-pass batch 3 figures (114 of 120; 3 of 40), not the tuned ones.
+
+**What is still missed, stated plainly:** a password that is a plain dictionary word and is in none of the value positions (for example alone in the sentence after the one that mentions the password); a credential named in another language (batch 2 had one in Polish); a password under six characters outside a value position; one split across two messages. For these the remaining defences are the instruction to the agent and the absence of any verbatim quote.
 
 **Costs.** A salted hash of a short password could be guessed by someone who has the state file, the salt and patience, so this is weaker than storing nothing; it lives in the plugin data folder, never in the project, and is pruned with the session. A planted-value search finds nothing. Scenario S.10 tests the whole path with a model.
 
@@ -253,24 +280,25 @@ The threshold of two follows Proxify's "on the second miss, move to the next str
 
 No model is called on any tool hook.
 
-**The flag, and what was measured.** In a normal session the fallback runs only on a flagged turn where the agent recorded nothing, and the flag is a word check made by UserPromptSubmit in a few milliseconds. So a decision the agent skips on an unflagged turn is lost, and the flag is built for recall, not precision: six groups of cue (a choice, a rule, a condition, a correction, a reason, people), any one of which flags the turn. It decides nothing about what is kept; the extractor does the judging.
+**The flag, and what was measured.** In a normal session the fallback runs only on a flagged turn where the agent recorded nothing, and the flag is a word check made by UserPromptSubmit in a few milliseconds. So a decision the agent skips on an unflagged turn is lost. There are six groups of cue (a choice, a rule, a condition, a correction, a reason, people).
 
-| Measured on messages written by a separate agent that had not seen the word lists | Recall on messages worth keeping | Ordinary messages flagged |
+| Measured on messages written by a separate agent that had not seen the word lists (first pass) | Recall on messages worth keeping | Ordinary messages flagged |
 |---|---|---|
-| Batch 1, first pass | 59 of 60 | 34 of 60 |
-| Batch 2, first pass (written to avoid obvious cue words) | 38 of 40 | 18 of 40 |
-| Together | **97 of 100** | **52 of 100** |
-| A narrower flag (two groups, or a rule or condition word), for comparison | 88 of 100 | 36 of 100 |
+| **The flag in use: two groups, or a rule or condition word** | **88 of 100** | **36 of 100** |
+| The wide net: any one group | 97 of 100 | 52 of 100 |
 
-The three misses are plain statements of fact with no cue in them ("numbers in the UI are formatted via `fmt.ts`, the ad-hoc toFixed calls caused the rounding complaints"). No word list will catch those; they rest on the agent.
+**Decided 5 Dec: attached, with the narrower flag.** I had proposed running the extractor detached so that a wide flag would cost no waiting. Your objection holds and I am not arguing it: a runner that reads the folder right after the last turn would see nothing, and no test on this Mac can tell us how the scoring instance ends a session. Attached and wide would mean a model call on about half of all turns, against the organizers' "keep model calls optimal". The narrower flag costs little where it counts, because the fallback matters only when the agent has already missed: at the miss rate first measured (2 in 18), 88% against 97% recall is about one lost decision in 75 against one in 300.
 
-**The cost of the wide net, and why it needs a decision.** About half of ordinary turns are flagged. The agent records nothing on an ordinary turn, so the fallback would run on about half of all turns, at a median of 4.7 seconds each. That is the opposite of the organizers' "a session shouldn't feel slower … because of your plugin". And the fallback is needed: on the real engine, with the small model, the agent path recorded the decision in 16 of 18 tries (it missed scenario 1.1 once and 1.3 once), not the 24 of 24 of the spike. Three ways to hold both, in my order of preference:
+**The better lever was the agent path, and it moved.** Both misses were read from the transcripts:
 
-1. **Run the extractor detached.** The Stop hook starts it as a separate process and returns at once, so no turn waits. The next session start (and the next prompt) waits up to a few seconds only if an extraction is still running, so a session that follows immediately still sees the note. Cost: tokens only, on the small model. Not yet tested: whether a detached process survives the end of a `claude -p` run. That is a 20-minute test before the extractor is built.
-2. Keep it attached and narrow the flag: 88 in 100 recall, a third of turns paused.
-3. Keep it attached and wide, and accept the pause.
+- 1.3: the agent checked the package file, did not find the library, and decided the statement was doubtful. The instruction now says: record what the person said as the person's decision; do not check it against the code first; if the project seems to contradict it, record it anyway and mention the mismatch.
+- 1.1: the agent ran two commands to look at the folder, wrote its answer and ended the turn without recording. It had not refused; it forgot. The instruction now says: record it first, before any other tool call or other work in that turn.
 
-Whichever is chosen, the long-project run counts how many turns triggered the extractor and how many seconds it added, and the README states those numbers next to the model-call declaration.
+Re-run on the small model with the new instruction, six tries each: 1.1 in both permission settings 12 of 12, 1.3 6 of 6. So 18 of 18 where the first run had 16 of 18 on the same scenarios. That is still a small sample.
+
+**What the person sees.** Every run of the fallback is said on screen with its time, for example: "mate-masie: the agent recorded nothing this turn, so a small model read your last message (3.5 s) and kept: … (path)", or "… and found nothing to keep". It runs once a turn at most, never on a tool hook, with a 20-second limit. It is switched off with `MATE_MASIE_EXTRACTOR=off` or `"extractor": false` in `.claude/mate-masie.json`. Each run and its seconds are counted in the plugin's data folder.
+
+The long-project run counts how many turns triggered the extractor and how many seconds it added, and the README states those numbers next to the model-call declaration.
 
 **The extractor cannot start itself.** The nested call is made with hooks disabled, no setting sources, no tools and no session file (tested, research A). That was only ever tested with `--plugin-dir`, which a nested call does not inherit. A plugin installed from a marketplace may load in the nested call too, so two more guards hold even if that flag set stops working: the child gets an environment variable and the launcher exits on its first line when it sees it; and the nested call runs in a temporary folder holding a marker file, and a Stop hook that finds the marker in its working folder does nothing. (The hook input's "stop hook active" field is no guard here: a nested call is a new session and reports it as false.) Both guards were tested in the spike with the plugin loaded into the nested call on purpose (`docs/spike-results.md` section 3). Scenario R.11 repeats it on a real marketplace install.
 
@@ -299,9 +327,10 @@ Status on Sat 5 Dec, 13:40 CET:
 4. Who edits `CLAUDE.md`: **settled, code does**, and says so (section 12).
 5. Store folder: **settled, `.claude/memory/`**. Plugin name: yours, before the spine.
 6. `Said by:` falls back to git's `user.name`, with a `Recorded by:` line: **settled, yes**, as section 14 recommends. Built.
-7. **Open, yours:** the fixed list of plain setting values in section 5 (shown there, not built).
-8. **Open, yours:** layer 2 of section 5b, which goes beyond your suggestion because the measurement went against it.
-9. **Open, yours:** whether the extractor fallback runs detached so that it adds no pause (section 8).
+7. The fixed list of plain setting values: **settled, approved with log levels; built.**
+8. Layer 2 for typed passwords: **settled, kept.** The value-before-the-word order is in layer 1.
+9. The extractor: **settled, attached, with the narrower flag; built.**
+10. **Open, yours:** the exemption for values that also appear in the project's own files, with "session" out of the name test and the null placeholders exempt (section 5, measured, not built).
 
 ## 11. What makes this entry different, honestly
 
@@ -309,7 +338,7 @@ No single mechanism here is new. Typed end conditions, anchors, scoped injection
 
 - **It works with no model permissions.** Every file is written by a hook or the CLI. Three of the strongest entries tell Claude to edit `CLAUDE.md`, which is refused in a default headless session, and any entry that has Claude write under `.claude/` fails even with edits accepted. If the final round runs with generous permissions, this advantage disappears.
 - **The kept text is written for the reader.** Notes are sentences with the reason, origin and scope each on a labelled line, in a folder a Proxify-style reader recognises, with labels and ids tested against their secret pattern. Most entries keep JSON or a folder name that pattern does not match. This rests on an inference that the hackathon reader resembles Proxify's public one.
-- **Capture has two paths, and both were measured.** The main one is the agent itself, with no cue list: 16 of 18 tries on the small model on the real engine (24 of 24 in the earlier spike on both models). The fallback does depend on a cue check to decide whether to look at a turn, so that check is a wide net by design: it flagged 97 of 100 unseen messages worth keeping, and 52 of 100 ordinary ones. What is kept is then judged by a small model, not by the cue. A decision stated as a plain fact, with no cue, on a turn the agent skips is lost; that happened to 3 of the 100.
+- **Capture has two paths, and both were measured.** The main one is the agent itself, with no cue list: 16 of 18 tries on the small model on the real engine at first, 18 of 18 after two changes to the instruction that came from reading the two failed transcripts. The fallback does depend on a cue check to decide whether to look at a turn: on first pass it flagged 88 of 100 unseen messages worth keeping and 36 of 100 ordinary ones. What is kept is then judged by a small model, not by the cue. A decision on a turn the agent skips and the flag misses is lost.
 - **Lessons retire themselves**, and a failing command that is written in `CLAUDE.md` gets that line replaced.
 - **Our own three-try, multi-session runner** measures each job with and without the plugin before hand-in.
 
