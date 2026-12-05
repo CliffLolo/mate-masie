@@ -1,8 +1,8 @@
 # Build plan
 
-Re-timed Sat 5 Dec 2026, 13:38 CET (`date` gave 12:38 GMT). Deadline: Wed 9 Dec 2026, 09:00 CET, which is 91 hours away. All times below are CET. The plan assumes about 10 working hours a day; if you have fewer, cut from the bottom of each day, never from the freeze or the hand-in block.
+Re-timed Sat 5 Dec 2026, 14:30 CET (`date` gave 13:28 GMT). Deadline: Wed 9 Dec 2026, 09:00 CET, which is 90.5 hours away. All times below are CET. The plan assumes about 10 working hours a day; if you have fewer, cut from the bottom of each day, never from the freeze or the hand-in block.
 
-What changed since the first version (12:40): the organizers answered in Slack. Design B is chosen. Python is settled. They judge the entry as a standard plugin on "an empty project or an existing one" and will not say how they test, so interactive behaviour, the empty project and a marketplace install are now first-class. Teammate sharing is an extension they asked to see. The first version's Saturday started at 13:00; this one starts an hour later, and the hour comes out of Saturday evening, not out of the freeze.
+What changed since 13:38: the organizers confirmed Python, said what counts as a secret, allowed model calls that do not slow a session, and want nothing extra submitted. The plugin is named mate-masie. The spike and the spine are both done, about five hours ahead of the first plan. Two measurements moved work around: the agent missed 2 of 18 captures on the real engine, so the extractor fallback moves from Monday to Sunday; and typed-password detection needed a second layer, which is built.
 
 ## Rules the plan keeps
 
@@ -19,8 +19,8 @@ What changed since the first version (12:40): the organizers answered in Slack. 
 
 | # | Assumption | How it is settled | If it is false |
 |---|---|---|---|
-| 1 | The scoring instance has Python 3.9 or later. | Settled by your decision after the organizers' answer: Python is declared in the README as the one dependency. | The launcher says so in one line and the session carries on. No Perl fallback unless the organizers say Python will not be there. |
-| 2 | Capture is reliable: the agent records a decision made in passing, 3 times in 3, in three wordings, in default mode. | Today's spike: a prototype of the `nsit note` path and the extractor, run through scenario 1.6, plus the silent case 1.4. | Whichever path scores higher becomes the default; if both are under 8 of 9, both run together. |
+| 1 | The scoring instance has Python 3.9 or later. | **Settled.** The organizers: "Yes, we will be able to pick it up", given that the README lists it as the only dependency. | The launcher says so in one line and the session carries on. There is no other language. |
+| 2 | Capture is reliable: the agent records a decision made in passing, 3 times in 3, in three wordings, in default mode. | Today's spike: a prototype of the `mate-masie note` path and the extractor, run through scenario 1.6, plus the silent case 1.4. | Whichever path scores higher becomes the default; if both are under 8 of 9, both run together. |
 | 3 | The one-time refusal delivers a prohibition without stalling the session, on the default model and not only the small one. | Today's spike with scenarios 2.2 and 3.1. | Fall back to context-only delivery for everything except blocks. |
 | 4 | Hook writes to `CLAUDE.md` and `.claude/memory/` work, and the next session sees them, on a clean clone and in an empty folder. | Tested twice headless in a git project. The empty folder is tested in the spike. | None expected. |
 | 5 | Interactive sessions behave like headless ones (trust dialog, how a refusal and a `systemMessage` look, the pause at Stop). | You, 20 minutes by hand in `./try-plugin`, with the steps I give you when the spike code exists. | Adjust wording; if plugin hooks wait for the trust dialog, say so in the README. |
@@ -30,15 +30,12 @@ What changed since the first version (12:40): the organizers answered in Slack. 
 
 | When | What | Done when |
 |---|---|---|
-| 13:15–13:40 | Docs updated for the organizers' answers (design sections 12 to 14, test plan, questions, this plan). | Done. |
-| 13:40–13:52 | Spike for assumptions 2, 3 and 4. Throwaway code in `solution/`; it will be replaced. **Done, far faster than the two hours allowed: 111 sessions ran five at a time.** | The tables are in `docs/spike-results.md`. |
-| 13:52 | I report the tables and my decisions on the extractor default and the first-reminder style, give you the steps for the interactive check, commit locally, and wait for your go. | You have the numbers. |
-| while waiting | The runner in `tests/`: fixture project, empty-folder fixture, session chaining, the planted-value search, the stored without-plugin results, the session counter and `--limit`. **Done: scenario 1.1 fails without the plugin and passes with the spike code.** More scenarios are added with each job. | Scenario 1.1 runs red without the plugin. |
-| you | The 20-minute interactive check; the plugin name; the three short Slack questions; the private remote. | Name given before the spine starts. |
-| after your go, to about 21:00 | The spine: launcher with the safe Python check, hook dispatcher, the note parser and writer, the single write function with a first secrets filter, the index, session state with locking. Engine tests beside each. | A note can be written and read back; a planted value cannot be written. |
-| 21:00 | `./check`, commit locally. | |
-
-The spike finished about two hours ahead of this table. If your go and the plugin name come this afternoon, the spine starts then and the evening is spare; if they come late, the spine moves to Sunday 08:00–11:00 and Sunday's blocks each lose 25 minutes.
+| 13:15–13:52 | Docs for the first organizer answers; the spike (111 sessions); the test runner. | **Done.** `docs/spike-results.md`. |
+| 14:15–14:30 | The spine: launcher with the safe Python check, hook dispatcher, the note parser and writer, the single write function with the first secrets filter, the index, session state with locking, typed-password fingerprints, the turn flag. 23 engine tests, on Python 3.15 and 3.9. Six scenarios played on the small model (69 sessions). | **Done.** A note can be written and read back; a planted value cannot be written. |
+| you, now | The interactive check (it settles whether a convention's first write is refused). Three decisions: the plain-values list (design 5), layer 2 for typed passwords (design 5b), the extractor detached or not (design 8). | Three answers. |
+| after your reply, about 2 h | Job 1 in full thin form: trigger match on the prompt, the title list in the digest with a seeded store (1.8), the first-write notice, the duplicate question. Scenarios 1.1, 1.3, 1.4, 1.7, 1.9, E.1, E.2 at job close (3 tries, small model, then 1 try on the default model). | Those green, or the misses counted. |
+| then, about 2 h | Job 3, scope, pulled forward from Sunday: path match in PreToolUse; context with the prompt; one refusal otherwise; once per session; rules file with `paths:`. Scenarios 3.1, 3.2, 3.6. | Green. |
+| 21:00 at the latest | `./check`, commit locally. | |
 
 ## Sunday 6 Dec: all six jobs, thin
 
@@ -46,8 +43,9 @@ One job per block, each finished only when its first two scenarios pass 3 of 3 i
 
 | When | Job | Minimum that counts |
 |---|---|---|
-| 09:00–11:00 | 1. Remember | `nsit note` with approval and rewrite; session-start digest with the title list; trigger match on the prompt. Scenarios 1.1, 1.4, 1.7, and E.1, E.2 in the empty folder. |
-| 11:00–13:00 | 3. Scope | Path match in PreToolUse for Read, Edit, Write and Bash; once per session; rules file with `paths:` for lasting scoped rules. Scenarios 3.1, 3.2, 3.6. |
+| 09:00–09:20 | Test: does a detached process started from a Stop hook survive the end of a `claude -p` run, and does the next session see its note? (Only if you chose "detached".) | Yes or no, three tries. |
+| 09:20–11:30 | The extractor fallback, moved up from Monday because the agent path missed 2 of 18: prompt read from the transcript in memory, hard time limit, the recursion guards, validation of its output, the switch, the counter of runs and seconds. | 1.1 and 1.3 green 3 of 3 with the fallback on; R.5 green. |
+| 11:30–13:00 | Whatever of jobs 1 and 3 was not finished on Saturday. | Their scenarios green. |
 | 14:00–16:00 | 2. Expiry | Date, branch-merged and path conditions; end at session start; path anchors; no-git fallback. Scenarios 2.1, 2.2, 2.4, E.5. |
 | 16:00–18:00 | 6. Block | Guards for commands and paths; break count; deny with the full reason; lift by end condition. Scenarios 6.1, 6.2, 6.4, E.4. |
 | 18:00–20:00 | 4. Failures | Failure signature; pairing with a later success; lesson note; first delivery of the known-failing command in the style the spike chose. Scenarios 4.1, 4.3. |
@@ -60,8 +58,8 @@ If Sunday ends with a job still red, Monday morning goes to that job and the day
 
 | When | What | Done when |
 |---|---|---|
-| 09:00–12:00 | Secrets: the exact-value list from env files, credential-style JSON files and the environment; all shape families; credential turns and fingerprints; drop on hit; the re-scan; the guards on the model's own writes. All eleven secrets scenarios, plus an engine suite of strings that must pass and strings that must not (generated, never written into the repo), which also counts wrongly dropped notes. | S.1 to S.11 green 3 of 3. |
-| 13:00–15:00 | The extractor backstop (if the spike decided it in): prompt read from the transcript in memory, hard time limit, the three recursion guards, validation of its output, the switch. R.11 on a marketplace install in a throwaway home folder. | 1.6 green in three wordings; R.5 and R.11 green. |
+| 09:00–12:00 | Secrets: the exact-value list from env files, credential-style JSON files and the environment; all shape families; credential turns and fingerprints; drop on hit; the re-scan; the guards on the model's own writes. All fourteen secrets scenarios (S.1 to S.12 with S.10b and S.10c), plus an engine suite of strings that must pass and strings that must not (generated, never written into the repo), which also counts wrongly dropped notes. | S.1 to S.12 green 3 of 3. |
+| 13:00–15:00 | R.11: the extractor on a marketplace install in a throwaway home folder. The credential-style JSON files and environment variables in the exact-value list (S.11). The guards on the model's own writes to instruction files (S.7). | R.11, S.7 and S.11 green. |
 | 15:00–17:30 | Depth on the jobs most likely to be scored on an edge: the complaint-to-guard path (6.9), lifting by the person's words (6.5, 6.6, 2.7), Bash routes and flag spellings (6.3), recall beyond the digest (1.8), stale hand-written lines and same-turn repair (2.4, 2.5), lesson self-retirement (4.5), `CLAUDE.md` line replacement for a failing command (4.2). | Those scenarios green. |
 | 17:30–19:30 | Robustness scenarios R.1 to R.12; a Linux container run; both Python ends (3.9 and the newest). | Green, or a written known limit. |
 | 19:30–21:30 | The long project run, read with the reader's eyes. Fix what reads badly: reasons that fit any project, missing origins, a store that looks like a pile. Then the trimmed default run overnight if usage allows. | The reader-rubric check passes on every note. |
@@ -72,9 +70,9 @@ If Sunday ends with a job still red, Monday morning goes to that job and the day
 | When | What | Done when |
 |---|---|---|
 | 09:00–10:00 | Read the overnight run. Fix regressions only. | Every scenario 3 of 3. |
-| 10:00–12:00 | Extensions, in order, stopping at noon wherever that falls: (1) teammate sharing: ignore check, index rebuild after a merge, "new since your last session, recorded by …" in the digest, scenario T.1; (2) repeated failure becomes an instruction; (3) retire idle items; (4) `nsit verify`. Replay is attempted only if the first four are done by 11:00. | Each has one green scenario and a line in the README. |
+| 10:00–12:00 | Extensions, in order, stopping at noon wherever that falls: (1) teammate sharing: ignore check, index rebuild after a merge, "new since your last session, recorded by …" in the digest, scenario T.1; (2) repeated failure becomes an instruction; (3) retire idle items; (4) `mate-masie verify`. Replay is attempted only if the first four are done by 11:00. | Each has one green scenario and a line in the README. |
 | **12:00** | **Feature freeze.** | |
-| 12:00–14:00 | The review skill; README. Near the top: what it does, and **"Needs: Python 3.9 or later (`python3` on PATH). Nothing else."** Then: how to install it (the marketplace line and the `--plugin-dir` line); what it writes and where; what it does without asking (the one approved command, the `CLAUDE.md` line, the first refusal if kept) and how each is announced; every model call and that there is no other network call; sharing with a teammate (commit `.claude/memory/`, what travels, what a teammate without the plugin still gets); the name written to notes and how to turn it off; known limits. Fill in the owner name in the marketplace file. | `./check` shows no FAIL. |
+| 12:00–14:00 | The review skill; README. Near the top: what it does, and **"Needs: Python 3.9 or later (`python3` on PATH). Nothing else."** Then: how to install it (the marketplace line and the `--plugin-dir` line); what it writes and where; what it does without asking (the one approved command, the `CLAUDE.md` line, the first refusal if kept) and how each is announced; every model call, with the measured numbers from the long run (how many turns triggered the extractor and how many seconds it added), and that there is no other network call; sharing with a teammate (commit `.claude/memory/`, what travels, what a teammate without the plugin still gets); the name written to notes and how to turn it off; known limits. Fill in the owner name in the marketplace file. | `./check` shows no FAIL. |
 | 14:00–15:00 | Fresh-checkout test: clone the repo to a new folder, validate, install from the marketplace file, run two scenarios by hand, one of them in an empty folder. | It works from a clean clone. |
 | 15:00–17:30 | Demo video, up to 3 minutes, on a project of your own, no client code: a decision coming back with who, when and why; a freeze that ends by itself; a rule broken twice and then blocked; a search for the planted token finding nothing; **a teammate's clone with another name picking up the same memory and the same block**; where each thing was written. Record, trim, upload, test the link signed out. | Link works. |
 | 17:30–18:30 | Read the whole work log for private details; the last suite run (trimmed default twice, or the full matrix: your choice then); `./check`; commit and push; confirm `main` on GitHub is the commit you tested; make the repo public if the hand-in needs it ("You can keep your repository private until you submit"). | Pushed. |
@@ -87,7 +85,7 @@ Spare time until 09:00 for a broken link or a failed push. No code changes: `mai
 ## What gets cut first if time runs short
 
 1. Replay extension.
-2. `nsit verify`.
+2. `mate-masie verify`.
 3. Idle-item retirement.
 4. Same-turn repair (2.5) and dependency or symbol anchors.
 5. The Linux container run (state it as untested in the README).

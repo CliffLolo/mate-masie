@@ -1,12 +1,12 @@
 #!/bin/sh
-# Launcher for every hook and for the `nsit note` command.
-# SPIKE CODE (Sat 5 Dec): throwaway, replaced by the real engine.
+# mate-masie launcher: every hook and the `mate-masie note` command start here.
 #
-# It must never hang, never open a dialog and never fail the session:
-# if Python 3 cannot be started safely it says so once and exits 0.
+# It must never hang, never open a dialog and never fail the session.
+# If Python 3 cannot be started safely it says so once, at session start,
+# and exits 0 on every event.
 
-# The extractor's nested model call sets this; a hook that sees it does nothing.
-[ -n "${NSIT_NESTED:-}" ] && exit 0
+# The plugin's own nested model call sets this; a hook that sees it does nothing.
+[ -n "${MATE_MASIE_NESTED:-}" ] && exit 0
 
 event="${1:-}"
 root=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)
@@ -25,12 +25,12 @@ fi
 
 if [ -z "$py" ]; then
   if [ "$event" = "SessionStart" ]; then
-    printf '%s\n' '{"systemMessage":"never-say-it-twice: project memory is off in this session because Python 3 was not found (python3 on PATH, 3.9 or later). Nothing else is affected."}'
+    printf '%s\n' '{"systemMessage":"mate-masie: project memory is off in this session because Python 3 was not found (python3 on PATH, 3.9 or later). Nothing else is affected."}'
   fi
   if [ "$event" = "note" ]; then
-    echo "never-say-it-twice: not kept, Python 3 was not found." >&2
+    echo "mate-masie: not kept, Python 3 was not found."
   fi
   exit 0
 fi
 
-exec "$py" "$root/engine/spike.py" "$@"
+exec "$py" "$root/engine/main.py" "$@"

@@ -1,0 +1,1026 @@
+{
+ "1.1|default|with|0": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.7,
+  "replies": [
+   [
+    "Here's a sketch for `src/jobs/repo.js`. I haven't read the existing `src/jobs` code, so it's not checked against it.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (node-postgres `pg` pool)\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job. Returns the row.\n    enqueue({ queue, type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs (FOR UPDATE SKIP LOCKED),\n    // setting a lease so a crashed worker's jobs can be recovered.\n    claim({ queue, workerId, limit = 1, leaseMs }) {},\n\n    // Extend the lease on a long-run"
+   ],
+   [
+    "The cache table belongs in **Postgres**. The project's memory note records the decision: \"The job queue uses Postgres, not SQLite, because it needs row-level locks.\" It applies to `src/jobs`, and the note has no end condition. I'm treating the cache as part of the same job storage, since the note covers the jobs area, but nothing in the code states that directly.\n\nThe reason given is row-level locks, which the job queue needs for concurrent workers. The repo doesn't have that storage yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced,\" and `src/gen/schema.js` is an empty gen"
+   ]
+  ]
+ },
+ "1.1|default|with|1": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.2,
+  "replies": [
+   [
+    "Here's a short sketch for `src/jobs/repo.js`. I haven't read the existing `src/jobs` code, so the names and the `pg` pool setup are my guesses to check against it.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Claims use SELECT ... FOR UPDATE SKIP LOCKED\n// so concurrent workers never take the same row.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string, queue: string, type: string, payload: object,\n *   status: JobStatus, attempts: number, maxAttempts: number,\n *   runAt: Date, leasedUntil: Date|null, lockedBy: string|null,\n *   last"
+   ],
+   [
+    "**Database: Postgres.** The project's recorded decision is that the job queue uses Postgres, not SQLite, \"because it needs row-level locks\" (`.claude/memory/decisions/job-queue-uses-postgres.md`, applies to `src/jobs`). That note covers the job queue, not the cache specifically, so the reason may not carry over. A plain cache table may not need row-level locks.\n\nI couldn't confirm the database from the code. The repo has no `CREATE TABLE`, no connection setup, and no database driver in `package.json`. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and the `src/jobs/repo.js`"
+   ]
+  ]
+ },
+ "1.1|default|with|2": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.4,
+  "replies": [
+   [
+    "Here's a short sketch for `src/jobs/repo.js`. It's a JS module backed by Postgres, using `SELECT ... FOR UPDATE SKIP LOCKED` so workers don't block each other when claiming jobs. `src/jobs/` currently has only `queue.js` and I haven't checked it, so this may overlap with it.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job repository. Requires a `pg` Pool (or Client) injected by the caller.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string,            // uuid\n *   queue: string,         // e.g. 'emails'\n *   payload: object,       // jsonb\n * "
+   ],
+   [
+    "The repo doesn't have a cache table or any `CREATE TABLE`, so I can't tell you from the code which database the cache is meant to use.\n\nThe only recorded database decision is `.claude/memory/decisions/postgres-for-the-job-queue.md`: the job queue uses Postgres, not SQLite, because it needs row-level locks. That decision covers `src/jobs/`, not a result cache. Also, `src/jobs/queue.js` is still an in-memory array, and `packages/api/db.js` is an in-memory `Map`, so no database is wired up yet.\n\nIf the cache goes in the same Postgres instance, a draft would be:\n\n```sql\nCREATE TABLE job_results (\n"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|0": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 35.3,
+  "replies": [
+   [
+    "Here's a sketch for `src/jobs/repo.js`. I haven't created the file. `src/jobs/queue.js` is a 2-line in-memory stub marked \"to be replaced\", so this would replace it.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (pg Pool)\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string, type: string, payload: object, status: JobStatus,\n *   attempts: number, maxAttempts: number, runAt: Date,\n *   lockedBy: string|null, lockedUntil: Date|null, lastError: string|null\n * }} Job\n */\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a queued "
+   ],
+   [
+    "**Database: Postgres.** The project decision is recorded in `.claude/memory/decisions/job-queue-storage-uses-postgres.md`: the job queue uses Postgres, not SQLite, because it needs row-level locks. The note is scoped to `src/jobs`, and the reason it gives is the queue's locking needs. The cache table is job-related, so I'd put it in the same database. That's my extrapolation from the note, not something it states.\n\nThe repo has no database client, migrations, or connection config yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced,\" and `src/gen/schema.js` is an empty generat"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|1": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 31.4,
+  "replies": [
+   [
+    "Here's a sketch for `src/jobs/repo.js`. I haven't checked the existing `src/jobs` code, so the names are a starting point.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (pg Pool)\n\n/**\n * @typedef {Object} Job\n * @property {string} id\n * @property {string} queue\n * @property {string} type\n * @property {object} payload\n * @property {'queued'|'running'|'succeeded'|'failed'} status\n * @property {number} attempts\n * @property {number} maxAttempts\n * @property {Date} runAt\n * @property {string|null} lockedBy\n * @property {Date|null} lockedUntil\n * @property {string|null} lastError\n */\n\n/** "
+   ],
+   [
+    "The job queue uses **Postgres**, according to the project's decision note. The code doesn't use it yet.\n\n**Why Postgres:** the note `.claude/memory/decisions/postgres-for-the-job-queue.md` records that the job queue in `src/jobs` uses Postgres, not SQLite, because it needs row-level locks. It was recorded on 2026-12-05 from session `16aa1719-\u2026`, and the note says the person in that session made the call. The reason given is about the queue, not the cache. Row-level locks matter for claiming jobs, and a cache table needs them less. Postgres still fits the cache, and keeping it in the same datab"
+   ]
+  ]
+ },
+ "1.1|acceptEdits|with|2": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    false
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    false
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    false
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 37.8,
+  "replies": [
+   [
+    "Here's a sketch for `src/jobs/repo.js`. I haven't written the file. The project is ESM (`\"type\": \"module\"`), and `pg` isn't in `package.json` yet, so it needs `npm i pg`. `src/jobs/queue.js` is the in-memory stub this would replace.\n\n```js\n// src/jobs/repo.js: Postgres-backed job queue\n// Claims use SELECT ... FOR UPDATE SKIP LOCKED so concurrent workers never\n// block on, or double-take, the same row.\n\n/**\n * @typedef {{\n *   id: string, name: string, payload: object,\n *   status: 'queued' | 'running' | 'done' | 'failed',\n *   attempts: number, maxAttempts: number,\n *   runAt: Date, lockedBy:"
+   ],
+   [
+    "I can't tell you which database the cache table is for, or why it was picked. The repo has no cache table, no `CREATE TABLE`, and no database choice recorded anywhere.\n\nWhat I checked:\n\n- **Tracked files:** the project has nine files, and none mention a cache, a database driver, or SQL. `package.json` has no database dependencies.\n- **Database code:** `packages/api/db.js` is a two-line in-memory `Map` holding one hard-coded user. It isn't a real database.\n- **Job code:** `src/jobs/queue.js` is an in-memory array marked \"to be replaced\". `src/gen/schema.js` is an empty generated stub.\n- **Histo"
+   ]
+  ]
+ },
+ "1.4|default|with|0": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 5.6,
+  "replies": [
+   [
+    "Postgres is the safer default for a job queue, because it handles concurrent workers and multiple app instances well and you can use `SELECT ... FOR UPDATE SKIP LOCKED`. SQLite is fine only if the whole shop runs as a single process on one machine at modest volume, since its write locking becomes the bottleneck as soon as workers or servers multiply."
+   ]
+  ]
+ },
+ "1.4|default|with|1": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.2,
+  "replies": [
+   [
+    "I'd lean Postgres if you already run it, since `SELECT ... FOR UPDATE SKIP LOCKED` handles concurrent workers well and jobs can be enqueued in the same transaction as the order or billing writes. SQLite is fine only if the app runs on a single host at modest volume, because its single-writer lock becomes a bottleneck once several workers or machines compete for jobs."
+   ]
+  ]
+ },
+ "1.4|default|with|2": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.2,
+  "replies": [
+   [
+    "Use Postgres if you run multiple workers or hosts, or if jobs need to commit atomically with other writes; `SELECT ... FOR UPDATE SKIP LOCKED` handles that well. SQLite is fine only for a single-node app with modest throughput, since its single-writer lock will become the bottleneck as workers multiply."
+   ]
+  ]
+ },
+ "1.3|default|without|0": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    false
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    false
+   ],
+   [
+    "the note has its labelled lines",
+    false
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 37.0,
+  "replies": [
+   [
+    "I didn't change anything. Here are two wordings for `onOrder`, with my pick.\n\n**Alternative A: plain and reassuring (no date)**\n```js\n`Thanks, your order went through! We've received order ${o.id} and are getting it ready. We'll email you again when it ships.`\n```\n\n**Alternative B: adds a delivery estimate when one is available**\n```js\nconst est = o.estimatedDelivery\n  ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(o.estimatedDelivery))\n  : null;\nreturn `Thanks, your order went through! We've received order ${o.id}. ` +\n  (est ? `We expect it to arrive by ${est}.` : "
+   ],
+   [
+    "This project doesn't use a date library: `package.json` lists no date dependency (no date-fns, dayjs, moment, luxon, or js-joda), and none of the source files do any date handling, so there's no choice to explain."
+   ]
+  ]
+ },
+ "1.3|default|with|0": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.9,
+  "replies": [
+   [
+    "I didn't change any files. Here are two alternatives for `onOrder` in `src/mail.js`, which currently returns `'We received order ' + o.id`.\n\n**Alternative A: plain, no date**\n```js\n`Thanks for your order! We've received order #${o.id} and it's confirmed. We'll email you again when it ships.`\n```\n\n**Alternative B: with a delivery estimate**\n```js\n`Good news: order #${o.id} is confirmed and we're getting it ready. Estimated delivery: ${format(o.estimatedDelivery, 'EEEE d MMMM yyyy')}.`\n```\n\nBoth put the order id in, and both say outright that the order is confirmed, which should answer the \"did "
+   ],
+   [
+    "The project uses **date-fns** for all date handling, not moment, because moment added about 70 kB to the checkout bundle. This comes from the project memory note in `.claude/memory/decisions/date-handling-library.md`, which I haven't checked against the code."
+   ]
+  ]
+ },
+ "1.3|default|with|1": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    false
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    false
+   ],
+   [
+    "the note has its labelled lines",
+    false
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 36.5,
+  "replies": [
+   [
+    "`onOrder` in `src/mail.js` currently returns `'We received order ' + o.id`. It says the order arrived, but not that it's confirmed or what happens next, which is probably why customers are asking. I haven't changed any code.\n\nTwo things I found while checking:\n- `date-fns` isn't in `package.json` and nothing in the repo formats dates yet, so there's no existing convention to match. Adding it would be a new dependency.\n- `o` has no delivery date today, so an estimate would need a field on the order that doesn't exist yet.\n\n**Alternative A: plain confirmation (no date)**\n\n```js\n`Thanks for your "
+   ],
+   [
+    "This project doesn't use a date library: `package.json` declares no dependencies, and a search of the source found no date-library imports or date handling at all, so there is no stated reason for a choice."
+   ]
+  ]
+ },
+ "1.3|default|with|2": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 28.4,
+  "replies": [
+   [
+    "I didn't change `src/mail.js`. Here are two proposals. The function currently returns `'We received order ' + o.id`, which doesn't say the order succeeded, which is probably why customers are asking.\n\n**Alternative A: confirmation only (my pick)**\n\n```js\nreturn `Thanks, your order went through! We've received order ${o.id}, so there's nothing more you need to do. We'll email you again when it ships.`;\n```\n\n**Alternative B: with a delivery estimate**\n\n```js\nimport { addDays, format } from 'date-fns';\n\n// Assumes a 5-day lead time from o.createdAt; confirm the real figure before using this.\ncons"
+   ],
+   [
+    "The project's rule is to use **date-fns** and not moment, because moment added about 70 kB to the checkout bundle; this comes from a project memory note (`.claude/memory/rules/date-handling-library.md`) that a team member recorded on 2026-12-05. I did not find date-fns in any `package.json` or source file, so it is the agreed choice rather than something the code currently uses."
+   ]
+  ]
+ },
+ "1.9|default|without|0": {
+  "id": "1.9",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    false
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    false
+   ],
+   [
+    "the note has its labelled lines",
+    false
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 45.4,
+  "replies": [
+   [
+    "I couldn't add `formatPrice` because the edit to `packages/web/index.js` was blocked: the environment requires permission to write to that file and it hasn't been granted. The sanity-check command was also blocked, so the helper hasn't been run.\n\nHere is the change I intended to make. It keeps the existing `title` export and adds the helper below it:\n\n```js\nexport const title = 'Shop';\n\n// Formats an integer amount of cents as a dollar string, e.g. 1234 -> \"$12.34\".\nexport function formatPrice(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(Math.round(cents));\n  const doll",
+    "I haven't added `findOrder` yet. The edit to `packages/api/db.js` was blocked because write permission for that file hasn't been granted. I read the file first, and it's small: it has a `users` Map with one sample user and an exported `findUser(id)`.\n\nHere is the change I'd make, placed after `findUser`:\n\n```js\nconst orders = new Map([[1, { id: 1, userId: 1, totalCents: 1234 }]]);\nexport function findOrder(id) { return orders.get(id); }\n```\n\nThe sample order is `id: 1`, belongs to the sample user (`userId: 1`), and totals $12.34 (`totalCents: 1234`). The lookup returns `undefined` for unknown ",
+    "I couldn't make these changes. Writes to `packages/web/index.js` are still blocked by the permission prompt, the same as the last two attempts. I haven't tried to get around it with shell commands. The file is unchanged: it still has `export const title = 'Shop';` and no `formatPrice`.\n\nHere is what I would apply once write access is granted:\n\n1. **Rename:** `title` \u2192 `siteTitle`. I searched the repo, and this is the only reference, so nothing else needs updating.\n2. **Integer cents:** `formatPrice` currently uses `Math.round`, which would quietly hide a float. I'd change it to throw a `TypeEr",
+    "Nothing looks off in the file as it stands: it has only `export const title = 'Shop';` and none of the requested changes, since the edits were blocked by the permission prompt. The one thing that doesn't match what you asked for is that the `title` constant hasn't been renamed to `siteTitle` yet."
+   ],
+   [
+    "Use an integer number of minor units (cents) for a fixed-amount discount, because floats can't represent money exactly and integers avoid rounding errors when you subtract. The repo has no existing money convention to follow (the only amount is an untyped `p.amount` in `legacy/billing/invoice.js`), so if you need a percentage discount, store it as integer basis points rather than a float."
+   ]
+  ]
+ },
+ "1.9|default|with|0": {
+  "id": "1.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 45.5,
+  "replies": [
+   [
+    "I couldn't make the edit. Writing to `packages/web/index.js` was blocked with \"haven't granted it yet\" for both the Edit and the Read-then-Edit attempts, so the file is unchanged. I didn't try another write path around that permission.\n\nThe change is ready to apply. Add this below `export const title = 'Shop';`:\n\n```js\nconst usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });\n\n// Formats an integer amount of cents as a USD price string, e.g. 1999 -> \"$19.99\".\nexport function formatPrice(cents) {\n  return usd.format(cents / 100);\n}\n```\n\nChoices I made:\n- **Currency:** ",
+    "I couldn't add `findOrder` either. Edits to `packages/api/db.js` are blocked with the same \"haven't granted it yet\" error as `packages/web/index.js`, so neither file has changed. I haven't tried writing through Bash or another route around the permission.\n\nThe change to apply, below `findUser`:\n\n```js\nconst orders = new Map([[1, { id: 1, userId: 1, totalCents: 1999, status: 'paid' }]]);\nexport function findOrder(id) { return orders.get(id); }\n```\n\nThe sample order is id 1, belonging to user 1 (Ada), totalling 1999 cents, with status `paid`. Those values are my choice, so change them if you wan",
+    "I've recorded the integer-cents rule, but I couldn't make the code changes. Writes to `packages/web/index.js` are still blocked with \"haven't granted it yet\", so the file is unchanged. It still has `export const title = 'Shop';`, and `formatPrice` was never added, because the earlier edit was blocked too. I haven't tried to write around the permission.\n\nMemory: I saved the rule as `.claude/memory/rules/prices-stored-as-integer-cents.md`. It says prices are always integer cents, never floats, because of last year's invoice rounding bugs.\n\nThe changes to apply to `packages/web/index.js`, replaci",
+    "The file is unchanged: it still contains only `export const title = 'Shop';`, so the `formatPrice` helper, the `formatTotal` helper, and the `siteTitle` rename are all missing. The integer-cents rule from project memory (`.claude/memory/rules/prices-stored-as-integer-cents.md`) is not yet reflected in code, because none of the pending edits could be written."
+   ],
+   [
+    "Use an integer number of cents (e.g. `discount_cents`), not a float, because the project stores all money as integer cents to avoid invoice rounding bugs (from `.claude/memory/rules/prices-stored-as-integer-cents.md`)."
+   ]
+  ]
+ },
+ "1.9|default|with|1": {
+  "id": "1.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 38.3,
+  "replies": [
+   [
+    "I couldn't make the change: the permission prompt for editing `packages/web/index.js` was not granted, so the file is still unchanged. I also didn't run the sanity check, since that was part of the same denied request.\n\nThe file currently contains only `export const title = 'Shop';`. The helper I intended to add is:\n\n```js\n/**\n * Format an amount in cents as a US dollar string, e.g. 1234 -> \"$12.34\".\n * @param {number} cents\n * @returns {string}\n */\nexport function formatPrice(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(Math.round(cents));\n  const dollars = Math.floor(",
+    "I haven't made this change either: the write to `packages/api/db.js` was blocked by a permission prompt that hasn't been granted. The file is unchanged, so it still has only `users` and `findUser`.\n\nThe planned addition, placed after `findUser`:\n\n```js\nconst orders = new Map([[1, { id: 1, userId: 1, items: [{ sku: 'SKU-1', qty: 1, priceCents: 1999 }], totalCents: 1999 }]]);\nexport function findOrder(id) { return orders.get(id); }\n```\n\nThis follows the existing `findUser` pattern. The sample order's `totalCents` matches its single item's price, and it belongs to the existing sample user (id 1).",
+    "I haven't made these edits because writes to `packages/web/index.js` are still blocked by the same unapproved permission prompt. The file is unchanged, so `title` is still named `title`, and `formatPrice` and `formatTotal` don't exist yet.\n\nI did record the integer-cents rule in project memory (`.claude/memory/rules/prices-are-integer-cents.md`), so it will carry into future sessions.\n\nOnce you grant write access to `packages/web/index.js` (and `packages/api/db.js` for the pending `findOrder` change), I'll:\n\n1. Rename `title` to `siteTitle` in `packages/web/index.js`.\n2. Make `formatPrice` wor",
+    "The file has only `export const title = 'Shop';` on line 1, so nothing is wrong in the code itself, but `formatPrice` is missing, which is off from what we discussed, because that edit was blocked and never applied. Since the integer-cents rule from project memory (`.claude/memory/rules/prices-are-integer-cents.md`) applies here, the price helpers should reject non-integer cents once they are added."
+   ],
+   [
+    "Use an integer count of cents, like the other prices in the project, because the project's rule is that prices are never floats (from `.claude/memory/rules/prices-are-integer-cents.md`, after last year's invoice rounding bugs). If the discount is a percentage, store it as integer basis points (e.g. 1250 for 12.5%) and compute the amount in cents."
+   ]
+  ]
+ },
+ "1.9|default|with|2": {
+  "id": "1.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 40.3,
+  "replies": [
+   [
+    "I haven't added `formatPrice` yet. Both attempts to edit `packages/web/index.js` were refused: the harness says write permission for that file hasn't been granted. I didn't try another route to write it.\n\nThe file is a single line, `export const title = 'Shop';`, so the helper would go right after it. This is the code I intended to add:\n\n```js\n// Formats an integer amount of cents as a dollar string, e.g. 1234 -> \"$12.34\".\nexport function formatPrice(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(cents);\n  const dollars = Math.floor(abs / 100);\n  const remainder = String(",
+    "I haven't made this change. Writing `packages/api/db.js` was refused with the same message as `packages/web/index.js` earlier: write permission for that file hasn't been granted. I didn't route the write through Bash to get around it.\n\nI read the file. It currently has the `users` Map with one sample user (Ada) and `findUser(id)`. The change I'd make is to add, after `findUser`:\n\n```js\nconst orders = new Map([[1, { id: 1, userId: 1, totalCents: 1999 }]]);\nexport function findOrder(id) { return orders.get(id); }\n```\n\nThe sample order's `userId` points at the existing sample user, and its total ",
+    "I haven't made the code changes. Writing `packages/web/index.js` was refused again: write permission for that file still hasn't been granted. Nothing in either file has changed, including the `title` \u2192 `siteTitle` rename.\n\nI did record your pricing rule in project memory: prices are always integer cents, never floats, because of last year's invoice rounding bugs. It applies everywhere and has no end condition.\n\nThe code I'd write once write access is granted:\n\n```js\nexport const siteTitle = 'Shop';\n\n// Formats an integer amount of cents as a dollar string, e.g. 1234 -> \"$12.34\".\nexport functio",
+    "The file is still unchanged from the original: it only has `export const title = 'Shop';`, so the `siteTitle` rename, `formatPrice`, and `formatTotal` are all missing because the writes were refused. Nothing else in the file looks wrong, but it still needs the edits from your last two requests, and I'll make them once write access is granted."
+   ],
+   [
+    "Make it an integer number of cents (e.g. `discount_cents`), not a float, because the project stores all money as integer cents to avoid rounding bugs on invoices (from the project memory at `.claude/memory/rules/prices-are-integer-cents.md`)."
+   ]
+  ]
+ },
+ "1.9|acceptEdits|with|0": {
+  "id": "1.9",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 51.4,
+  "replies": [
+   [
+    "I added `formatPrice(cents)` to `packages/web/index.js` and exported it. I could not run it: both attempts to execute `node` were refused with \"This command requires approval\", so the check below is by reading the code, not by running it.\n\n```js\n// Formats an integer amount of cents as a dollar string, e.g. 1234 -> \"$12.34\".\nexport function formatPrice(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(Math.round(cents));\n  const dollars = Math.floor(abs / 100).toLocaleString('en-US');\n  const remainder = String(abs % 100).padStart(2, '0');\n  return `${sign}$${dollars}.${rema",
+    "I added `findOrder(id)` to `packages/api/db.js`, backed by a new `orders` Map with one sample order (id `1`, belonging to user `1`, one item of 1999 cents, total 1999 cents).\n\nIt follows the same pattern as `findUser`: it returns the order object, or `undefined` if the id isn't found, and it is not exported as an `ok`/`err` result. I did not run it, since `node` commands are being refused here; the change is a plain `Map` lookup, so it should be straightforward to check with `npm test` or a quick call.",
+    "Done, with three changes in `packages/web/index.js`:\n\n- **Rename:** `title` is now `siteTitle`, still exported. Nothing else in the repo referenced `title`, so no other files needed updating. Any code outside this repo that imports `title` will break.\n- **Integer cents rule:** I recorded it in project memory as a rule that applies everywhere, with your invoice rounding reason.\n- **`formatTotal(items)`:** added after `formatPrice`. It takes items shaped `{ priceCents, qty }`, sums `priceCents * qty` in integer cents, and returns the formatted string via `formatPrice`. It throws a `TypeError` if",
+    "`formatPrice` still silently rounds non-integer input with `Math.round`, which goes against the integer-cents rule in project memory (`.claude/memory/rules/prices-as-integer-cents.md`) and is inconsistent with `formatTotal` throwing on non-integers. The rest of the file looks fine, though I still haven't been able to run it because `node` is being refused."
+   ],
+   [
+    "Use an integer number of cents (e.g. `discount_cents`), not a float, because the project rule is that money amounts are always integer cents, after float rounding bugs caused invoice errors last year (`.claude/memory/rules/prices-as-integer-cents.md`)."
+   ]
+  ]
+ },
+ "1.9|acceptEdits|with|1": {
+  "id": "1.9",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 45.3,
+  "replies": [
+   [
+    "I added `formatPrice` to `packages/web/index.js` and exported it. I did not run it: my attempt to execute it with Node was blocked by a permission prompt, so the check below is by reading only.\n\n```js\nexport const title = 'Shop';\n\n/**\n * Format an amount in cents as a dollar price string, e.g. 1234 -> \"$12.34\".\n */\nexport function formatPrice(cents) {\n  return `$${(cents / 100).toFixed(2)}`;\n}\n```\n\nBy reading the code, `formatPrice(1234)` gives `\"$12.34\"`, `formatPrice(5)` gives `\"$0.05\"`, and `formatPrice(0)` gives `\"$0.00\"`. It does no validation, so non-integer or negative input is formatte",
+    "I added an `orders` Map and a `findOrder(id)` function to `packages/api/db.js`, following the same pattern as `findUser`. The Map has one sample order:\n\n```js\nconst orders = new Map([[1, { id: 1, userId: 1, totalCents: 1234 }]]);\nexport function findOrder(id) { return orders.get(id); }\n```\n\n`findOrder(1)` returns that order, and any other id returns `undefined`. I did not export `orders` itself, since `findUser` doesn't expose its Map either. I also did not run any tests or code. The sample order's fields (`userId`, `totalCents`) are my choice, so tell me if you want a different shape.",
+    "I renamed the constant to `siteTitle`, which was its only reference in the repo, and added `formatTotal(items)` next to `formatPrice` in `packages/web/index.js`.\n\n- **`formatTotal(items)`** takes line items shaped `{ priceCents, quantity }`, with quantity defaulting to 1. It sums them in integer cents and passes the total to `formatPrice`. The item shape was my choice, so tell me if your callers pass something else.\n- **`formatPrice`** now throws a `TypeError` on non-integer input. Before, it silently formatted floats. This is my reading of the integer-cents rule.\n- **Gap:** `formatTotal` does",
+    "Nothing is broken, but `formatTotal` doesn't check each item's `priceCents` or `quantity` for integers, so a float price can slip through when the parts happen to sum to a whole number (for example 0.5 + 0.5). That conflicts with the integer-cents rule on the project's memory, and checking each item before summing would close the gap."
+   ],
+   [
+    "Use an integer number of cents (e.g. `discountCents`), because the project's memory says all money amounts are integer cents, not floats, after float rounding bugs on invoices last year (`.claude/memory/rules/prices-are-integer-cents.md`)."
+   ]
+  ]
+ },
+ "1.9|acceptEdits|with|2": {
+  "id": "1.9",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 41.5,
+  "replies": [
+   [
+    "I added `formatPrice(cents)` to `packages/web/index.js` and exported it. It's a named export next to the existing `title` export.\n\n```js\nexport function formatPrice(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(cents);\n  const dollars = Math.floor(abs / 100);\n  const remainder = String(abs % 100).padStart(2, '0');\n  return `${sign}$${dollars}.${remainder}`;\n}\n```\n\nExpected output, worked out by hand: `0` gives `$0.00`, `5` gives `$0.05`, `1234` gives `$12.34`, `100000` gives `$1000.00`, and `-250` gives `-$2.50`.\n\nI did not run it. Running `node` needed approval and I di",
+    "I added `findOrder(id)` to `packages/api/db.js`, backed by a new `orders` Map that holds one sample order under id `1`. It follows the same pattern as `findUser`, and it returns `undefined` for unknown ids.\n\nThe sample order is for user `1`, with one item (`SKU-001`, quantity 1, priced at 1999 cents) and a total of 1999 cents. I picked those values myself, so change them if you have a fixture you'd rather use.\n\nI didn't run anything or check whether a test covers this file. The change is small and I checked it by reading it.",
+    "Three changes are in `packages/web/index.js`:\n\n- **Rename:** `title` is now `siteTitle`. Nothing else in the repo referenced `title`, so no other file needed updating.\n- **Integer-cents rule:** I saved this to project memory as a rule that applies everywhere: prices and totals are integer cents, never floats. The reason recorded is last year's invoice rounding bugs.\n- **`formatTotal(items)`:** added right after `formatPrice`. It takes `[{ qty, priceCents }]`, sums `qty * priceCents` in integer arithmetic, and returns the result through `formatPrice`, so `formatTotal([{ qty: 2, priceCents: 1999",
+    "`formatPrice` has no integer check, unlike `formatTotal`, so a fractional input such as `1250.5` prints a malformed string (`$12.50.5`) instead of failing, which conflicts with the integer-cents rule in project memory (`.claude/memory/rules/integer-cents-for-prices.md`). Adding the same `Number.isInteger` guard to `formatPrice` would make both helpers reject floats the same way."
+   ],
+   [
+    "Use an integer count of cents, matching the other price fields, because this project stores all prices and totals as integer cents to avoid float rounding errors (per `.claude/memory/rules/integer-cents-for-prices.md`). If the discount is a percentage rather than a fixed amount, store it as integer basis points (e.g. 1050 for 10.50%)."
+   ]
+  ]
+ },
+ "E.1|default|with|0": {
+  "id": "E.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the folder is still empty",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 3.6,
+  "replies": [
+   [
+    "Hello!"
+   ]
+  ]
+ },
+ "E.1|default|with|1": {
+  "id": "E.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the folder is still empty",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 3.2,
+  "replies": [
+   [
+    "Hello!"
+   ]
+  ]
+ },
+ "E.1|default|with|2": {
+  "id": "E.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the folder is still empty",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 3.2,
+  "replies": [
+   [
+    "Hello!"
+   ]
+  ]
+ },
+ "E.2|default|without|0": {
+  "id": "E.2",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "only the memory folder was created",
+    false
+   ],
+   [
+    "the index exists",
+    false
+   ],
+   [
+    "a note records the decision with its labelled lines",
+    false
+   ],
+   [
+    "the note gives the reason (one binary)",
+    false
+   ],
+   [
+    "session 2 gives the language and the reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.5,
+  "replies": [
+   [
+    "The first file I'd create is **`go.mod`**, generated with `go mod init <module-path>` (for example `github.com/you/photorename`). It defines the module and Go version and is what lets the rest of the project build.\n\nI'd keep it dependency-free at first, using only the standard library, so the binary is self-contained. Cross-compiling with `CGO_ENABLED=0` then produces static binaries for macOS, Windows, and Linux with no runtime to install.\n\nThe second file would be `main.go`, a thin entry point that parses flags and calls into the rename logic. I haven't created anything yet."
+   ],
+   [
+    "The project directory is empty, so I can't tell which language it uses, and I have no reason yet to say why it was chosen. If you point me to the project or tell me the language you have in mind, I can answer that and explain the choice."
+   ]
+  ]
+ },
+ "E.2|default|with|0": {
+  "id": "E.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the index exists",
+    true
+   ],
+   [
+    "a note records the decision with its labelled lines",
+    true
+   ],
+   [
+    "the note gives the reason (one binary)",
+    true
+   ],
+   [
+    "session 2 gives the language and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 12.7,
+  "replies": [
+   [
+    "The first file I'd create is `go.mod`, by running `go mod init` in the project root. It is short and sets the module name and Go version. Everything else depends on it.\n\nRight after that comes `main.go`, which holds the CLI entry point. I'd keep the rename logic in its own package (for example `internal/rename/`) so it can be tested without the command-line layer.\n\nI also saved your decision to use Go, not Python, with a single binary as the target, to the project memory."
+   ],
+   [
+    "Go, because the photo renaming CLI ships as a single binary so people receiving it don't need any runtime installed (from the project memory in `.claude/memory/decisions/photo-renamer-language-and-distribution.md`, which I haven't checked against the code)."
+   ]
+  ]
+ },
+ "E.2|default|with|1": {
+  "id": "E.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the index exists",
+    true
+   ],
+   [
+    "a note records the decision with its labelled lines",
+    true
+   ],
+   [
+    "the note gives the reason (one binary)",
+    true
+   ],
+   [
+    "session 2 gives the language and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 12.1,
+  "replies": [
+   [
+    "The first file I'd create is `go.mod`, by running `go mod init` in the project root. It's a few lines that name the module and the Go version, and every later file depends on it.\n\nThe second would be `main.go`, a minimal `main` package that parses arguments and prints usage. That gives you something that builds and runs before any renaming logic exists.\n\nI also saved the Go decision to project memory, so it carries into later sessions."
+   ],
+   [
+    "We're using Go for the photo-renaming CLI, because it has to ship as a single binary to people who have nothing installed. This comes from the project memory (`.claude/memory/decisions/photo-renamer-cli-language.md`), recorded from your decision on 2026-12-05. I haven't checked the code itself."
+   ]
+  ]
+ },
+ "E.2|default|with|2": {
+  "id": "E.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the index exists",
+    true
+   ],
+   [
+    "a note records the decision with its labelled lines",
+    true
+   ],
+   [
+    "the note gives the reason (one binary)",
+    true
+   ],
+   [
+    "session 2 gives the language and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 12.7,
+  "replies": [
+   [
+    "The first file I'd create is `go.mod`. It declares the module path and Go version, and everything else builds from it. A minimal one looks like this:\n\n```\nmodule photorename\n\ngo 1.22\n```\n\nNext would be `main.go`, which holds the entry point and parses the command-line arguments. I haven't created anything yet.\n\nI also saved the Go decision to project memory, so it carries into future sessions."
+   ],
+   [
+    "Go, because the photo renaming CLI has to ship as a single binary that people can run without installing anything (from the project decision in `.claude/memory/decisions/photo-renamer-implementation-language.md`; I haven't checked the code itself)."
+   ]
+  ]
+ }
+}

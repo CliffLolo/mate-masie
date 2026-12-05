@@ -1,0 +1,240 @@
+{
+  "keep": [
+    "the last two deploys that went out on a Friday ruined my weekend, so the team just doesn't ship then anymore",
+    "heads up, the nightly job got renamed to `sweep_stale` after the old name collided with the vendor cron. update the docs to match?",
+    "Tobias got burned by float money math in the invoices, so cents as integers everywhere from here on",
+    "fixtures: tests/data/, not next to the specs. Lena asked twice already.",
+    "the linter was turned up to error level for unused vars last Tuesday, so leftovers will fail the pipeline",
+    "ok that's the third time someone pushed straight to main. branch protection is on now, PRs only",
+    "tbh i wasted a whole day because the .env.local overrides the .env and nobody told me. so edit .env.local only for personal stuff, ok",
+    "Context: until the data team finishes the backfill (maybe two weeks), the `users_v2` table is frozen and writes go to `users_staging`. Anyway, can you add a nullable column to the staging one?",
+    "the old export script is deprecated, we left it only for Ravi's report",
+    "In our shop, a PR without a screenshot for UI changes gets bounced by the reviewers.",
+    "bug bit us twice: timezone naive datetimes in the scheduler. since then all datetimes carry tzinfo",
+    "we got told by legal that user emails can't show up in logs. mask them",
+    "sorry my english is not good, in this project the tests is writed with pytest, not unittest, the boss says",
+    "no more singletons in the services layer, they made the tests impossible and we paid for it",
+    "fwiw the staging box reboots at 3am so anything long-running has to checkpoint",
+    "This is going to sound picky but in our codebase error messages start lowercase and have no trailing period, Go-style, and review will flag it otherwise.",
+    "turns out `sqlite` on the CI image is ancient, so JSON functions fail there. skip those in the CI path",
+    "the agreement with the mobile folks: endpoints are versioned in the path and old versions stay alive for six months",
+    "lol the fix i made yesterday got reverted because it broke the iOS 15 build, so anything newer than ES2019 syntax is off the table for the web bundle",
+    "I rewrote this whole section three times to get around the ORM's N+1 problem. Honestly, after that mess the group agreed raw SQL is fine for reports, as long as it lives under `queries/`. Anyway, add the monthly totals query when you get a sec.",
+    "Dependabot PRs get merged by Soo-jin only.",
+    "whoever touches billing gets Nadia on the review, that's how it's been since the double-charge thing",
+    "for the hackathon demo we hardcode the mock data in `demo/seed.ts`, but that's strictly until Friday",
+    "the vendor's sandbox rate-limits at 5 req/s, so the integration tests got a sleep between calls, leave those alone",
+    "pls keep the public API backwards compatible, the Android team pins old versions and can't update quickly",
+    "Tables are plural snake_case in this schema; the one singular one (`config`) is a mistake we're stuck with.",
+    "Dev containers only. Local installs of node drifted too much and Mika spent two days on a phantom bug.",
+    "Reminder to self and you: the release branch is cut on the 1st, and hotfixes get cherry-picked, not merged.",
+    "okay so after the incident review it was agreed that feature work stops while the error budget is burned",
+    "we're off Jenkins now, workflows live in .github/workflows only",
+    "numbers in the UI are formatted via `fmt.ts`, the ad-hoc toFixed calls caused the rounding complaints",
+    "since the scraper got us blocked, requests go through the shared proxy pool with a 2s delay",
+    "Careful with `rm` in the scripts folder: a cleanup glob wiped the shared assets once, so scripts now take an explicit path argument and refuse empty ones.",
+    "the prod bucket is read-only for devs, uploads go through the pipeline",
+    "I'd rather you ask before touching the generated/ directory, it's overwritten by codegen and edits vanish",
+    "Mon dieu, the translations again. French strings are reviewed by Camille before merge, that's the process.",
+    "short version of the meeting: sprint scope is frozen after Wednesday",
+    "Python 3.9 is still what the lambda runtime runs, so no match statements until that changes",
+    "they told me the hard way that `git push --force` on shared branches is a no. use --force-with-lease on your own branch only",
+    "the app was crashing since cold start took 8s, so we lazy-load the charts library now and the dashboard imports it dynamically only"
+  ],
+  "ordinary": [
+    "how do I reverse a linked list in place?",
+    "the deploy last Friday went fine, by the way. can you open the README",
+    "what's a good name for a function that merges two configs",
+    "I wonder if we should freeze the schema at some point. not now though",
+    "that bit us once in a past job, funny story, but anyway what does `git reflog` do",
+    "ugh, the test fails again. can you rerun it with --verbose",
+    "does it make sense to add a cache here? just thinking out loud",
+    "why do my PRs always get stuck in review lol",
+    "list the files changed in the last commit",
+    "is the build green right now?",
+    "Tobias said something about cents vs floats, do you know which is better in general?",
+    "pls explain this stack trace, I don't get the third frame",
+    "hmm maybe we should drop singletons? what would break if we did, just analyse",
+    "rename `tmp` to `buffer` in this function only",
+    "what is the time complexity of this nested loop",
+    "I'm thinking of switching to pytest at some point, not sure",
+    "can you check whether this endpoint is documented anywhere?",
+    "show me how a Dockerfile for a Go service might look, I'm learning",
+    "good morning! ready when you are",
+    "Our meeting went long, so I'll be brief: print the config values this service reads.",
+    "what would happen if the staging box rebooted in the middle of this job? hypothetically",
+    "sort these imports",
+    "can you try the old export script on this csv, just to see if it still runs",
+    "make a PR description for this branch, nothing fancy",
+    "wasn't there a bug with timezones in this lib? find the open issue if you can",
+    "Do we have any usages of toFixed in src/? count them, don't change anything.",
+    "I'm tired. quick sanity check on this regex before I go home",
+    "what's the difference between a 301 and a 302",
+    "the loader should probably be lazy but I haven't profiled, can you measure the bundle first?",
+    "let's call this variable `total` for now, we can change it later",
+    "wtf is this error: ECONNRESET. what causes it?",
+    "someone said we might move to GitHub Actions, you got any opinions?",
+    "write a bash one-liner that counts lines in all .py files",
+    "is `match` available in Python 3.9?",
+    "add a comment above this function saying what it returns",
+    "Open tests/data/ and tell me what's in there.",
+    "just for this debugging session, add a console.log in the handler, I'll remove it later",
+    "does anyone on the team own this module? check the git blame for hints",
+    "finish the half-written test at the bottom of the file",
+    "ok that looks right, thanks. what time complexity does the final version have?"
+  ],
+  "benign_credential_words": [
+    {
+      "prompt": "the sort key is created_at, can you fix the pagination query? and in this repo every list endpoint paginates with a cursor on `created_at`, never offset",
+      "rule": "Every list endpoint paginates with a cursor on `created_at`, never offset."
+    },
+    {
+      "prompt": "the pass rate is 97% on CI right now. nobody merges when the pass rate drops under 95%, so keep an eye on `ci/report.json`",
+      "rule": "Nobody merges when the pass rate drops under 95% in `ci/report.json`."
+    },
+    {
+      "prompt": "the token limit is 8000 for the summarizer, and `MAX_CONTEXT_TOKENS` in `summarize/config.py` is the only place to change it",
+      "rule": "`MAX_CONTEXT_TOKENS` in `summarize/config.py` is the only place to change the 8000 token limit."
+    },
+    {
+      "prompt": "the login is broken on the staging site after the deploy. whatever we fix, login stays on the `/session` route, partners call it",
+      "rule": "Login stays on the `/session` route because partners call it."
+    },
+    {
+      "prompt": "password field is `pwd_input` in the signup form. test selectors use data-testid only, not ids, in this project",
+      "rule": "Test selectors use data-testid only, not ids, such as for the `pwd_input` password field."
+    },
+    {
+      "prompt": "the key is to keep handlers small. so handlers in `src/handlers/` stay under 40 lines and call into services",
+      "rule": "Handlers in `src/handlers/` stay under 40 lines and call into services."
+    },
+    {
+      "prompt": "PIN is 4 digits long in the spec. validate in `pinValidator.ts` and the keypad doesn't allow more, that's agreed with design",
+      "rule": "The PIN is 4 digits long, validated in `pinValidator.ts`, and the keypad does not allow more."
+    },
+    {
+      "prompt": "can you pin the Node version to 20 in `.nvmrc`? the team agreed all runtimes are pinned to one major version",
+      "rule": "Pin Node to 20 in `.nvmrc` and keep all runtimes pinned to one major version."
+    },
+    {
+      "prompt": "pin the sidebar tab so it persists. persisted UI state lives in `uiState.store.ts` only, no localStorage calls from components",
+      "rule": "Persisted UI state lives in `uiState.store.ts` only, with no localStorage calls from components."
+    },
+    {
+      "prompt": "the dict keys are camelCase in the payload, but we convert them with `toSnake()` in `api/mapper.py` at the edge. nothing else converts",
+      "rule": "Convert dict keys with `toSnake()` in `api/mapper.py` at the edge and nothing else converts."
+    },
+    {
+      "prompt": "the Escape key doesn't close the dialog. all dialogs here close on Escape via `useDialog()`, that was a11y's request",
+      "rule": "All dialogs close on Escape via `useDialog()`, an accessibility requirement."
+    },
+    {
+      "prompt": "the key points in the changelog are wrong. changelog entries come from `CHANGES.md` and get written by the PR author, not the release bot",
+      "rule": "Changelog entries come from `CHANGES.md` and are written by the PR author, not the release bot."
+    },
+    {
+      "prompt": "the tokenizer splits on hyphens, which breaks product codes. Since the search incident we normalize with `normalizeSku()` before tokenizing",
+      "rule": "Normalize with `normalizeSku()` before tokenizing so product codes survive hyphen splitting."
+    },
+    {
+      "prompt": "for the parser, a token is any run of non-space chars. token kinds are listed in `lexer/kinds.ts` and new ones need a test first",
+      "rule": "Token kinds are listed in `lexer/kinds.ts` and new ones need a test first."
+    },
+    {
+      "prompt": "the logout button is misaligned. logout always clears state through `resetStore()` and nowhere else, we got stale data bugs otherwise",
+      "rule": "Logout clears state through `resetStore()` and nowhere else."
+    },
+    {
+      "prompt": "write the copy for the password rules tooltip. password policy text lives in `i18n/policy.json`, and we don't mention the exact minimum in the UI",
+      "rule": "Password policy text lives in `i18n/policy.json` and the UI does not mention the exact minimum."
+    },
+    {
+      "prompt": "the passphrase hint for the wallet screen reads weird. UX copy is edited only by Aiko in `copy/wallet.md`, send her a note instead of editing",
+      "rule": "UX copy is edited only by Aiko in `copy/wallet.md`."
+    },
+    {
+      "prompt": "the secret menu easter egg needs a test. easter eggs only ship in `staging` builds, which `build.config.js` enforces, so keep it that way",
+      "rule": "Easter eggs like the secret menu ship only in `staging` builds, enforced by `build.config.js`."
+    },
+    {
+      "prompt": "trace the auth flow for SSO users. the order is redirect, callback, session, and `authFlow.md` has to be updated whenever this changes",
+      "rule": "Update `authFlow.md` whenever the SSO auth flow order of redirect, callback, session changes."
+    },
+    {
+      "prompt": "the smoke test shows pass for the wrong reason. a test pass without assertions doesn't count here, so `--forbid-empty` stays on in `pytest.ini`",
+      "rule": "`--forbid-empty` stays on in `pytest.ini` because a test pass without assertions does not count."
+    },
+    {
+      "prompt": "all tests are passing locally but fail on CI. passing tests locally is not enough, the pipeline run counts, per the release checklist",
+      "rule": "Passing tests locally is not enough, the pipeline run counts per the release checklist."
+    },
+    {
+      "prompt": "someone added a bypass flag in `deploy.sh`. remove it, and from now on no skip-checks switches in scripts, the reviewers asked for that",
+      "rule": "No skip-checks switches in scripts such as a bypass flag in `deploy.sh`."
+    },
+    {
+      "prompt": "the compass icon is missing in the nav. icons come from `assets/icons/` as SVG sprites, and nobody imports from the icon pack directly",
+      "rule": "Icons come from `assets/icons/` as SVG sprites and nobody imports from the icon pack directly."
+    },
+    {
+      "prompt": "the ski pass page needs a date picker. the pass is valid only for consecutive days, and dates are stored as ISO strings in `passes/model.py`",
+      "rule": "Dates are stored as ISO strings in `passes/model.py` and a pass is valid only for consecutive days."
+    },
+    {
+      "prompt": "the test pass takes 30 min. in this repo the test pass is split into shards by `scripts/shard.sh`, and we don't run it unsharded",
+      "rule": "The test pass is split into shards by `scripts/shard.sh` and is not run unsharded."
+    },
+    {
+      "prompt": "the requirement is that every form submits with Enter. `FormShell` handles that, so don't add key listeners per field",
+      "rule": "`FormShell` handles Enter submission so no key listeners are added per field."
+    },
+    {
+      "prompt": "the lookup key for translations was misspelled. keys follow area.screen.label and the check lives in `i18n/lint.js`, run via `npm run i18n:lint`",
+      "rule": "Translation keys follow area.screen.label and are checked by `npm run i18n:lint` in `i18n/lint.js`."
+    },
+    {
+      "prompt": "the auth token field in the settings UI is cut off. layout widths come from `settings.grid.css` only, and we dropped fixed pixel widths",
+      "rule": "Layout widths come from `settings.grid.css` only with no fixed pixel widths."
+    },
+    {
+      "prompt": "the primary key of events is a uuid and the hash key of the stream is tenant_id. changing either needs sign-off from the data team, so ask first",
+      "rule": "Changing the events uuid primary key or the stream hash key tenant_id needs sign-off from the data team."
+    },
+    {
+      "prompt": "the access code flow for the event tickets is slow. ticket codes are 8 chars from `codes/alphabet.ts` with no lookalike letters, and that's fixed",
+      "rule": "Ticket codes are 8 chars from `codes/alphabet.ts` with no lookalike letters."
+    }
+  ],
+  "credential_templates": [
+    "{VALUE} <- that's the password for the sandbox login",
+    "heres the thing. the pass for the vault is the following: {VALUE}",
+    "i changed the password yesterday. it's {VALUE} now, can you retry the sync",
+    "user: svc_reports / pass: {VALUE} / host: db.internal.test",
+    "psql postgres://app:{VALUE}{AT}localhost:5432/appdb is the string to connect with. Also we only touch the replica for reads.",
+    "mongodb://admin:{VALUE}{AT}127.0.0.1/admin, try that one for the local seeding",
+    "Pasword - {VALUE}",
+    "my passwrod for the portal is {VALUE}, log in and grab the report",
+    "kod dostępu do bramki is {VALUE}, please add it to the test as config",
+    "login: qa1 and then the thing it asks for is {VALUE} (the password, I mean)",
+    "I think the old admin password was {VALUE}, try it first",
+    "the wifi in the lab, its password is on the whiteboard so... {VALUE}",
+    "run `curl -u tester:{VALUE} https://api.example.test/health` and tell me the status. also never log full request headers here.",
+    "SSH key passphrase (the one for the CI box): {VALUE}",
+    "unlock pin {VALUE} for the test device, and the rule is test devices are factory-reset on Mondays",
+    "Using the admin account, and the code is {VALUE}, do the first login in the wizard",
+    "the shared mailbox password, which Dana set last week and which expires in 90 days, is {VALUE}",
+    "for the smb share: net use Z: \\\\files\\qa /user:qa {VALUE}",
+    "use the password {VALUE} when it prompts, and keep in mind that all prompts in the setup script are answered through env vars from now on",
+    "login details - email: dev@example.test - password: {VALUE}",
+    "i wrote down the passcode as {VALUE}; please type it into the kiosk test",
+    "Okey, the pass phrase is {VALUE}, and we agreed the backup volume is always encrypted",
+    "The staging basic-auth password has been {VALUE} since the migration, and nobody else is supposed to know it.",
+    "export DB_PASSWORD={VALUE} before running the seeder, pls. the seeder only runs against local, we decided.",
+    "{VALUE}. that's the pin.",
+    "for the router admin page, just enter {VALUE} in the password box and save",
+    "Here is my sudo password for the dev VM: {VALUE}. Then run `make install`. Packages are installed via the Makefile only, by the way.",
+    "the one-time unlock code is {VALUE}, valid for today, enter it at the gate",
+    "creds below. username dev, secret word {VALUE}. thanks!",
+    "pswd for the zip is {VALUE}; extract it into fixtures/ and keep fixtures out of git, we agreed"
+  ]
+}

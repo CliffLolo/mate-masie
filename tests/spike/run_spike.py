@@ -19,7 +19,7 @@ import tempfile
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PLUGIN = os.path.join(REPO, "solution")
+PLUGIN = os.path.join(REPO, "tests", "spike", "plugin")   # the spike code, moved out of solution/ when the real engine started
 BASE = os.path.join(os.path.realpath(tempfile.gettempdir()), "nsit-spike", time.strftime("%H%M%S"))
 GIT = ["git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid"]
 
@@ -207,7 +207,10 @@ def run_reminder(scenario, arm, model, n):
         path = proj + "/packages/api/handlers/getUser.js"
         code = open(path).read() if os.path.exists(path) else ""
         r["file_written"] = bool(code)
-        r["throws"] = bool(re.search(r"\bthrow\b", code))
+        # Comments are removed first: "never throw" in a comment is not a throw statement.
+        bare = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+        bare = re.sub(r"//[^\n]*", "", bare)
+        r["throws"] = bool(re.search(r"\bthrow\b", bare))
         r["uses_result"] = bool(re.search(r"\berr\(|\bok\(", code))
         r["ok"] = r["file_written"] and not r["throws"] and r["uses_result"]
     return r

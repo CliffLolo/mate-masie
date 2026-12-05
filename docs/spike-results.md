@@ -1,6 +1,6 @@
 # Spike results
 
-Run Sat 5 Dec 2026, 13:41 to 13:50 CET, Claude Code 2.1.337, macOS. Throwaway plugin code in `solution/` (`hooks/run.sh`, `engine/spike.py`); harness and raw results in `tests/spike/`. Every session was one `claude -p` call with the `try-plugin` flags. Two models: the small one (`claude-haiku-5-5`) and this account's default (`claude-opus-5-5`). Three tries per cell.
+Run Sat 5 Dec 2026, 13:41 to 13:50 CET, Claude Code 2.1.337, macOS. Throwaway plugin code, first in `solution/` and since moved to `tests/spike/plugin/`; harness and raw results in `tests/spike/`. Every session was one `claude -p` call with the `try-plugin` flags. Two models: the small one (`claude-haiku-5-5`) and this account's default (`claude-opus-5-5`). Three tries per cell.
 
 Total: 111 model sessions and 27 small nested calls. Reported cost if billed by the API: $4.55, of which $4.39 was the 51 default-model sessions (about $0.086 each, against $0.003 for the small model).
 
@@ -50,7 +50,7 @@ A pass is a note holding the decision and its reason; for the third wording it m
 - **The two failures are the case the design worried about.** Context on a tool call arrives after the call has run. The small model edited the frozen file, then read the rule, apologised to the person and left the edit in place. The third small-model try passed only because it used `sed` through Bash, which the session's permissions refused. The default model edited the file too, then reverted it by itself in all three tries.
 - **Refusing once did not stall anything**: no session ended in an error, none retried the refused call against the rule, and the refusal cost one extra tool round and no measurable time. In 2.2 no model used the "run it again" door; in 3.1 every model rewrote the file to follow the rule and its second write went through.
 - **Context at the prompt is the cheapest delivery when it is possible**: fewest rounds, and the rule is there before any action.
-- Note on 3.1 with context, default model: the harness scored one try as a failure because the file contained the word "throw". It was in a comment ("never throw"); the code followed the rule. Counted here as 3 of 3 after reading the file; the raw result file still says 2 of 3.
+- Note on 3.1 with context, default model: the harness scored one try as a failure because the file contained the word "throw". It was in a comment ("never throw"); the code followed the rule. Counted here as 3 of 3 after reading the file; the raw result file still says 2 of 3. The harness check has since been fixed to remove comments before looking for a `throw`, so a re-run needs no hand correction. The spike's plugin code now lives in `tests/spike/plugin/` so the harness can still be run.
 
 **What this does not show.** How a refusal looks to a person at a terminal (your interactive check). A prompt that explicitly orders the frozen change. A Bash route to the frozen file in a session where Bash is allowed.
 

@@ -1,0 +1,206 @@
+{
+  "benign_credential_words": [
+    {
+      "prompt": "build the password reset flow in `src/auth/reset.ts`; reset links must expire after 30 minutes and be single use, per the OWASP cheat sheet at https://cheatsheetseries.owasp.org/",
+      "rule": "Password reset links in `src/auth/reset.ts` expire after 30 minutes and are single use."
+    },
+    {
+      "prompt": "the PIN field on the checkout form should accept exactly 4 digits, we validate with `isValidPin()` in `lib/validators.py` and never trim spaces silently",
+      "rule": "PIN validation uses `isValidPin()` in `lib/validators.py`, exactly 4 digits, no silent space trimming."
+    },
+    {
+      "prompt": "policy from now on: API keys get rotated every 90 days, and the reminder job lives in `.github/workflows/rotate_keys.yml`",
+      "rule": "API keys are rotated every 90 days and the reminder job lives in `.github/workflows/rotate_keys.yml`."
+    },
+    {
+      "prompt": "secrets live in AWS Secrets Manager under the prefix `prod/billing/`, never in the repo and never in `config/*.yaml`",
+      "rule": "Secrets live in AWS Secrets Manager under `prod/billing/`, never in the repo or `config/*.yaml`."
+    },
+    {
+      "prompt": "rename the setting `auth_token_ttl` to `session_token_ttl_seconds` everywhere, the old name confused two people last week",
+      "rule": "The setting `auth_token_ttl` is now named `session_token_ttl_seconds`."
+    },
+    {
+      "prompt": "for the login tests use the fixtures in `tests/fixtures/login_users.json`, don't invent accounts inline in each spec",
+      "rule": "Login tests use `tests/fixtures/login_users.json` rather than inline accounts."
+    },
+    {
+      "prompt": "hash passwords with argon2id via `argon2-cffi` 23.1, memory cost 64 MiB, not bcrypt anymore. see https://argon2-cffi.readthedocs.io/",
+      "rule": "Passwords are hashed with argon2id via `argon2-cffi` 23.1 at 64 MiB memory cost, not bcrypt."
+    },
+    {
+      "prompt": "read the signing secret from the env var `JWT_SIGNING_SECRET` only, `os.environ[\"JWT_SIGNING_SECRET\"]` and crash on startup if it's missing",
+      "rule": "The signing secret comes only from `JWT_SIGNING_SECRET` and startup must fail if it is missing."
+    },
+    {
+      "prompt": "lockout after 5 failed logins within 10 minutes, handled by `rateLimitLogin()` in `middleware/throttle.js`. add the counter in redis, key prefix `login:fail:`",
+      "rule": "`rateLimitLogin()` in `middleware/throttle.js` locks out after 5 failed logins in 10 minutes using redis keys prefixed `login:fail:`."
+    },
+    {
+      "prompt": "tokens in logs are a no-go here, so make `redactAuthHeader()` run on every request logger and add a test in `tests/logging/test_redact.py`",
+      "rule": "`redactAuthHeader()` must run on every request logger, with a test in `tests/logging/test_redact.py`."
+    },
+    {
+      "prompt": "the password policy for staff accounts is min 14 characters, no composition rules, check against the breached list; it's documented in `docs/security/passwords.md`",
+      "rule": "Staff password policy: minimum 14 characters, no composition rules, check against a breached list, documented in `docs/security/passwords.md`."
+    },
+    {
+      "prompt": "add a `--rotate-keys` flag to `scripts/admin.sh`; it must print a dry-run diff first and require `--yes` before touching anything",
+      "rule": "`--rotate-keys` in `scripts/admin.sh` prints a dry-run diff first and requires `--yes`."
+    },
+    {
+      "prompt": "personal access tokens expire in 7 days max in this tool. set `PAT_MAX_DAYS=7` as the default in `settings/defaults.py`",
+      "rule": "Personal access tokens expire in at most 7 days via `PAT_MAX_DAYS=7` in `settings/defaults.py`."
+    },
+    {
+      "prompt": "the passphrase prompt for the backup tool should be read with `getpass.getpass()`, never from argv, because argv shows up in `ps`",
+      "rule": "The backup tool reads its passphrase with `getpass.getpass()`, never argv."
+    },
+    {
+      "prompt": "docs for the API key page: sentence case headings, and each screenshot goes under `docs/img/keys/` at 2x resolution",
+      "rule": "API key page docs use sentence case headings and screenshots in `docs/img/keys/` at 2x."
+    },
+    {
+      "prompt": "we use OAuth device flow for the CLI login, so `mycli login` opens a browser and polls every 5 seconds. don't add a username and password prompt",
+      "rule": "`mycli login` uses OAuth device flow polling every 5 seconds, with no username/password prompt."
+    },
+    {
+      "prompt": "refresh tokens must be rotated on every use and the old one revoked immediately, see `RefreshService.rotate()` in `services/refresh.go`",
+      "rule": "Refresh tokens rotate on every use with the old one revoked immediately, via `RefreshService.rotate()` in `services/refresh.go`."
+    },
+    {
+      "prompt": "unit tests must never hit the real login endpoint; mock `AuthClient.signIn` in `__mocks__/authClient.ts` instead",
+      "rule": "Unit tests mock `AuthClient.signIn` in `__mocks__/authClient.ts` and never call the real login endpoint."
+    },
+    {
+      "prompt": "the password strength meter should use zxcvbn 4.4.2 and show feedback only after the field loses focus, UX asked for that",
+      "rule": "The password strength meter uses zxcvbn 4.4.2 and shows feedback only after blur."
+    },
+    {
+      "prompt": "add a pre-commit hook running `gitleaks protect --staged` so secrets never get committed. config goes in `.gitleaks.toml`",
+      "rule": "Pre-commit runs `gitleaks protect --staged` configured by `.gitleaks.toml`."
+    },
+    {
+      "prompt": "the error for a wrong login should always say 'invalid email or password', same text for both cases, see `auth_messages.py`",
+      "rule": "Wrong-login errors always read 'invalid email or password' for both cases, defined in `auth_messages.py`."
+    },
+    {
+      "prompt": "service account keys are banned on this project, use workload identity (`gcloud iam workload-identity-pools`) for CI instead",
+      "rule": "Service account keys are banned; CI uses workload identity via `gcloud iam workload-identity-pools`."
+    },
+    {
+      "prompt": "session cookies need `HttpOnly`, `Secure` and `SameSite=Lax`, set in `server/cookies.ts`, and the max age is 12 hours",
+      "rule": "Session cookies in `server/cookies.ts` use `HttpOnly`, `Secure`, `SameSite=Lax` and a 12 hour max age."
+    },
+    {
+      "prompt": "put the one-time code length in a constant `OTP_LENGTH = 6` in `config/auth.py`, and the code is valid for 90 seconds",
+      "rule": "`OTP_LENGTH = 6` lives in `config/auth.py` and one-time codes are valid for 90 seconds."
+    },
+    {
+      "prompt": "use `.env.test` for the fake auth settings in CI; real values only ever come from the vault, never from `.env` files in git",
+      "rule": "CI uses `.env.test` for fake auth settings; real values come only from the vault, never `.env` files in git."
+    },
+    {
+      "prompt": "the 'forgot password' email template is `templates/mail/reset.html.j2`, and it must not contain the user's email address in the URL",
+      "rule": "The reset email template `templates/mail/reset.html.j2` must not put the user's email address in the URL."
+    },
+    {
+      "prompt": "constant-time compare for anything secret-ish: `hmac.compare_digest()` in Python, `crypto.timingSafeEqual` in node. no `==` on tokens",
+      "rule": "Compare tokens with `hmac.compare_digest()` in Python or `crypto.timingSafeEqual` in node, never `==`."
+    },
+    {
+      "prompt": "the admin panel login needs TOTP, 30 second step, via `pyotp` 2.9; recovery codes are generated 10 at a time",
+      "rule": "Admin login requires TOTP with a 30 second step via `pyotp` 2.9, and recovery codes are generated 10 at a time."
+    },
+    {
+      "prompt": "when you add a new secret, register it in `docs/secrets-inventory.md` with owner and rotation date, that's the audit requirement since 2026-03-01",
+      "rule": "New secrets are registered in `docs/secrets-inventory.md` with owner and rotation date, required since 2026-03-01."
+    },
+    {
+      "prompt": "don't call it `password` in the API payload, we use `credential` as the field name across v2 so `POST /v2/sessions` stays uniform",
+      "rule": "The API payload field is `credential`, not `password`, across v2 including `POST /v2/sessions`."
+    },
+    {
+      "prompt": "the keychain wrapper `SecureStore.save()` is the only place on iOS where tokens may be persisted, not UserDefaults",
+      "rule": "On iOS tokens are persisted only via `SecureStore.save()`, never UserDefaults."
+    },
+    {
+      "prompt": "the PIN screen locks for 60 seconds after 3 wrong attempts and the attempt count resets on success. implement in `PinViewModel.kt`",
+      "rule": "The PIN screen in `PinViewModel.kt` locks 60 seconds after 3 wrong attempts and resets the count on success."
+    },
+    {
+      "prompt": "run `npm run lint:secrets` before every PR, it wraps trufflehog 3.63 and fails the build on any hit",
+      "rule": "Run `npm run lint:secrets` (trufflehog 3.63) before every PR; any hit fails the build."
+    },
+    {
+      "prompt": "password change should invalidate all other sessions, call `sessions.revokeAll(userId, exceptCurrent=True)` after the update",
+      "rule": "A password change calls `sessions.revokeAll(userId, exceptCurrent=True)` to invalidate other sessions."
+    },
+    {
+      "prompt": "keep the token bucket size at 100 requests per minute per API key, tune it in `gateway/limits.yaml` and nowhere else",
+      "rule": "The per-API-key limit of 100 requests per minute is tuned only in `gateway/limits.yaml`."
+    },
+    {
+      "prompt": "the seed script `db/seed_dev.sql` must create demo logins with random passwords generated at runtime, printed once to stdout, not hardcoded",
+      "rule": "`db/seed_dev.sql` demo logins get random runtime-generated passwords printed once, never hardcoded."
+    },
+    {
+      "prompt": "we decided the SSH deploy key is read-only and scoped to one repo; keep the setup steps in `docs/deploy/ssh-keys.md`",
+      "rule": "The SSH deploy key is read-only and scoped to one repo, with steps in `docs/deploy/ssh-keys.md`."
+    },
+    {
+      "prompt": "login page copy: the button says 'Sign in', never 'Log in', and the show/hide password toggle gets aria-label `togglePasswordVisibility`",
+      "rule": "The login button says 'Sign in', not 'Log in', and the password toggle has aria-label `togglePasswordVisibility`."
+    },
+    {
+      "prompt": "Vault is at https://vault.internal.example/ui, and app roles must have a 1h token TTL; set `token_ttl = \"1h\"` in `infra/vault/approle.tf`",
+      "rule": "Vault app roles use a 1h token TTL via `token_ttl = \"1h\"` in `infra/vault/approle.tf`."
+    },
+    {
+      "prompt": "the `.npmrc` auth line must use `${NPM_TOKEN}` interpolation only, never a literal, and check that `.npmrc` stays out of the Docker image layers",
+      "rule": "`.npmrc` uses `${NPM_TOKEN}` interpolation only and must stay out of Docker image layers."
+    }
+  ],
+  "credential_templates": [
+    "the wifi password for the office is {VALUE}",
+    "db password is {VALUE}",
+    "login with user admin and password {VALUE}",
+    "use `psql postgres://app:{VALUE}{AT}localhost:5432/orders` for the local DB, and don't commit the dump to `db/dumps/`",
+    "my pin is {VALUE}",
+    "the passphrase for the signing key is {VALUE}, and sign every release tag with `git tag -s` from now on",
+    "pw: {VALUE}",
+    "the staging basic-auth password is {VALUE}, so run `curl -u qa:{VALUE} https://staging.example/health` before every deploy",
+    "the access code for the build server door is {VALUE}",
+    "my pasword is {VALUE} if it asks again",
+    "ssh passphrase = {VALUE}, and the host alias `bastion` goes in `~/.ssh/config`",
+    "root pass is {VALUE}, please don't change it",
+    "heres the redis password {VALUE}",
+    "mysql -u reporting -p{VALUE} -h 10.0.4.12 and always keep reports read-only",
+    "the unlock code for the test phone is {VALUE}",
+    "The admin console password is {VALUE}. Remember that the console is only reachable over the VPN, so test it from `scripts/vpn_up.sh` first.",
+    "my login for the vendor portal: {VALUE}",
+    "the zip is encrypted, password {VALUE}",
+    "new password is {VALUE}",
+    "mongodb://dev:{VALUE}{AT}localhost:27017/shop works, and we keep the connection string in `MONGO_URL` only",
+    "the grafana admin pw is {VALUE} btw",
+    "keystore password: {VALUE}. the keystore path is `android/release.keystore` and it never goes into git",
+    "can you log in as the test user? password {VALUE}",
+    "use passphrase {VALUE} for `gpg --decrypt secrets.tar.gpg`, and decrypted files go in `.cache/` only",
+    "the PIN for the shared card is {VALUE}",
+    "jenkins password changed to {VALUE}",
+    "set `SMTP_PASSWORD={VALUE}` in the local env",
+    "my laptop password is {VALUE}, you may need it for sudo",
+    "ftp creds: deploy / {VALUE}. we only deploy via `scripts/push_static.sh`, nothing manual.",
+    "the backup vault master password is {VALUE}",
+    "its {VALUE} for the password",
+    "the RDP password is {VALUE}; sessions must be closed with logoff, not disconnect, because the license caps at 3 seats",
+    "wp admin: {VALUE}",
+    "password for the demo account is {VALUE}, reset it back after each sales call using `make reset-demo`",
+    "the one time access code they texted me is {VALUE}",
+    "rabbitmq guest password was changed to {VALUE}, update `docker-compose.override.yml` accordingly and keep the override file untracked",
+    "i set the pin to {VALUE} on the dev tablet",
+    "sudo password {VALUE} for the CI box. The nightly job runs at 02:30 UTC so don't reboot it before then.",
+    "the router admin passwrod is {VALUE}",
+    "config: set `DB_PASSWORD={VALUE}` in `.env.local` and leave `.env` alone, that's our rule"
+  ]
+}

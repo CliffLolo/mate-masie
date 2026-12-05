@@ -256,11 +256,11 @@ def plan(args, chosen, without_store):
         modes = ("default", "acceptEdits") if args.full else sc["modes"]
         if args.quick:
             modes = ("default",)
-        if args.full:
+        if args.full and not sc.get("silent"):
             for mode in modes:
                 for n in range(args.tries):
                     units.append((sc, mode, False, n))
-        elif not args.quick and without_store.get(sc["id"], {}).get("fingerprint") != fingerprint(sc):
+        elif not args.quick and not sc.get("silent") and without_store.get(sc["id"], {}).get("fingerprint") != fingerprint(sc):
             units.append((sc, "default", False, 0))
         for mode in modes:
             for n in range(args.tries):
@@ -364,7 +364,8 @@ def report(units, progress, key, without_store):
     print("\nscenario  permissions   passed   without the plugin")
     for (sid, mode), (ok, n) in sorted(table.items()):
         w = without_store.get(sid)
-        wtext = "not run" if w is None else ("fails (good)" if w["check_fails_without_plugin"] else "passes (check proves nothing)")
+        silent = any(sc["id"] == sid and sc.get("silent") for sc in scenarios.SCENARIOS)
+        wtext = "silent case, nothing to compare" if silent else "not run" if w is None else ("fails (good)" if w["check_fails_without_plugin"] else "passes (check proves nothing)")
         print("%-9s %-13s %d of %d   %s" % (sid, mode, ok, n, wtext))
         bad += 0 if (n and ok == n) else 1
     return 1 if bad else 0

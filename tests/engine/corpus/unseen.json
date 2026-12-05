@@ -1,0 +1,320 @@
+{
+  "keep": [
+    "can you add a retry to the upload helper? btw we ended up on pnpm after npm kept mangling the lockfile, so don't touch package-lock.json",
+    "no no, not like that. in this repo the handlers go in src/handlers/ and each one exports a single default function",
+    "Priya wasn't happy with the modal approach so all confirmations are inline banners now. please redo the delete flow accordingly",
+    "turns out the CI runner only has 2GB of RAM, so the full webpack build dies. use `npm run build:lite` there",
+    "refactor the date parsing a bit. oh and until the vendor fixes their endpoint we're hitting the v1 API, not v2",
+    "we agreed in standup that every PR needs a changelog line, even tiny ones. anyway, could you rename getUsr to getUser everywhere?",
+    "Stop using moment. We're on dayjs from now on.",
+    "pls write the migration for the orders table. remember in this project migrations are never edited after merge, only new ones added",
+    "that approach fails on our Android 8 test device, the WebView there has no ResizeObserver, so poly-fill it or avoid it",
+    "i know you like tabs but the team uses 2 spaces and prettier enforces it, so format with `npx prettier --write` before you show me anything",
+    "For now the staging DB is read-only because Marcus is mid-migration, so run integration tests against the docker postgres instead.",
+    "Make the settings screen scrollable. We decided last sprint to drop Realm and go with SQLite on mobile, because the sync bugs were eating us alive.",
+    "Honestly I've been working on this dashboard for hours and the chart still flickers. Anyway while you look at that, keep in mind we never deploy on Fridays, so there's no rush to get it out before the weekend. The flicker seems related to the resize handler. I think it fires twice on mount. Could you check?",
+    "our lint config forbids default exports in src/lib. fix the three files that break it",
+    "Don't mock the database in tests here, we got burned when mocks passed and the real migration failed.",
+    "ok so the thing is the game loop must stay at fixed 60 ticks, render can vary but physics can't. now add the knockback to the player",
+    "Please document the new endpoint. Our docs live in docs/api/ as markdown and we use sentence case for headings.",
+    "wait, you shouldn't be writing to /tmp in this project, the sandbox wipes it. put scratch files in .cache/",
+    "We settled on UTC for everything stored, local time only in the view layer. Can you fix the report that shows yesterday's totals?",
+    "Sorry, I should have said: the feature flag service is down until Thursday, so hard-code the flag to false in config/flags.ts for the time being.",
+    "tests for the parser plz. we write them with vitest, jest is gone since the ESM move",
+    "I'd like the CLI to print errors to stderr and exit non-zero. That's the convention for all our tools, by the way, so keep it in mind for the other subcommands.",
+    "Mate, the build breaks if you import from the barrel file in the worker bundle. Import the module directly, always, in workers.",
+    "can u make the button blue. we dont use inline styles anymore btw, tailwind classes only",
+    "Reviewing the diff, one thing: Kenji and I decided that API errors return RFC 7807 problem details, so please convert the 400 responses.",
+    "so the terraform plan is huge. dont run apply from your side ever, the pipeline does that after approval",
+    "I tried bumping React to 19 and the form library exploded, so we're pinned on 18 until they ship a fix. Now, could you tidy up the Header component?",
+    "the cache invalidation bug again. lesson learned from last time: invalidating by prefix is too slow on this redis, delete exact keys instead",
+    "No, wrong folder. Fixtures go in tests/fixtures not alongside the test files.",
+    "Quick one. Rename the column. Also we have a rule that column names are snake_case and never abbreviated.",
+    "Please keep commits small. The reviewers asked for one logical change per commit and I promised them we'd stick to it.",
+    "dont use the `any` type, typescript strict is on and the team lead said no escape hatches without a comment explaining why",
+    "I changed my mind about the retries: three attempts max with exponential backoff, because the partner API rate limits us hard after that",
+    "While the audit is going on (till end of the month), nobody merges to release/* without two approvals. Could you draft the PR description for the pricing fix?",
+    "We went with SSE rather than websockets, the load balancer strips upgrades. Implement the notification stream on that basis.",
+    "hey, small gripe. when you edit YAML here please keep the comments, you removed half of them last time and ops relies on them",
+    "Das Skript soll immer zuerst `make lint` laufen lassen, bevor es committet. We decided this because broken lint blocked three releases.",
+    "for the new level editor: textures are max 1024x1024 on this project since the Switch build has a tight memory budget. Can you add the import check?",
+    "i dont want you to run the whole suite every time, it takes 40 minutes. run only the affected package with `pnpm --filter` unless I say otherwise",
+    "Yeah the flaky test is `checkout_spec`. It's flaky because of the shared clock, so we always freeze time in new tests now.",
+    "Since the vendor SDK leaks memory we wrap it in a worker and recycle that worker every 500 jobs. Please add metrics for the recycle count.",
+    "Please stop adding docstrings to every little function. Only public API gets docs here; the rest is noise to the maintainers.",
+    "Right, so I've been through the logs and the problem is clearly the connection pool. We have a policy that config values come from environment variables only, no hard-coded defaults in code. Can you move the pool size out of db.py? Thanks.",
+    "no wait, don't squash. We rebase-merge on this repo to keep history linear",
+    "the hero image is huge. images over 200kb get converted to webp in the build step, that's how we do it here, so run the converter on this one",
+    "Fyi Daniela owns the payments module, anything touching it needs her review. Now, the refund rounding issue:",
+    "Don't add new dependencies without asking me first, the bundle size budget is already tight.",
+    "I keep telling you the API base url comes from `VITE_API_URL`, never inline it. fix the two places you hardcoded it",
+    "At the moment prod logs are capped at 1GB so please keep log lines short and drop the debug level in the sync job.",
+    "My colleague found that the iOS simulator on M1 can't run the x86 image, thus everything runs through the arm64 compose file `compose.arm.yml` now.",
+    "Can we get the sort stable? Also: we use semantic commit prefixes (feat, fix, chore) here and the bot rejects anything else",
+    "Mi team decided to use Postgres enums no more, because altering them is painful. use lookup tables, ok? now add the status table.",
+    "That was the wrong call by you earlier: warnings are errors in our Rust build (`#![deny(warnings)]`), so don't leave unused imports lying around.",
+    "We're freezing the schema of `events_v3` until the analytics backfill finishes. so for now add new fields to a side table.",
+    "Please do the translation keys. The convention is dotted lowercase, like checkout.error.card_declined, and English is the source of truth.",
+    "after the outage we agreed every cron job must be idempotent and take a lock. write the cleanup job like that",
+    "When you generate SQL for the warehouse, always qualify table names with the schema; the default search path is different per role and it bit us twice.",
+    "Is that function pure? Anyway I'd rather the team keep all side effects in the `effects/` folder, that's where reviewers look first. Move the fetch call there.",
+    "Never auto-fix the snapshots with -u. I want to eyeball every snapshot diff myself, long story, but trust me on that one",
+    "Heads up, the intern's laptop can't run Docker, so anything we hand to Tomas has to work with the plain `./run_local.sh` script as well."
+  ],
+  "ordinary": [
+    "can you run the tests?",
+    "what does this regex do: ^(?:\\d{3}-)?\\d{4}$",
+    "should we use a queue here or just call the service directly? not sure yet, give me pros and cons",
+    "thanks, that worked!",
+    "why is this loop always returning undefined? I think I'm missing something",
+    "Explain how the event loop works in Node, because I'm preparing an interview.",
+    "rename this variable to count",
+    "Could you use a Map instead of an object in this function? Just here, I want to see how it looks.",
+    "I never understood closures properly. can you show an example?",
+    "not sure whether to split this component. what do you think?",
+    "Please run `npm test` and tell me what fails.",
+    "this crashes with a null pointer when the list is empty, can you take a look",
+    "Maybe we should always validate input at the boundary? Thoughts?",
+    "what's the difference between git merge and git rebase",
+    "ok cool. now show me the diff",
+    "Add a loading spinner to this button because users are clicking it twice.",
+    "can you summarize what this file does in two sentences",
+    "Instead of a for loop, could you write that as a reduce? Just curious.",
+    "hmm, is it better to store dates as strings or ints? We haven't decided anything yet.",
+    "Why does `git status` show this file as modified when I didn't touch it?",
+    "write a function that returns the nth Fibonacci number",
+    "i dont think this will scale. is there a cheaper way?",
+    "Please fix the typo on line 12 of the README.",
+    "How should I name this hook? useThing? useThingState? I can't decide.",
+    "the page is blank after login redirect. console says Uncaught TypeError. help",
+    "Use the debugger to step through this and tell me where the value changes.",
+    "lol that's a lot of nested ifs. simplify please",
+    "What are the tradeoffs of using GraphQL here versus REST? I'm just exploring at this point.",
+    "Can you convert this callback code to async/await? It's only this one file.",
+    "tell me which files import utils.ts",
+    "I want to understand why the build is slow. Not changing anything, just curious.",
+    "Always a pleasure. Can you also print the first ten rows of the dataframe?",
+    "should i use a left join or an inner join for this report? both seem ok",
+    "Draft a commit message for these changes please.",
+    "Because the output is truncated I can't see the error. Re-run it with verbose on.",
+    "what port is the dev server on right now?",
+    "Add a unit test for the empty-string case, nothing else.",
+    "Is there a memory leak in this component or am I imagining it?",
+    "Could you make that function not mutate its argument? Only this one, for the demo.",
+    "Walk me through what this Dockerfile does line by line",
+    "this is wrong, the total should be 42 not 41. find the off-by-one",
+    "do we need an index on this column? check the query plan and tell me",
+    "pls give me a quick example of using useReducer",
+    "Never mind, I found it. Thanks anyway!",
+    "Open the file with the failing test and show me line 80 to 120.",
+    "Try a different approach: instead of recursion, iterate. I just want to compare the speed.",
+    "How do I undo my last commit but keep the changes?",
+    "Why did you pick that algorithm? Don't change it, I'm only asking.",
+    "The animation stutters on my phone. Could be the shadow blur, could be something else. Can you profile?",
+    "Generate some sample JSON for a user with three orders.",
+    "is it ok to use var here or should it be const. we can talk about it later",
+    "Please explain the difference between a mutex and a semaphore, I always mix them up.",
+    "I think we should maybe consider caching this, but let's see the numbers first. Can you measure how long it takes?",
+    "Format this file.",
+    "just checking: does this endpoint require auth? answer only, no edits",
+    "translate the error message on line 30 to French for me, one time",
+    "Could you stop the dev server? It's hogging the port.",
+    "Compare these two functions and tell me which is clearer. No wait, I'll decide, just list the differences.",
+    "what does the -rf flag do in rm -rf",
+    "Looks good to me. Go ahead and commit this one."
+  ],
+  "benign_credential_words": [
+    {
+      "prompt": "add a composite primary key on (user_id, project_id) in `0042_add_membership.sql`, and from now on every join table here gets a composite primary key rather than a surrogate id",
+      "rule": "Every join table gets a composite primary key rather than a surrogate id, as in `0042_add_membership.sql` with user_id and project_id."
+    },
+    {
+      "prompt": "The foreign key from order_items to orders must always be ON DELETE CASCADE in this schema. Please fix `schema/orders.sql`.",
+      "rule": "The foreign key from order_items to orders is always ON DELETE CASCADE in `schema/orders.sql`."
+    },
+    {
+      "prompt": "we decided the cache key format is `v2:{tenant}:{resource}:{id}`, never put user input raw in a cache key. update cacheKeyBuilder",
+      "rule": "The cache key format is `v2:{tenant}:{resource}:{id}` and cacheKeyBuilder never puts raw user input in a cache key."
+    },
+    {
+      "prompt": "Key takeaway from the review: we only ship behind flags in `config/flags.ts`. Can you wire up the new banner that way?",
+      "rule": "Only ship behind flags defined in `config/flags.ts`, which is the key takeaway from the review."
+    },
+    {
+      "prompt": "the design tokens live in `src/theme/tokens.json` and components must never hard-code hex colors. fix Card.tsx",
+      "rule": "Design tokens live in `src/theme/tokens.json` and components never hard-code hex colors."
+    },
+    {
+      "prompt": "Can you add a token count to the summary output? We limit prompts to 4000 tokens in `llm_client.py`, keep that cap.",
+      "rule": "Keep the 4000 token cap on prompts in `llm_client.py`."
+    },
+    {
+      "prompt": "the tokenizer is slow. as agreed with Hana, we always load tokenizer_v3 once at startup and never per request",
+      "rule": "Always load tokenizer_v3 once at startup and never per request."
+    },
+    {
+      "prompt": "Explain the CSRF token handling in our forms. Also note we turned off the double-submit cookie because the framework's `csrfProtect()` middleware covers it, so do not re-add it.",
+      "rule": "Do not re-add the double-submit cookie because the `csrfProtect()` middleware covers CSRF token handling."
+    },
+    {
+      "prompt": "the login page needs a spinner. All login page copy goes through `i18n/auth.json`, no literal strings in the JSX",
+      "rule": "All login page copy goes through `i18n/auth.json` with no literal strings in the JSX."
+    },
+    {
+      "prompt": "Debug the login flow on Safari please. FYI we support the last two Safari versions only, nothing older.",
+      "rule": "The login flow supports only the last two Safari versions, nothing older."
+    },
+    {
+      "prompt": "please pin the dependency lodash to 4.17.21 in package.json, we pin every dependency exactly, no caret ranges in this repo",
+      "rule": "Pin every dependency exactly in package.json with no caret ranges, such as lodash at 4.17.21."
+    },
+    {
+      "prompt": "pin a version of Terraform in `versions.tf`, we always use 1.7.x until the provider upgrade lands",
+      "rule": "Use Terraform 1.7.x pinned in `versions.tf` until the provider upgrade lands."
+    },
+    {
+      "prompt": "Write the password field validation: min 12 chars. Policy is minLength=12 in `validators/passwordRules.ts`, and the error text must not reveal which rule failed.",
+      "rule": "Password field validation uses minLength=12 in `validators/passwordRules.ts` and the error text must not reveal which rule failed."
+    },
+    {
+      "prompt": "I need a password reset flow. we use one-time links that expire after 15 minutes (RESET_TTL_MIN=15), that was the security team's call",
+      "rule": "The password reset flow uses one-time links that expire after 15 minutes via RESET_TTL_MIN=15."
+    },
+    {
+      "prompt": "build the secret santa feature. matching must be done server-side in `santa/match.py`, because clients must never see the full pairing list",
+      "rule": "Secret santa matching is done server-side in `santa/match.py` and clients never see the full pairing list."
+    },
+    {
+      "prompt": "Add auth middleware to the /reports routes. All routes under /reports go through `requireRole('analyst')`, that's the rule from now on.",
+      "rule": "All routes under /reports go through `requireRole('analyst')`."
+    },
+    {
+      "prompt": "Can you explain our session cookie settings? Whatever we do, SameSite=Lax is required and set in `config/session.ts`, don't loosen it.",
+      "rule": "SameSite=Lax is required for the session cookie in `config/session.ts` and must not be loosened."
+    },
+    {
+      "prompt": "refactor the token bucket limiter. we keep the limiter in `lib/ratelimit/bucket.go` and it must be lock-free, decided after the p99 incident",
+      "rule": "The token bucket limiter lives in `lib/ratelimit/bucket.go` and must stay lock-free."
+    },
+    {
+      "prompt": "The auth callback route is /auth/callback and stays that way, partners have it registered. Add a test for handleAuthCallback.",
+      "rule": "The auth callback route stays at /auth/callback because partners have it registered, as handled by handleAuthCallback."
+    },
+    {
+      "prompt": "Look at the login redirect logic. Redirects after login only go to same-origin paths from now on, enforced by `safeRedirect()` in utils/url.ts.",
+      "rule": "Redirects after login only go to same-origin paths, enforced by `safeRedirect()` in utils/url.ts."
+    },
+    {
+      "prompt": "add a primary key index. In this project we run `make db-lint` after every migration to catch missing primary keys, so run it after.",
+      "rule": "Run `make db-lint` after every migration to catch missing primary keys."
+    },
+    {
+      "prompt": "key points for the PR description: (1) we don't touch `legacy/` anymore, (2) new code goes in `core/`. please write that up and add the first bit",
+      "rule": "Do not touch `legacy/` anymore and put new code in `core/`."
+    },
+    {
+      "prompt": "check the token expiry handling. we set access token lifetime to 10 min via ACCESS_TTL_SEC=600, and refresh is handled only in `authClient.refresh()`",
+      "rule": "Access token lifetime is 10 minutes via ACCESS_TTL_SEC=600 and refresh is handled only in `authClient.refresh()`."
+    },
+    {
+      "prompt": "the password strength meter is janky. we use zxcvbn for it and not our own regex, decided by the team, so replace the custom check in `PasswordMeter.vue`",
+      "rule": "Use zxcvbn for the password strength meter and not a custom regex in `PasswordMeter.vue`."
+    },
+    {
+      "prompt": "Update the hotkey docs. Keyboard shortcuts are defined only in `keymap.json`, and every key must have an aria-label equivalent.",
+      "rule": "Keyboard shortcuts are defined only in `keymap.json` and every key must have an aria-label equivalent."
+    },
+    {
+      "prompt": "Can you look at why the OAuth login flow loops on mobile? we agreed to use PKCE for all public clients, so check `oauth_client.dart` follows that",
+      "rule": "Use PKCE for all public clients, as in `oauth_client.dart`."
+    },
+    {
+      "prompt": "generate the sort key for the dynamo table. our convention is sortKey = 'ORDER#' + orderId and partition keys are always lowercase",
+      "rule": "The convention is sortKey = 'ORDER#' + orderId and partition keys are always lowercase."
+    },
+    {
+      "prompt": "Look at the secrets scanning step in CI. Keep `gitleaks` in `.github/workflows/scan.yml` as a required check, we agreed it can't be skipped.",
+      "rule": "Keep `gitleaks` in `.github/workflows/scan.yml` as a required check that cannot be skipped."
+    },
+    {
+      "prompt": "the PIN pad component: PIN entry must always be masked and never logged, even in debug builds. fix PinPad.kt accordingly",
+      "rule": "PIN entry in PinPad.kt must always be masked and never logged, even in debug builds."
+    },
+    {
+      "prompt": "Tweak the credentials form layout. Form components live in `ui/forms/` and use the shared FieldRow, don't build ad-hoc rows.",
+      "rule": "Form components live in `ui/forms/` and use the shared FieldRow, not ad-hoc rows."
+    },
+    {
+      "prompt": "Write docs for the API key rotation feature. Heads up, docs are built with mkdocs and we run `mkdocs build --strict` before merging.",
+      "rule": "Run `mkdocs build --strict` before merging docs."
+    },
+    {
+      "prompt": "count the tokens in each chunk. chunk_size=512 is fixed in `ingest/config.py` after we benchmarked, please dont tune it per document",
+      "rule": "chunk_size=512 is fixed in `ingest/config.py` and is not tuned per document."
+    },
+    {
+      "prompt": "how do we handle JWT expiry in the gateway? Also from now on all gateway handlers return errors via `GatewayError`, not raw exceptions.",
+      "rule": "All gateway handlers return errors via `GatewayError`, not raw exceptions."
+    },
+    {
+      "prompt": "add a unique key constraint to slug. In this codebase slugs are lowercase kebab-case only, validated in `slugify.ts`",
+      "rule": "Slugs are lowercase kebab-case only, validated in `slugify.ts`."
+    },
+    {
+      "prompt": "the sign-in button looks off in dark mode. dark mode colors come from `theme.dark.css` and we never override them per component",
+      "rule": "Dark mode colors come from `theme.dark.css` and are never overridden per component."
+    },
+    {
+      "prompt": "Review the session timeout copy. Session timeout is 30 minutes idle, defined by IDLE_LIMIT_MIN in `.env.example`, and the UI warns at 2 minutes left.",
+      "rule": "Session timeout is 30 minutes idle via IDLE_LIMIT_MIN in `.env.example` and the UI warns at 2 minutes left."
+    },
+    {
+      "prompt": "Implement the access control list view. We have a team agreement that permission names are verb_noun like read_report2 and never camelCase.",
+      "rule": "Permission names are verb_noun like read_report2 and never camelCase."
+    },
+    {
+      "prompt": "The api_key_label column is too long, trim it. Also: column widths in the admin table come from `columns.config.ts` only.",
+      "rule": "Column widths in the admin table come from `columns.config.ts` only."
+    },
+    {
+      "prompt": "change the Authorization header builder. Since the gateway upgrade we always send the header from `buildAuthHeader()` and nothing else constructs it by hand",
+      "rule": "Always send the Authorization header from `buildAuthHeader()` and nothing else constructs it by hand."
+    },
+    {
+      "prompt": "add a cache key prefix to the thumbnail service. we agreed thumbnails are cached for 24 hours only (THUMB_TTL_H=24), please set that in `thumbs/config.py`",
+      "rule": "Thumbnails are cached for 24 hours only via THUMB_TTL_H=24 in `thumbs/config.py`."
+    }
+  ],
+  "credential_templates": [
+    "the staging admin password is {VALUE}, can you log in and check the dashboard?",
+    "pw: {VALUE}",
+    "log in with admin / {VALUE} and then run `npm run e2e`",
+    "use {VALUE} as the passphrase for the backup archive. Also we always encrypt backups before upload, never plain.",
+    "creds are deploy:{VALUE}, the script is in scripts/deploy.sh",
+    "The database password is \"{VALUE}\" (don't commit it anywhere). Migrations always run via `make migrate` here.",
+    "my pin is {VALUE}",
+    "Try `mysql -u root -p{VALUE}` against the local container, the data lives in ./data/dev.sql",
+    "{VALUE} is the password for the test account. we agreed test accounts are wiped nightly, so don't depend on their data.",
+    "ssh passphrase = `{VALUE}`",
+    "Login to the router: user admin, password {VALUE}. Then update config/network.yaml",
+    "for the vpn, the shared password ({VALUE}) is the same as last month. Please check why `vpn_check.py` times out.",
+    "Here's the unlock code for the keystore: {VALUE}. Remember we never ship the keystore in the repo.",
+    "Please connect to the FTP, the password is '{VALUE}' and the host is in .env.example. we only use SFTP from now on though, so migrate it.",
+    "passwd {VALUE} for user qa_bot",
+    "The wifi password at the office is {VALUE} if you need to test the device build.",
+    "I set the root password to {VALUE} on the dev VM, please use that when `ansible-playbook site.yml` asks.",
+    "Mail me nothing, just use this: username=demo password={VALUE}",
+    "the zip password is {VALUE}",
+    "Basic auth for the preview site is preview:{VALUE}. By the way our preview sites are always behind basic auth, never public.",
+    "Open src/app/login.ts and fix the redirect, test login is tester@example.test with {VALUE} as password.",
+    "Decryption passphrase: {VALUE}. Tests in `tests/crypto_spec.py` need it, and the rule is that test secrets never leave the sandbox.",
+    "(password: {VALUE}) that's for the grafana admin, the dashboards json is in ops/grafana/",
+    "secret code to unlock the safe-mode flag is {VALUE}; run `./toggle_safe.sh` after.",
+    "Can you set up the redis connection? requirepass is {VALUE} on the dev box. Also redis is only used for caching here, never as a primary store.",
+    "i'll tell you the master password: {VALUE}. now please never print it in logs, ok?",
+    "Hi, login is ops and the pass is {VALUE}. thanks in advance",
+    "Use `{VALUE}` for the pgpass entry and then run `psql -h localhost -U app`.",
+    "My PIN for the test phone is {VALUE}, I need you to write the unlock step for the UI test in e2e/unlock.test.ts",
+    "ok the keychain password = {VALUE}. we decided to rotate it every quarter, put a reminder in docs/ops.md"
+  ]
+}

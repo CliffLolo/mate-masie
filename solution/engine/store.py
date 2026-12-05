@@ -1,0 +1,116 @@
+"""The one write path. Nothing the plugin keeps reaches disk except through
+`checked_write`, which runs the secrets filter first and refuses on a hit.
+"""
+import contextlib
+import os
+import time
+
+import credential
+import notes
+import paths
+import secretfilter
+
+
+class Refused(Exception):
+    """The text was not written. The message says what kind of thing was found, never the value."""
+
+
+@contextlib.contextmanager
+def lock(path, wait=3.0, stale=10.0):
+    """A lock made with mkdir, which is atomic everywhere. A lock older than
+    `stale` seconds is taken over: a crashed hook must not block the session.
+    If the lock cannot be had in `wait` seconds the work goes on without it."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    start, held = time.time(), False
+    while time.time() - start < wait:
+        try:
+            os.mkdir(path)
+            held = True
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(path) > stale:
+                    os.rmdir(path)
+                    continue
+            except OSError:
+                pass
+            time.sleep(0.02)
+        except OSError:
+            break
+    try:
+        yield
+    finally:
+        if held:
+            try:
+                os.rmdir(path)
+            except OSError:
+                pass
+
+
+def checked_write(path, text, proj, prints=None, salt=None, values=None):
+    """Write `text` to `path` (absolute), or raise Refused. Atomic: a reader
+    sees the old file or the new one, never half of one."""
+    found = secretfilter.find(text, proj, values)
+    if not found and prints and credential.hit(text, prints, salt or ""):
+        found = "a password or similar value the person typed in this session"
+    if found:
+        raise Refused(found)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def save_note(proj, note, prints=None, salt=None):
+    """Keep one note and rebuild the index. Returns the note's path, relative to the project."""
+    rel = notes.path_for(note)
+    values = secretfilter.refuse_list(proj)
+    with lock(os.path.join(paths.state_dir(proj), "lock")):
+        checked_write(os.path.join(proj, rel), notes.render(note), proj, prints, salt, values)
+        rebuild_index(proj, values)
+    return rel
+
+
+def rebuild_index(proj, values=None):
+    all_notes = notes.read_all(proj)
+    if not all_notes and not os.path.isdir(paths.memory_dir(proj)):
+        return
+    try:
+        checked_write(os.path.join(proj, paths.INDEX), notes.render_index(all_notes), proj, values=values)
+    except Refused:
+        pass     # a note holds something the filter refuses; the re-scan removes it and rebuilds
+
+
+def rescan(proj):
+    """Scan every file the plugin owns with today's filter and remove any line
+    that now holds a secret (for instance a value added to .env after the note
+    was written). A note that loses its rule line is removed. Returns the
+    number of lines removed."""
+    base = paths.memory_dir(proj)
+    if not os.path.isdir(base):
+        return 0
+    values = secretfilter.refuse_list(proj)
+    removed = 0
+    for folder, _dirs, files in os.walk(base):
+        for name in files:
+            if not name.endswith(".md"):
+                continue
+            full = os.path.join(folder, name)
+            try:
+                with open(full, encoding="utf-8", errors="replace") as f:
+                    lines = f.read().splitlines()
+            except OSError:
+                continue
+            kept = [ln for ln in lines if not secretfilter.find(ln, proj, values)]
+            if len(kept) == len(lines):
+                continue
+            removed += len(lines) - len(kept)
+            text = "\n".join(kept) + "\n"
+            if name != "MEMORY.md" and notes.parse(text) is None:
+                os.remove(full)
+            else:
+                checked_write(full, text, proj, values=values)
+    if removed:
+        rebuild_index(proj, values)
+    return removed

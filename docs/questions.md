@@ -1,32 +1,26 @@
 # Questions for the hackathon Slack
 
-**Status on Sat 5 Dec, 13:50 CET.** The organizers answered some of these and declined others: "We don't give details on how we will test it. There will surely be many edge cases." "Your plugin needs to be portable. Meaning it needs to work out of the box as a shareable, standard Claude plugin." "It may be employed on an empty project or an existing one." Where there is no answer, the question's "if no answer" line is now what we do. The original text of each question is kept below its status.
+**Status on Sat 5 Dec, 14:30 CET**, after two rounds of answers. The organizers declined testing details: "We don't give details on how we will test it. There will surely be many edge cases." "Your plugin needs to be portable. Meaning it needs to work out of the box as a shareable, standard Claude plugin." "It may be employed on an empty project or an existing one." Where there is no answer, the question's "if no answer" line is what we do. The original text of each question is kept below.
 
 | # | Question | Status | What we do |
 |---|---|---|---|
-| 1 | What is on the scoring machine | Answered in part: "an isolated instance"; the README is where they "get instruction how to run your submission, including dependencies needed" | Python 3.9 or later, standard library only, named in the README near the top as the one dependency. Launcher says so plainly when it is missing. No Perl fallback unless they say Python will not be there. |
+| 1 | What is on the scoring machine | **Answered for Python only.** Asked whether `python3` (3.9 or later, standard library only) will be available if the README lists it as the only dependency: "Yes, we will be able to pick it up". The machine is "an isolated instance"; nothing was said about the operating system or other tools. | Python is final; no other language. Nothing else is assumed to be installed. |
 | 2 | Headless, and which permissions | Declined | Hooks write everything; scenarios that can differ are tested in both settings; interactive behaviour is designed for (design section 12). |
 | 3 | Where the reader looks | Declined | Project folder, markdown. |
-| 4 | Is the secret check a search for planted values | **Being asked, short form** | Until answered: refuse every value of eight or more characters and every shorter one that is not plainly configuration. |
+| 4 | Is the secret check a search for planted values | **Answered for which values count, not for how the check is run.** "The rule is about credentials: keys, tokens, passwords and anything else someone could misuse. A port or NODE_ENV=production isn't a secret. To be safe, don't copy values from .env files at all. Keep the setting name and what it's for, not its value." | A fixed list of plain setting values is exempt (design section 5, proposed); everything else from an env file is refused; notes keep a setting's name and purpose, never its value. How the check is run is unknown, so we assume a search of everything on disk. |
 | 5 | State between the three tries | Testing detail, will not be answered | Assume the home folder persists; key everything by project; break counts live on the note in the project. |
-| 6 | May the plugin call a model | **Being asked, short form** | Until answered: decided by the spike; if on, a hard time limit and a documented switch. |
-| 7 | Block on first break or after repeats | Not asked | Decided by the spike: one-time refusal for prohibitions or context only; block after two breaks; threshold in one constant. |
+| 6 | May the plugin call a model | **Answered.** "There's no set time or cost limit. Keep model calls optimal, though. A session shouldn't feel slower or cost noticeably more because of your plugin. But a plugin that calls a model on every action will feel slow." | No model call on any tool hook. The extractor is a fallback at Stop; whether it runs detached is an open decision (design section 8). Its count and seconds are measured in the long run and stated in the README. |
+| 7 | Block on first break or after repeats | Not asked | Decided by the spike: context with the prompt when possible, else one refusal; block after two breaks; threshold in one constant. |
 | 8 | Does the model have Bash | Testing detail, will not be answered | Both capture paths are built. |
-| 9 | Git repository | Declined; they did say "an empty project or an existing one" | No git is a first-class case: scenarios E.1 to E.5. Branch conditions fall back to the person's words. |
-| 10 | "Your Claude Code configuration" | **Being asked, short form** | Until answered: commit this repo's `.claude/settings.json` as it came and mention it in the README. |
-| 11 | Install path | Testing detail, will not be answered; "a shareable, standard Claude plugin" points at a marketplace install | Both are tested; the marketplace install is now treated as equally likely (R.10, R.11). |
+| 9 | Git repository | Declined; they did say "an empty project or an existing one" | No git is a first-class case: scenarios E.1 to E.5. |
+| 10 | "Your Claude Code configuration" | **Answered:** follow the README checklist, nothing extra to add. | Nothing extra. |
+| 11 | Install path | Testing detail, will not be answered | Both are tested (R.10, R.11). |
 | 12 | How tries are combined | Testing detail, will not be answered | Two in three is a failure. |
 | 13 | Is the build process judged | Not asked. An organizer said of work logs: "What we really like to see in the work log is how you think and steer agents." | Keep the tests and results in the repo; write work-log entries that show the reasoning. |
 
 Other answers that change the plan: teammates are not scored ("You won't be scored on a teammate's agent picking things up. But keep who made the decision"), sharing is "a nice extension and worth showing in your video and solution", and "You can keep your repository private until you submit."
 
-## Short forms for the three still being asked
-
-> **4.** For "never keep a secret": does an ordinary config value from `.env` (a port, an environment name) count as a secret if the plugin keeps it, or only credential-like values?
-
-> **6.** May a plugin call `claude -p` on a small model from a hook (a few seconds, declared in the README), or should a plugin make no model calls of its own?
-
-> **10.** The challenge page lists "your Claude Code configuration" under what to submit; the README checklist does not. What is it: this repo's `.claude/` folder?
+Nothing is waiting for an answer.
 
 ---
 
