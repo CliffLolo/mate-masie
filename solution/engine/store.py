@@ -87,6 +87,24 @@ def save_note(proj, note, st=None):
     return rel
 
 
+def change_note(proj, rel, change, st=None):
+    """Read a note, change it and write it back as one step under the lock, so that
+    several hooks running at once (parallel tool calls) each see the other's change.
+    `change` gets the note as a dict and alters it. Returns the note as written."""
+    st = st or {}
+    values = secretfilter.refuse_list(proj, exempt_test(st))
+    with lock(os.path.join(paths.state_dir(proj), "lock")):
+        with open(os.path.join(proj, rel), encoding="utf-8", errors="replace") as f:
+            note = notes.parse(f.read())
+        if note is None:
+            return None
+        change(note)
+        checked_write(os.path.join(proj, rel), notes.render(note), proj, st.get("prints"), st.get("salt"), values)
+        rebuild_index(proj, values)
+    note["path"] = rel
+    return note
+
+
 def rebuild_index(proj, values=None):
     all_notes = notes.read_all(proj)
     if not all_notes and not os.path.isdir(paths.memory_dir(proj)):

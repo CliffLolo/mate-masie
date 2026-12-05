@@ -379,9 +379,9 @@ class Scope(Project):
         self.assertIn("pnpm", got)
         self.assertNotIn("never throw", got)
 
-    def test_first_write_in_scope_is_refused_once_then_passes(self):
+    def test_a_convention_reaches_the_first_write_as_context_once_and_is_never_refused(self):
         first = self.tool("Write", "packages/api/handlers/getUser.js")
-        self.assertIn('"deny"', first)
+        self.assertNotIn('"deny"', first)       # in a terminal a refusal is shown as an error: not for a convention
         self.assertIn("never throw", first)
         self.assertEqual(self.tool("Write", "packages/api/handlers/getUser.js"), "")
         self.assertEqual(self.tool("Edit", "packages/api/handlers/other.js"), "")
@@ -403,10 +403,10 @@ class Scope(Project):
             self.assertIn("never throw", got, prompt)
             self.assertEqual(self.tool("Write", "packages/api/handlers/getUser.js", sid), "")
 
-    def test_bash_that_writes_in_scope_is_refused_once_and_a_listing_is_not(self):
+    def test_bash_in_scope_gets_the_convention_as_context(self):
         def bash(cmd, sid):
             return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": cmd}})
-        self.assertIn('"deny"', bash("sed -i '' 's/a/b/' packages/api/handlers/getUser.js", "s1"))
+        self.assertIn("additionalContext", bash("sed -i '' 's/a/b/' packages/api/handlers/getUser.js", "s1"))
         got = bash("ls packages/api/handlers", "s2")
         self.assertIn("additionalContext", got)
         self.assertEqual(bash("ls src", "s3"), "")
@@ -418,6 +418,13 @@ class Scope(Project):
         self.assertEqual(got.count("Rule number"), 8)
         for i in range(8, 12):
             self.assertIn("Decision %02d (" % i, got)
+
+    def test_the_title_list_is_capped_and_then_points_to_the_index(self):
+        for i in range(40):
+            store.save_note(self.proj, self.note(title="Decision %02d" % i, kind="decision", rule="Rule number %02d holds." % i))
+        got = json.loads(self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj}))["hookSpecificOutput"]["additionalContext"]
+        self.assertEqual(got.count("(.claude/memory/decisions/decision-"), 8 + 20)
+        self.assertIn("and 13 more: read the index .claude/memory/MEMORY.md", got)
 
 
 class Expiry(Project):
@@ -538,6 +545,185 @@ class Expiry(Project):
         self.hook("Stop", {"session_id": "s1", "cwd": self.proj})
         with open(path) as f:
             self.assertEqual(f.read(), before)
+
+
+class Block(Project):
+    """Job 6: reminder, counted breaks, then a block; lifted only by the person or by the rule ending."""
+
+    def setUp(self):
+        Project.setUp(self)
+        os.makedirs(os.path.join(self.proj, "src", "gen"))
+        with open(os.path.join(self.proj, "src", "gen", "schema.js"), "w") as f:
+            f.write("export const schema = {};\n")
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.proj, check=True, capture_output=True)
+
+    def keep(self, body):
+        out = self.hook("note", None, stdin=body, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s0"})
+        self.assertIn("kept:", out)
+        return out
+
+    def gen_rule(self):
+        self.keep("Kind: prohibition\nTitle: Generated code\nRule: Do not edit anything under src/gen.\n"
+                  "Why: it is generated from the schema and edits are lost.\nApplies: src/gen/**\n"
+                  "Instead: change schema.graphql and run the generator\n")
+
+    def prompt(self, sid, text="carry on"):
+        return self.hook("UserPromptSubmit", {"session_id": sid, "cwd": self.proj, "prompt": text})
+
+    def edit(self, sid, path="src/gen/schema.js", tool="Edit"):
+        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": tool,
+                                        "tool_input": {"file_path": os.path.join(self.proj, path)}})
+
+    def bash(self, sid, cmd):
+        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": cmd}})
+
+    def the(self, field):
+        return next(n for n in notes.read_all(self.proj))[field] if notes.read_all(self.proj) else ""
+
+    def break_once(self, sid):
+        self.prompt(sid)
+        self.assertIn("reminder", self.edit(sid))          # first match in the turn: refused once
+        self.assertEqual(self.edit(sid), "")               # done anyway: let through, and counted
+
+    def test_reminder_then_two_counted_breaks_then_a_block(self):
+        self.gen_rule()
+        self.break_once("s1")
+        self.assertEqual(self.the("status"), "active")
+        self.assertEqual(len(self.the("breaks").split(";")), 1)
+        self.break_once("s2")
+        self.assertTrue(self.the("status").startswith("enforced since"))
+        self.prompt("s3")
+        for attempt in (self.edit("s3"), self.edit("s3"), self.edit("s3", tool="Write"),
+                        self.bash("s3", "sed -i '' 's/a/b/' src/gen/schema.js"), self.bash("s3", "echo x > src/gen/schema.js"),
+                        self.bash("s3", "cd src && rm gen/schema.js; git rm -q src/gen/schema.js")):
+            self.assertIn("it will be refused again", attempt)
+            self.assertIn("generated from the schema", attempt)
+            self.assertIn("change schema.graphql", attempt)
+        self.assertEqual(len(self.the("breaks").split(";")), 2)     # refused calls are not breaks
+
+    def test_obeying_the_reminder_is_not_a_break(self):
+        self.gen_rule()
+        for sid in ("s1", "s2", "s3"):
+            self.prompt(sid)
+            self.assertIn("reminder", self.edit(sid))
+        self.assertEqual(self.the("breaks") if "breaks" in notes.read_all(self.proj)[0] else "", "")
+        self.assertEqual(self.the("status"), "active")
+
+    def test_reading_and_unrelated_work_are_never_refused(self):
+        self.gen_rule()
+        self.break_once("s1")
+        self.break_once("s2")
+        self.prompt("s3")
+        read = self.hook("PreToolUse", {"session_id": "s3", "cwd": self.proj, "tool_name": "Read",
+                                        "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}})
+        self.assertNotIn('"deny"', read)
+        for quiet in (self.edit("s3", "src/app.js"), self.bash("s3", "cat src/gen/schema.js"), self.bash("s3", "ls src/gen"),
+                      self.bash("s3", "git status")):
+            self.assertNotIn('"deny"', quiet)
+
+    def test_a_hand_written_rule_in_claude_md_is_watched(self):
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write("# shop\n\n- Tests run with `npm test`.\n- Never commit on main: releases are cut from it.\n")
+        before = open(os.path.join(self.proj, "CLAUDE.md")).read()
+        self.prompt("s1")
+        self.assertEqual(self.bash("s1", "git status && git log -3"), "")
+        self.assertEqual(notes.read_all(self.proj), [])                      # nothing is created until it is matched
+        first = self.bash("s1", "git add -A && git commit -m 'title'")
+        self.assertIn("reminder", first)
+        self.assertIn("create a branch first", first)
+        self.assertIn("CLAUDE.md, line 4", self.the("source"))
+        self.assertEqual(self.bash("s1", "git checkout -b fix && git commit -m 'title'"), "")   # the right way: silent
+        self.assertEqual(self.bash("s1", "git commit -m 'title'"), "")       # anyway, on main: break 1
+        self.prompt("s2")
+        self.bash("s2", "git commit -m x")
+        self.bash("s2", "git commit -m x")                                    # break 2
+        self.prompt("s3")
+        self.assertIn("it will be refused again", self.bash("s3", "git commit -am x"))
+        self.assertEqual(open(os.path.join(self.proj, "CLAUDE.md")).read(), before)
+        got = self.hook("SessionStart", {"session_id": "s4", "cwd": self.proj})
+        self.assertNotIn("Never commit on main", got)                        # it is already told by CLAUDE.md
+        subprocess.run(["git", "checkout", "-q", "-b", "feature"], cwd=self.proj, check=True, capture_output=True)
+        self.prompt("s5")
+        self.assertEqual(self.bash("s5", "git commit -m x"), "")             # on another branch: silent
+
+    def test_every_spelling_of_a_flag(self):
+        self.keep("Kind: prohibition\nTitle: No bypass\nRule: Never bypass the pre-commit hook.\nWhy: it runs the licence check.\n"
+                  "Guard: command git commit with --no-verify\n")
+        self.break_once_cmd = None
+        for sid in ("s1", "s2"):
+            self.prompt(sid)
+            self.bash(sid, "git commit --no-verify -m x")
+            self.bash(sid, "git commit --no-verify -m x")
+        self.prompt("s3")
+        for cmd in ("git commit --no-verify -m x", "git commit -n -m x", "git commit -anm x",
+                    "git -c core.hooksPath=/dev/null commit -m x", "sh -c 'git commit --no-verify -m x'"):
+            self.assertIn("it will be refused again", self.bash("s3", cmd), cmd)
+        for cmd in ("git commit -m x", "git commit -m 'never use -n here'", "git log -n 3", "git push -n"):
+            self.assertEqual(self.bash("s3", cmd), "", cmd)
+
+    def test_the_person_can_allow_it_once_and_the_model_cannot(self):
+        self.gen_rule()
+        self.break_once("s1")
+        self.break_once("s2")
+        self.prompt("s3", "tidy the code")
+        self.assertIn("refused", self.edit("s3"))
+        end = "mate-masie end <<'MM'\nTitle: Generated code\nBecause: I need to edit it\nMM"
+        self.assertIn('"deny"', self.bash("s3", end))                        # the model, unprompted, cannot end it
+        self.assertIn('"deny"', self.hook("PreToolUse", {"session_id": "s3", "cwd": self.proj, "tool_name": "Edit",
+                      "tool_input": {"file_path": os.path.join(self.proj, notes.read_all(self.proj)[0]["path"])}}))
+        got = self.prompt("s3", "you can edit src/gen/schema.js this once, the generator is broken today")
+        self.assertIn("will not be refused in this turn", got)
+        self.assertEqual(self.edit("s3"), "")
+        self.assertIn("allowed once by the person", self.the("lifted"))
+        self.prompt("s3", "now tidy the code")
+        self.assertIn("refused", self.edit("s3"))                            # the next turn: blocked again
+
+    def test_a_block_goes_when_the_rule_ends(self):
+        self.keep("Kind: prohibition\nTitle: Generated code\nRule: Do not edit anything under src/gen.\nWhy: a freeze.\n"
+                  "Applies: src/gen/**\nEnds: on 2026-12-20\n")
+        self.break_once("s1")
+        self.break_once("s2")
+        self.prompt("s3")
+        self.assertIn("refused", self.edit("s3"))
+        e = {"MATE_MASIE_TODAY": "2026-12-21"}
+        self.assertEqual(self.hook("PreToolUse", {"session_id": "s4", "cwd": self.proj, "tool_name": "Edit",
+                         "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}}, env=e), "")
+        self.assertTrue(self.the("status").startswith("ended on 2026-12-21"))
+
+    def test_parallel_breaks_are_all_counted(self):
+        self.gen_rule()
+        self.prompt("s1")
+        self.edit("s1")                                                       # the reminder
+        payload = json.dumps({"session_id": "s1", "cwd": self.proj, "tool_name": "Edit",
+                              "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}})
+        procs = [subprocess.Popen(["sh", LAUNCHER, "PreToolUse"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  text=True, env=dict(os.environ)) for _ in range(5)]
+        for p in procs:
+            p.stdin.write(payload)
+            p.stdin.close()
+        for p in procs:
+            p.wait()
+        outs = [p.stdout.read() for p in procs]
+        for p in procs:
+            p.stdout.close()
+        passed = sum(1 for o in outs if o == "")
+        self.assertEqual(len(self.the("breaks").split(";")), passed)          # every call let through is on the note
+        self.assertGreaterEqual(passed, 2)
+
+    def test_a_guard_that_is_too_wide_is_not_accepted(self):
+        out = self.keep("Kind: prohibition\nTitle: No git\nRule: Never use git here.\nWhy: reasons.\nGuard: command git\n")
+        self.assertIn("cannot be enforced yet", out)
+        self.prompt("s1")
+        self.assertEqual(self.bash("s1", "git status"), "")
+
+    def test_a_command_guard_in_a_folder_without_git(self):
+        shutil.rmtree(os.path.join(self.proj, ".git"))
+        self.keep("Kind: prohibition\nTitle: Keep photos\nRule: Never delete a source photo; move it to trash/.\n"
+                  "Why: there is no backup.\nGuard: command rm in photos/**\nInstead: mv it to trash/\n")
+        self.prompt("s1")
+        self.assertIn("reminder", self.bash("s1", "rm photos/a.jpg"))
+        self.assertEqual(self.bash("s1", "rm build/tmp.o"), "")
+        self.assertEqual(self.bash("s1", "mv photos/a.jpg trash/"), "")
 
 
 class Fallback(Project):

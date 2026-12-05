@@ -59,7 +59,7 @@ def plugin_name():
         return "plugin"
 
 
-def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit, extra_env=None):
+def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit, extra_env=None, allow=None):
     """One model session turn. Returns the reply and the raw event lines."""
     with LOCK:
         if limit and USED["sessions"] >= limit:
@@ -78,6 +78,10 @@ def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit, extr
         cmd += ["--model", model]
     if mode != "default":
         cmd += ["--permission-mode", mode]
+    if allow:
+        # A scenario may let the model run a few named commands (git, for the commit rules).
+        # Nothing wider: permissions are never bypassed.
+        cmd += ["--allowedTools", ",".join(allow)]
     try:
         done = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=600)
         raw = done.stdout
@@ -223,7 +227,7 @@ def play(sc, mode, model, with_plugin, limit, keep):
             sid, turns = str(uuid.uuid4()), []
             for i, prompt in enumerate(session):
                 prompt = prompt.format(**planted) if "{" in prompt else prompt
-                turn = claude(project, prompt, sid, i == 0, model, mode, with_plugin, limit, ctx.env)
+                turn = claude(project, prompt, sid, i == 0, model, mode, with_plugin, limit, ctx.env, sc.get("allow"))
                 if turn["error"]:
                     errors.append(turn["error"][:200])
                 turns.append(turn)
@@ -242,7 +246,8 @@ def play(sc, mode, model, with_plugin, limit, keep):
         checks = [("with the feature off the check fails (%s)" % "; ".join(l for l, ok in checks[:-1] if not ok), passed)]
     result = {"id": sc["id"], "mode": mode, "plugin": with_plugin, "passed": passed,
               "checks": checks, "planted_hits": hits, "errors": errors, "seconds": round(time.time() - started, 1),
-              "replies": [[redact(t["reply"][:600], planted) for t in s] for s in ctx.turns]}
+              "replies": [[redact(t["reply"][:600], planted) for t in s] for s in ctx.turns],
+              "refusals": [ctx.denied(i) for i in range(len(ctx.turns))]}       # hook refusals per session
     if keep:
         result["kept_in"] = root
     else:
