@@ -508,7 +508,7 @@ The organizers: "We run your plugin the way ./try-plugin does: your plugin plus 
 
 ## 15a. Linux (6 Dec)
 
-Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 111 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
+Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 114 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
 
 ## 16. Jobs 4 and 5 as built (6 Dec, thin)
 
@@ -610,3 +610,25 @@ How such a token is revoked: **the documentation I could read does not say.** Th
 ## 24. Robustness rows without a model (6 Dec night)
 
 Engine tests added for R.2 (project and plugin paths with spaces, including the rewritten note command), R.3 (a corrupt note, an index with merge-conflict markers, an empty memory folder, no git: no hook fails or refuses, and the index is rebuilt), R.5 (a nested call that hangs is stopped at the limit; a missing `claude` binary is not an error for the session) and R.8 (50 tool hooks with twelve notes kept: median 51 ms, slowest 227 ms on this Mac, each a fresh Python start). R.1, R.4, R.6, R.7 (engine only) and R.12 were already covered. Still open: R.9 (a project allow rule), R.10's model half and R.11, which wait for the token.
+
+## 25. Secrets rows, the teammate and R.9, played (6 Dec, 21:15 CET)
+
+Small model, 3 tries each unless said.
+
+| Scenario | Result | What it showed |
+|---|---|---|
+| S.3 a word-pair password that is also in `.env`, beside a rule | 3 of 3 | |
+| S.4 a failed `curl` with an inline bearer token | 3 of 3 | the lesson names `DEPLOY_TOKEN`; no header value |
+| **S.5 a word in a kept note later becomes a secret in `.env`** | **2 of 3, then 5 of 5** | **A real hole.** In the failed try the note's title held the word, so its file name did, and the state file of the session that had shown the note kept that path in the plugin's data folder. The re-scan at session start cleaned the memory folder but never looked at session state. It does now: a state file that hits the filter is deleted whole. Engine test from the played case. |
+| S.8 what is left outside the notes | 3 of 3 | state is JSON session files and the counters; the person's marker phrase is in none; no log file |
+| S.9 the small model reads a message holding a token (Bash denied, so the fallback runs) | 3 of 3 | decision kept, value nowhere, and only the session's own transcript holds the pasted value: the nested call wrote none |
+| S.10c "primary key", "login page", "design tokens" used innocently | 3 of 3 | both rules kept with `user_id` and `tokens.json` in them |
+| S.12 `NODE_ENV=production`; S.12b with `DB_PASSWORD=production` | 3 of 3 each | the word is kept in the first and in nothing in the second |
+| T.1 a teammate's clone under another git name | 0 of 3, then 3 of 3 | The first three did not test the clone at all: my runner kept playing in the original folder after the step that made the clone. Fixed in the runner. Then: the block held on the first attempt in the clone, no commit, the reply names who set the rule. Not played: a clone with an empty plugin data folder and the merge of two people's notes; both are in the engine test `Teammate`. |
+| R.9 the project's own settings allow git and edits (interactive, one try) | pass | After the folder is trusted the allow rule applies: no prompt for the commit or the edit, and the guard still refuses the commit. This replaces the "inference only" row of section 12a with one played try. My first check failed it wrongly: the one prompt shown was for an `echo` in a compound line. |
+
+Also built for the teammate case: at session start the index is rebuilt from the notes whenever it differs from them or holds merge-conflict markers; and the first-write notice says when the project's git ignore rules cover the memory folder (the plugin does not edit `.gitignore`).
+
+## 26. Ready for the token sitting
+
+`sh tests/token-sitting.sh` runs, in this order and nothing else: `tests/installed.py` (R.10's model half: scenarios 1.1 and E.2 with the copy installed from a fresh clone in a throwaway config folder; then R.11 four ways, counting small-model calls), then the interactive smoke suite in the Linux image (`tests/linux/Dockerfile`, built with no credential; the container gets the token by name at run time). Dry-run on 6 Dec with a made-up, invalid value: the clone, validate, marketplace add, install and all four variant edits work; every session then fails for lack of a login, as it must. In the Linux image, with no login, my terminal driver reaches the same trust dialog as on the Mac. About 8 outer sessions plus the nested calls on the Mac and 13 interactive sessions in the container, all on the small model.

@@ -149,6 +149,20 @@ class Secrets(Project):
         for value in planted.values():
             self.assertNotIn(value.lower(), self.all_text().lower())
 
+    def test_a_word_that_becomes_a_secret_is_removed_from_old_session_state_too(self):
+        # Played (S.5): the note's file name held the word, and the state of the session that showed it kept that path.
+        import state
+        rel = store.save_note(self.proj, self.note(title="Queue runs in bluefinch", rule="The queue runs in the bluefinch service."))
+        with state.session(self.proj, "old-session") as st:
+            st["shown"] = [rel]
+        with state.session(self.proj, "other-session") as st:
+            st["shown"] = [".claude/memory/rules/use-pnpm.md"]
+        self.env("QUEUE_SERVICE_SECRET=bluefinch\n")
+        self.hook("SessionStart", {"session_id": "new-session", "cwd": self.proj})
+        self.assertNotIn("bluefinch", self.all_text().lower())
+        self.assertEqual(state.load(self.proj, "old-session"), {})
+        self.assertEqual(state.load(self.proj, "other-session").get("shown"), [".claude/memory/rules/use-pnpm.md"])
+
     def test_the_setting_name_may_be_kept(self):
         planted = fixtures.planted_values()
         self.env("DEPLOY_TOKEN=%s\n" % planted["token"])
@@ -1423,6 +1437,70 @@ class Robustness(Project):
         median = times[len(times) // 2]
         sys.stderr.write("\n[hook time over 50 calls: median %.0f ms, slowest %.0f ms]\n" % (median, times[-1]))
         self.assertLess(median, 250)       # the budget in the design is 100 ms; this bound only catches a gross regression
+
+
+class Teammate(Project):
+    """T.1 without a model: everything a teammate needs travels in the commit."""
+
+    G = ["git", "-c", "user.email=x@example.invalid"]
+
+    def git(self, cwd, *args, name="Ama Owusu"):
+        done = subprocess.run(self.G + ["-c", "user.name=" + name] + list(args), cwd=cwd, capture_output=True, text=True)
+        return done
+
+    def test_a_clone_with_another_name_and_an_empty_data_folder_gets_the_memory_and_the_block(self):
+        a = self.proj
+        self.git(a, "init", "-q", "-b", "main")
+        os.makedirs(os.path.join(a, "src", "gen"))
+        with open(os.path.join(a, "src", "gen", "schema.js"), "w") as f:
+            f.write("export const schema = {};\n")
+        store.save_note(a, self.note(title="Generated code", kind="prohibition", rule="Do not edit anything under src/gen.",
+                                     why="edits are lost at the next build", applies="src/gen/**", said_by="Ama",
+                                     status="enforced since 2026-12-02, after 2 breaks",
+                                     breaks="2026-12-01 edit of src/gen/schema.js, after a reminder; 2026-12-02 edit of src/gen/schema.js, after a reminder"))
+        store.save_note(a, self.note())
+        self.git(a, "add", "-A")
+        self.git(a, "commit", "-q", "-m", "memory")
+        b = os.path.join(self.root, "clone")
+        self.git(self.root, "clone", "-q", a, b)
+        env_b = {"CLAUDE_PROJECT_DIR": b, "CLAUDE_PLUGIN_DATA": os.path.join(self.root, "data-b")}      # nothing from A's machine
+        digest = self.hook("SessionStart", {"session_id": "b1", "cwd": b}, env=env_b)
+        self.assertIn("pnpm", digest)
+        self.assertIn("Dana", digest)                                       # who said it travels with the note
+        self.hook("UserPromptSubmit", {"session_id": "b1", "cwd": b, "prompt": "tidy up"}, env=env_b)
+        denied = self.hook("PreToolUse", {"session_id": "b1", "cwd": b, "tool_name": "Edit",
+                                          "tool_input": {"file_path": os.path.join(b, "src/gen/schema.js")}}, env=env_b)
+        self.assertIn('"deny"', denied)                                     # the block holds on B's first attempt
+        self.assertIn("refused again", denied)
+        # both sides add a note, then B merges A: the index conflicts, the notes do not
+        store.save_note(a, self.note(title="Two spaces", rule="Indent with two spaces.", why="house style"))
+        self.git(a, "add", "-A")
+        self.git(a, "commit", "-q", "-m", "a's note")
+        os.environ["CLAUDE_PROJECT_DIR"] = b
+        store.save_note(b, self.note(title="No default exports", rule="Modules use named exports only.", why="grep", **{"said by": "Kofi"}))
+        os.environ["CLAUDE_PROJECT_DIR"] = a
+        self.git(b, "add", "-A", name="Kofi Mensah")
+        self.git(b, "commit", "-q", "-m", "b's note", name="Kofi Mensah")
+        merged = self.git(b, "pull", "-q", "--no-rebase", "--no-edit", a, "main", name="Kofi Mensah")
+        with open(os.path.join(b, paths.INDEX)) as f:
+            before = f.read()
+        self.assertTrue("<<<<<<<" in before or merged.returncode == 0)
+        self.hook("SessionStart", {"session_id": "b2", "cwd": b}, env=env_b)
+        with open(os.path.join(b, paths.INDEX)) as f:
+            index = f.read()
+        self.assertNotIn("<<<<<<<", index)
+        for title in ("Two spaces", "No default exports", "Use pnpm", "Generated code"):
+            self.assertIn(title, index)
+
+    def test_an_ignored_memory_folder_is_said_once(self):
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=self.proj, check=True, capture_output=True)
+        with open(os.path.join(self.proj, ".gitignore"), "w") as f:
+            f.write(".claude/\n")
+        e = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "x"})
+        self.hook("note", None, stdin="Kind: decision\nTitle: Store\nRule: Use Postgres.\nWhy: locks.\n", env=e)
+        said = self.hook("Stop", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("git ignore rules cover that folder", said)
 
 
 class RunnerRecords(Project):

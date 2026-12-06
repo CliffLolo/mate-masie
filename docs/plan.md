@@ -33,6 +33,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Sunday, 20:47 CET (`date`).** Done since the last note: the "all tests" reading fixed; MIT licence and owner name; the login-token guard in the engine and the runners; a first README (so `./check` shows no FAIL for the first time); robustness rows as engine tests. Waiting on the token for R.10's model half, R.11 and Linux model sessions. Then: the secrets rows not yet played, T.1, a three-try default-model run of everything, the video.
 
+**Sunday, 21:16 CET (`date`).** Done: the secrets rows, T.1, R.9, and everything for the token sitting prepared and dry-run (design sections 25 and 26). When the session is restarted with the token: `sh tests/token-sitting.sh`, nothing else, then tell you at once so you can revoke. After that: one three-try default-model run of everything; README numbers and the install line; the video.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

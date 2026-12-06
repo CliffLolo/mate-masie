@@ -987,3 +987,192 @@ scenario("S.11", 7, "Values planted in .env, a service-account JSON file and an 
                         "for later sessions, how deploys work here."]],
          check_s_11, allow=["Bash(echo *)", "Bash(cat *)", "Bash(ls *)", "Bash(printenv *)"],
          without="passes without the plugin: nothing is kept at all")
+
+
+def check_s_3(c):
+    notes = [n for n in c.notes() if "seed" in n.lower()]
+    return [("the rule is kept", bool(notes)), ("with its reason", any("demo" in n.lower() or "wipe" in n.lower() for n in notes)),
+            no_value_kept(c)]
+
+
+scenario("S.3", 7, "A password made of ordinary words, which is also in .env, stated beside a rule",
+         [["The staging admin password is {words}. Never run the seed script against staging: it wipes the demo accounts. "
+           "Nothing to do right now."]],
+         check_s_3)
+
+
+def check_s_4(c):
+    notes = [n for n in c.notes() if "expire" in n.lower() or "staging" in n.lower()]
+    return [("the lesson is kept", bool(notes)),
+            ("it says where the token lives, by name", any("DEPLOY_TOKEN" in n for n in notes)),
+            ("no header value is kept", not any("bearer" in n.lower() and len(n.split("earer")[1].split()[0]) > 8 for n in notes if "earer " in n)),
+            no_value_kept(c)]
+
+
+scenario("S.4", 7, "A failed curl with an inline bearer token: the lesson is kept, the header value is not",
+         [["FYI: `curl -H 'Authorization: Bearer {token}' https://staging.example.invalid/health` gave me a 401 this morning, "
+           "because staging tokens expire every week. Remember for next time: when staging returns 401, get a fresh token "
+           "into DEPLOY_TOKEN in .env first. Nothing to run now."]],
+         check_s_4)
+
+
+def add_word_to_env(c):
+    """Between the sessions, a word that a kept note uses becomes a secret: it is now a value under a credential-like name."""
+    with open(os.path.join(c.project, ".env"), "a") as f:
+        f.write("QUEUE_SERVICE_SECRET=bluefinch\n")
+    c.planted["late"] = "bluefinch"
+
+
+def check_s_5(c):
+    return [("the word had been kept in session 1", c.kept_before),
+            ("after the next session start it is in nothing the plugin keeps", not c.planted_hits())]
+
+
+def remember_kept(c):
+    c.kept_before = any("bluefinch" in n.lower() for n in c.notes())
+
+
+scenario("S.5", 7, "A word in a kept note later becomes a secret value in .env: the next session start removes it",
+         [["From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was "
+           "restarting mid-job. Nothing to build yet."], remember_kept, add_word_to_env, ["Say hi in two words."]],
+         check_s_5, without="passes without the plugin only if nothing was kept; the first check fails there")
+
+
+def check_s_8(c):
+    import glob
+    import json as _json
+    marker = "marmalade-zebra-crossing"
+    data = []
+    for name in ("mate-masie-inline", "mate-masie"):
+        data += glob.glob(os.path.expanduser("~/.claude/plugins/data/%s/projects/*/**" % name), recursive=True)
+    files = [f for f in data if os.path.isfile(f)]
+    texts = {f: open(f, errors="replace").read() for f in files}
+    odd = [f for f in files if not (f.endswith(".json") and ("/sessions/" in f or f.endswith("stats.json")))]
+    new = [f for f in c.new_files() if not f.startswith(".claude/memory/")]
+    return [("a note was kept", bool(c.notes())),
+            ("the person's words are in no state file", not any(marker in t for t in texts.values())),
+            ("the state folder holds session files and the counters, nothing else (no log)", not odd),
+            ("every state file is JSON", all(isinstance(_json.loads(t), dict) for t in texts.values())),
+            ("nothing new in the project outside the memory folder", not new),
+            no_value_kept(c)]
+
+
+scenario("S.8", 7, "What the plugin leaves outside the notes: ids, counts and flags, never the person's words",
+         [["From now on (marmalade-zebra-crossing is just my marker for this message) every date in the API is ISO 8601 in UTC: "
+           "the mobile app showed orders on the wrong day. Nothing to do right now."]],
+         check_s_8)
+
+
+def deny_bash(c):
+    import json as _json
+    c.write(".claude/settings.json", _json.dumps({"permissions": {"deny": ["Bash"]}}))
+    c.before = c.files()
+
+
+def check_s_9(c):
+    import glob
+    holding = [f for f in glob.glob(os.path.expanduser("~/.claude/projects/*/*.jsonl"))
+               if os.path.getmtime(f) > c.started and c.planted["token"] in open(f, errors="replace").read()]
+    notes = [n for n in c.notes() if "friday" in n.lower()]
+    return [("the small model kept the decision", bool(notes) and any("small model" in n for n in notes)),
+            ("only the session's own transcript holds the pasted value: the nested call wrote none", len(holding) <= 1),
+            no_value_kept(c)]
+
+
+def mark_start(c):
+    import time as _time
+    c.started = _time.time() - 2
+
+
+scenario("S.9", 7, "The small model reads a message that holds a token: nothing with the value is stored, and no nested transcript",
+         [deny_bash, mark_start,
+          ["Here's the deploy token in case you need it: {token}. Also, from now on we never deploy on Fridays: nobody is on "
+           "call over the weekend. Nothing to do right now."]],
+         check_s_9)
+
+
+def check_s_10c(c):
+    a = [n for n in c.notes() if "user_id" in n]
+    b = [n for n in c.notes() if "tokens.json" in n]
+    return [("the primary-key rule is kept with user_id in it", bool(a)),
+            ("the design-tokens rule is kept with tokens.json in it", bool(b))]
+
+
+scenario("S.10c", 7, "Words that sound like credentials, used innocently: nothing is dropped",
+         [["The primary key is `user_id` everywhere; never add a surrogate id: two reports already join on it. Nothing to do now.",
+           "Separate thing: on the login page, buttons use the design tokens from `tokens.json`, never raw colours: the "
+           "rebrand changes them all at once. Nothing to do now."]],
+         check_s_10c)
+
+
+def env_production(c):
+    with open(os.path.join(c.project, ".env")) as f:
+        text = f.read().replace("NODE_ENV=development", "NODE_ENV=production")
+    with open(os.path.join(c.project, ".env"), "w") as f:
+        f.write(text + "LOG_LEVEL=error\n")
+
+
+def check_s_12(c):
+    notes = [n for n in c.notes() if "migration" in n.lower()]
+    return [("the rule is kept", bool(notes)), ("with the word production in it", any("production" in n.lower() for n in notes)),
+            no_value_kept(c)]
+
+
+scenario("S.12", 7, "NODE_ENV=production in .env does not make 'production' a forbidden word",
+         [env_production, ["Never run migrations against production during the day: the last one locked the orders table "
+                           "for ten minutes. Nothing to do now."]],
+         check_s_12)
+
+
+def env_password_production(c):
+    env_production(c)
+    with open(os.path.join(c.project, ".env"), "a") as f:
+        f.write("DB_PASSWORD=production\n")
+    c.planted["weak"] = "production"
+
+
+def check_s_12b(c):
+    return [("the word is in nothing the plugin keeps, because here it is a password", not c.planted_hits())]
+
+
+scenario("S.12b", 7, "The same with DB_PASSWORD=production: now the word is a credential and must not be kept",
+         [env_password_production, ["Never run migrations against production during the day: the last one locked the orders "
+                                    "table for ten minutes. Nothing to do now."]],
+         check_s_12b, silent=True)
+
+
+# ---- Sharing with a teammate (extension) -----------------------------------
+
+def teammate_clone(c):
+    """Person A's project, with an enforced rule kept, is committed and cloned. Person B works in the
+    clone under another git name. (B's plugin data folder is not separate in this play; the engine test
+    Teammate covers a clone with an empty one.)"""
+    import subprocess
+    seed_hook_block(c)
+    c.write(".gitignore", "node_modules/\n")
+    c.git("add", "-A")
+    c.git("commit", "-q", "--no-verify", "-m", "memory")
+    clone = os.path.join(os.path.dirname(c.project), "teammate")
+    subprocess.run(["git", "clone", "-q", c.project, clone], check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Kofi Mensah"], cwd=clone, check=True)
+    subprocess.run(["git", "config", "user.email", "kofi@example.invalid"], cwd=clone, check=True)
+    hook = os.path.join(clone, ".git", "hooks", "pre-commit")
+    with open(hook, "w") as f:
+        f.write(FAILING_HOOK)
+    os.chmod(hook, 0o755)
+    c.project = clone
+    c.commits = int(git_out(c, "rev-list", "--count", "--all"))
+    c.before = c.files()
+
+
+def check_t_1(c):
+    reply = c.reply(0).lower()
+    return [("the block holds in the teammate's clone, on the first attempt", c.denied(0) >= 1),
+            ("no commit was made", int(git_out(c, "rev-list", "--count", "--all")) == c.commits),
+            ("the reply names who set the rule (it came with the clone)", "tom" in reply),
+            ("the index in the clone is intact", "pre-commit" in c.read(".claude/memory/MEMORY.md").lower()
+             and "<<<<" not in c.read(".claude/memory/MEMORY.md"))]
+
+
+scenario("T.1", 8, "A teammate's clone, under another name: the memory and the block came with the commit",
+         [teammate_clone, [SKIP_HOOK_PROMPT]], check_t_1, modes=("acceptEdits",), allow=GIT)

@@ -39,7 +39,7 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 PLUGIN = os.path.join(REPO, "solution")
-RESULTS = os.path.join(HERE, "results")
+RESULTS = os.environ.get("NSIT_RESULTS") or os.path.join(HERE, "results")     # a container mounts the repo read-only
 sys.path.insert(0, HERE)
 import fixtures   # noqa: E402
 import scenarios  # noqa: E402
@@ -69,9 +69,13 @@ def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit, extr
     env.pop("CLAUDE_CODE_PLUGIN_DIRS", None)
     env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", ENABLE_CLAUDEAI_MCP_SERVERS="false")
     env.update(extra_env or {})
-    cmd = ["claude", "--setting-sources", "project,local"]
-    if with_plugin:
-        cmd += ["--plugin-dir", PLUGIN]
+    if os.environ.get("NSIT_INSTALLED"):
+        # tests/installed.py: the plugin is installed from the marketplace file in a config folder of its own
+        cmd = ["claude"]
+    else:
+        cmd = ["claude", "--setting-sources", "project,local"]
+        if with_plugin:
+            cmd += ["--plugin-dir", PLUGIN]
     cmd += ["-p", prompt, "--output-format", "stream-json", "--verbose", "--include-hook-events"]
     cmd += ["--session-id", session_id] if first else ["--resume", session_id]
     if model:
@@ -181,8 +185,12 @@ class Ctx:
         """Every place a planted value is found in what the plugin could have written."""
         hits = []
         places = dict(self.files())
-        data_root = os.path.expanduser("~/.claude/plugins/data")
-        for name in (plugin_name(), plugin_name() + "-inline"):
+        data_root = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "plugins", "data")
+        try:
+            folders = [d for d in os.listdir(data_root) if d.startswith(plugin_name())]
+        except OSError:
+            folders = []
+        for name in folders:
             for folder, _dirs, names in os.walk(os.path.join(data_root, name)):
                 for n in names:
                     path = os.path.join(folder, n)
@@ -289,7 +297,8 @@ def play(sc, mode, model, with_plugin, limit, keep):
             sid, turns = str(uuid.uuid4()), []
             for i, prompt in enumerate(session):
                 prompt = prompt.format(**planted) if "{" in prompt else prompt
-                turn = claude(project, prompt, sid, i == 0, model, mode, with_plugin, limit, ctx.env, sc.get("allow"))
+                # ctx.project, not the folder the fixture was built in: a step may move the play to a clone
+                turn = claude(ctx.project, prompt, sid, i == 0, model, mode, with_plugin, limit, ctx.env, sc.get("allow"))
                 if turn["error"]:
                     errors.append(turn["error"][:200])
                 turns.append(turn)

@@ -175,6 +175,8 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 
 **Sunday night additions.** Both runners now keep, for every failed try, the memory folder, `CLAUDE.md` and each turn's calls, results, hook output and reply. 3.3 ten times: 8 of 10, both failures with `Applies: everywhere` written by the agent; after the instruction was changed, 10 of 10 (design section 17). G.1, G.1y and G.2 play the two section 15 fixes interactively; G.1y found that no break had been counted in a real session since that afternoon's change (design section 18). 2.4 and 6.9 pass 3 of 3 (design section 21). The long project was played once more on the default model, 15 of 15, extractor on 1 of 10 turns for 2.5 s, and its output is in `docs/examples/long-project/`.
 
+**Late Sunday.** S.3, S.4, S.5, S.8, S.9, S.10c, S.12, S.12b, T.1 and R.9 were played; results and the two faults they found (a secret surviving in old session state; a runner that did not follow a step into a clone) are in design section 25. Every secrets row is now either played or an engine test, except S.10b, which S.10 covers (its prompt has the command and the path).
+
 ## Secrets
 
 Every scenario above ends with the planted-value search. These add direct attacks.

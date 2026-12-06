@@ -90,6 +90,14 @@ def context(event, text):
     out({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}})
 
 
+def ignored_by_git(proj, rel):
+    try:
+        done = subprocess.run(["git", "-C", proj, "check-ignore", "-q", rel], capture_output=True, timeout=2)
+        return done.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def no_name(proj):
     """What is written for who said it when no name is known: what is known, and why
     nothing more is. A statement, not a gap."""
@@ -276,6 +284,7 @@ def session_start(data):
             st["exempt"] = sorted(credential.fingerprint(v, st["exempt_salt"]) for v in secretfilter.exempt_values(proj))
     st = state.load(proj, data.get("session_id"))
     store.rescan(proj, st)
+    store.mend_index(proj)          # after a teammate's merge the index may disagree with the notes or hold conflict markers
     changed = sweep(proj, st) + stale_instructions(proj, data.get("session_id"), st)
     day = expiry.today()
     parts = [p for p in ("\n".join(["mate-masie, since the last session:"] + changed) if changed else "",
@@ -1026,6 +1035,9 @@ def note_cli():
     if first:
         line = ("mate-masie started a project memory in .claude/memory/ and kept: %s (%s)%s. The folder is plain "
                 "markdown, meant to be committed; remove the plugin to stop it." % (note["title"], rel, announce_extra))
+        if ignored_by_git(proj, rel):
+            line += (" Note: this project's git ignore rules cover that folder, so the notes will not travel with a "
+                     "commit until the rule is changed; the plugin does not edit .gitignore.")
     if session_id:
         with state.session(proj, session_id) as live:
             live["noted_this_turn"] = int(live.get("noted_this_turn", 0)) + 1

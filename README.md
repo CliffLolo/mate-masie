@@ -65,11 +65,11 @@ Measured on the nine-session project: **it ran on 1 of 10 turns and added 2.5 to
 
 ## With a teammate
 
-Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with its end condition re-checked against their checkout and blocks that hold on their machine too (the count is on the note). A teammate **without** the plugin gets the corrected lines of `CLAUDE.md` and readable notes if they open the folder; their agent is not told new rules, and nothing is scoped, ended or blocked for them. This has not been played as a scenario yet.
+Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with its end condition re-checked against their checkout and blocks that hold on their machine too (the count is on the note). A teammate **without** the plugin gets the corrected lines of `CLAUDE.md` and readable notes if they open the folder; their agent is not told new rules, and nothing is scoped, ended or blocked for them. Played once as a scenario: in a clone under another git name the block held on the first attempt, 3 of 3. If the project's git ignore rules cover `.claude/`, the plugin says so at its first write and does not edit `.gitignore`.
 
 ## Known limits
 
-- **No model session has been run on Linux or with a marketplace-installed copy.** The engine's 106 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash); every played scenario ran on macOS with `--plugin-dir`.
+- **No model session has been run on Linux or with a marketplace-installed copy.** The engine's 114 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash); every played scenario ran on macOS with `--plugin-dir`.
 - A project whose default password is its own name (`POSTGRES_PASSWORD=ledger` in a project called ledger) cannot have that word in a note.
 - In a project whose settings **deny every shell command**, Claude cannot record, so the small model reads each message that looks like a decision; and a rule that ends only on your word ("until the client signs off") **cannot be ended** there except by editing the note.
 - When the end command is refused by project settings and the plugin ends the rule itself, **Claude's reply may still say it could not record the ending**; the line under the reply ("Stop says: mate-masie ended …") is the true one.
@@ -81,8 +81,8 @@ Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with i
 
 ## Tests
 
-- `python3 tests/engine/test_engine.py`: 106 tests, no model.
-- `./tests/run`: 41 scenarios played headless as real sessions in a fresh fixture, each checked by code, each ending with a search for planted secret values, and each shown to fail without the plugin (or marked where it does not).
+- `python3 tests/engine/test_engine.py`: 114 tests, no model.
+- `./tests/run`: 50 scenarios played headless as real sessions in a fresh fixture, each checked by code, each ending with a search for planted secret values, and each shown to fail without the plugin (or marked where it does not).
 - `./tests/interactive.py`: the same scenarios in a real interactive session through a pseudo-terminal, default permission mode, permission prompts answered. This is how the final round runs.
 
 Results, including the failures and what they showed, are in [`docs/test-plan.md`](docs/test-plan.md) and [`docs/design.md`](docs/design.md).

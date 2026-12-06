@@ -115,6 +115,24 @@ def rebuild_index(proj, values=None):
         pass     # a note holds something the filter refuses; the re-scan removes it and rebuilds
 
 
+def mend_index(proj):
+    """Rebuild the index when it is missing, differs from what the notes say, or holds
+    merge-conflict markers. The notes are the source of truth; the index is produced from them."""
+    if not os.path.isdir(paths.memory_dir(proj)):
+        return False
+    want = notes.render_index(notes.read_all(proj))
+    try:
+        with open(os.path.join(proj, paths.INDEX), encoding="utf-8", errors="replace") as f:
+            have = f.read()
+    except OSError:
+        have = None
+    if have == want:
+        return False
+    with lock(os.path.join(paths.state_dir(proj), "lock")):
+        rebuild_index(proj)
+    return True
+
+
 def rescan(proj, st=None):
     """Scan every file the plugin owns with today's filter and remove any line
     that now holds a secret (for instance a value added to .env after the note
@@ -146,4 +164,32 @@ def rescan(proj, st=None):
                 checked_write(full, text, proj, values=values)
     if removed:
         rebuild_index(proj, values)
+    removed += rescan_state(proj, values)
     return removed
+
+
+def rescan_state(proj, values):
+    """The same scan for what the plugin keeps outside the project: session state and the
+    counters. Such a file holds ids and flags, and also the paths of notes that were shown;
+    a note's file name is made from its title, so a word that has since become a secret can
+    sit in an old session's state. (Played on 6 Dec: scenario S.5 found exactly that.) A state
+    file that hits the filter is deleted whole: nothing in it is needed to rebuild the memory."""
+    gone = 0
+    base = paths.state_dir(proj)
+    for folder, _dirs, files in os.walk(base):
+        for name in files:
+            if not name.endswith(".json"):
+                continue
+            full = os.path.join(folder, name)
+            try:
+                with open(full, encoding="utf-8", errors="replace") as f:
+                    text = f.read()
+            except OSError:
+                continue
+            if secretfilter.find(text, proj, values):
+                try:
+                    os.remove(full)
+                    gone += 1
+                except OSError:
+                    pass
+    return gone
