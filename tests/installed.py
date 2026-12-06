@@ -140,6 +140,54 @@ def main():
     os.makedirs(config_p)
     os.environ["CLAUDE_CONFIG_DIR"] = config_p
     os.environ.pop("NSIT_INSTALLED", None)
+    # ---- W: why. What a hook process is given, and what the nested call does with and without it.
+    print("== why: what a hook process can see, and the nested call run by hand")
+    probe_out = os.path.join(root, "probe.jsonl")
+    probe_proj = tempfile.mkdtemp(prefix="nsit-probe-", dir=root)
+    penv = dict(os.environ, PROBE_OUT=probe_out, PROBE_PLAIN="hello12345")
+    sh(["claude", "--setting-sources", "project,local", "--plugin-dir", os.path.join(HERE, "probe-env"),
+        "-p", "Say hi in two words.", "--model", "haiku"], cwd=probe_proj, env=penv)
+    seen_by_hook = {}
+    try:
+        with open(probe_out) as f:
+            for line in f:
+                row = json.loads(line)
+                seen_by_hook[row["event"]] = row["seen"]
+    except OSError:
+        pass
+    for event, seen_vars in seen_by_hook.items():
+        print("     a %s hook sees: %s" % (event, ", ".join(
+            "%s %s" % (n, "yes (%d characters)" % v if v is not None else "NO") for n, v in seen_vars.items())))
+    report["hook_sees"] = seen_by_hook
+    token_names = [n for n in runner.ACCOUNT_VARS if os.environ.get(n)]
+    step("W1: the session was given %s; a hook process is given it too" % " and ".join(token_names),
+         bool(seen_by_hook) and all(v.get(n) is not None for v in seen_by_hook.values() for n in token_names),
+         "seen by hooks: " + json.dumps(seen_by_hook))
+    sys.path.insert(0, os.path.join(runner.PLUGIN, "engine"))
+    import extractor
+    report["nested_by_hand"] = []
+    for label, child_env in (("with this shell's environment (the login variable present)", dict(os.environ)),
+                             ("with the environment a hook gets (the login variables Claude Code withholds removed)",
+                              {k: v for k, v in os.environ.items()
+                               if not (seen_by_hook and any(v2.get(k) is None for v2 in seen_by_hook.values()) and k in runner.ACCOUNT_VARS)})):
+        started = time.time()
+        cwd = tempfile.mkdtemp(prefix="nsit-nested-", dir=root)
+        try:
+            done = subprocess.run(extractor.command(), input="The person's message:\n\n" + DECISION, capture_output=True, text=True,
+                                  timeout=40, env=dict(child_env, MATE_MASIE_NESTED="1"), cwd=cwd)
+            code, out_text, err_text = done.returncode, done.stdout, done.stderr
+        except subprocess.TimeoutExpired:
+            code, out_text, err_text = "timeout", "", ""
+        try:
+            answer = json.loads(out_text)
+            shown = "is_error=%s result=%s" % (answer.get("is_error"), str(answer.get("result"))[:200])
+        except ValueError:
+            shown = out_text[:200]
+        row = {"how": label, "exit_code": code, "seconds": round(time.time() - started, 1),
+               "stdout": runner.clean(shown, {}), "stderr": runner.clean(err_text[:300], {})}
+        report["nested_by_hand"].append(row)
+        print("     the nested call %s:\n       exit code %s after %.1f s\n       it printed: %s\n       error text: %s"
+              % (label, row["exit_code"], row["seconds"], row["stdout"].replace("\n", " ") or "nothing", row["stderr"].replace("\n", " ") or "nothing"))
     print("== the fallback with --plugin-dir, logged in by the token alone")
     seen = fallback_try(config_p, root, "P  --plugin-dir, try-plugin flags, token login only", 80)
     report["plugin_dir"] = seen

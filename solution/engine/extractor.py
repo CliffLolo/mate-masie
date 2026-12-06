@@ -80,11 +80,22 @@ def last_prompt(transcript_path):
     return last
 
 
+def command():
+    """The nested call, exactly as it is started."""
+    return ["claude", "-p", "--model", "haiku", "--output-format", "json", "--no-session-persistence",
+            "--tools", "", "--disable-slash-commands", "--strict-mcp-config",
+            "--settings", '{"disableAllHooks":true}', "--setting-sources", "", "--system-prompt", SYSTEM]
+
+
 def run(prompt, known_titles):
-    """Ask the small model. Returns (item or None, seconds, error or None)."""
-    cmd = ["claude", "-p", "--model", "haiku", "--output-format", "json", "--no-session-persistence",
-           "--tools", "", "--disable-slash-commands", "--strict-mcp-config",
-           "--settings", '{"disableAllHooks":true}', "--setting-sources", "", "--system-prompt", SYSTEM]
+    """Ask the small model. Returns (item or None, seconds, error or None).
+
+    The call logs in the way any `claude` started from this process would: from the keychain
+    or the credentials file of the config folder, or from an API key in the environment.
+    It cannot use a login that exists only as CLAUDE_CODE_OAUTH_TOKEN in the outer session's
+    environment: Claude Code does not pass that variable to hook processes (seen 7 Dec), and
+    the plugin does not go looking for it."""
+    cmd = command()
     env = dict(os.environ)
     env["MATE_MASIE_NESTED"] = "1"
     text = "Already kept in this project (do not repeat these): %s\n\nThe person's message:\n\n%s" % (
@@ -98,7 +109,9 @@ def run(prompt, known_titles):
         answer = json.loads(done.stdout)
         if not isinstance(answer, dict) or answer.get("is_error"):
             # for instance not logged in, or the account refused the call: say so, do not report "nothing to keep"
-            return None, round(time.time() - started, 1), "the small model call did not succeed"
+            return None, round(time.time() - started, 1), (
+                "the small model call did not succeed (it starts its own `claude`, which could not log in or was "
+                "refused; a login given only as CLAUDE_CODE_OAUTH_TOKEN is not passed on to it)")
         reply = answer.get("result", "")
         m = re.search(r"\{.*\}", reply, re.S)
         item = json.loads(m.group(0)) if m else {}

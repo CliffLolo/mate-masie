@@ -678,3 +678,36 @@ After the fix, on this Mac, small model: 4.1 headless 3 of 3 (and 4.3, the silen
 `python3 tests/installed.py`, Mac only, no container. It now starts with a case the first run did not have, **P**: the plugin loaded with `--plugin-dir` and the try-plugin flags, in a config folder of its own that holds no login, so the only login is the token in the environment. That is the question behind it: the scoring account may be logged in by a token or key and not by a keychain, and if the fallback's nested small-model call cannot log in that way, the fallback is dead in the mode we are scored in. Nothing seen so far says it is; nothing rules it out either. Then the install steps, R.10's two scenarios and R.11's four variants as before. For every fallback case the script prints what the Stop hook said and whether the decision was kept, and it ends with the "done" line.
 
 Two things changed with it. The engine: when the nested call comes back marked as an error (not logged in, refused), the on-screen line now says "the small model call did not succeed" where it used to say "found nothing to keep", which was untrue for that case and is what made the first run unreadable. The script's own logic was checked against this Mac's ordinary login: the same case keeps the decision ("kept: No Friday deployments", 2.7 s, one call). A dry run with a made-up invalid value fails every case, as it must. About 9 outer sessions and their nested calls, small model.
+
+## 30. Why the fallback fails under a token-only login (7 Dec, found without a token)
+
+Your second run: in P and in A to D the Stop hook said "the small model call did not succeed" after 0.7 s, while the outer sessions worked on the same token.
+
+**How the nested call is started** (`extractor.command()` and `extractor.run`): `claude -p --model haiku --output-format json --no-session-persistence --tools "" --disable-slash-commands --strict-mcp-config --settings {"disableAllHooks":true} --setting-sources "" --system-prompt …`, in a temporary folder, with the whole environment of the hook process plus `MATE_MASIE_NESTED=1`. None of those flags changes where a login is read from: the config folder variable is passed on, and no "bare" mode is used.
+
+**The cause is one step earlier: the hook process itself is not given the token.** Tested with a throwaway plugin whose hooks record, by name and length only, which variables they can see, in sessions started with made-up values:
+
+| The outer session was started with | A hook process sees it |
+|---|---|
+| `CLAUDE_CODE_OAUTH_TOKEN` | **no** |
+| `ANTHROPIC_API_KEY` | yes |
+| `CLAUDE_CONFIG_DIR` | yes |
+| an ordinary variable, and one with "TOKEN" in its name | yes, both |
+
+So Claude Code removes exactly that variable before it starts a hook. The nested `claude` then has nothing to log in with. Run by hand with a made-up value: given the variable, the nested call reaches the server and is refused ("401 Invalid bearer token", 4.7 s); without it, "Not logged in · Please run /login" in 0.5 s, which is your 0.7 s.
+
+**What this means for each kind of login.**
+
+| The outer session is logged in by | The nested call | Tested? |
+|---|---|---|
+| The keychain, or the credentials file of the config folder (an ordinary `/login`) | reads the same store: works | yes, many times on this Mac (keychain). The credentials file on Linux: **not tested**. |
+| `ANTHROPIC_API_KEY` in the environment | is given the variable: should work | **no**: I have no key. Only that the variable reaches a hook was seen, with a made-up value. |
+| `CLAUDE_CODE_OAUTH_TOKEN` in the environment only | is not given it: **cannot work** | yes: fails, twice with a real token (you), and reproduced with a made-up one. |
+
+**What I did not do, on purpose.** The token could be taken from the parent process's environment by other means. Claude Code withholds it from hooks deliberately, so the plugin does not go looking for it.
+
+**What a real fix would be: a fallback that needs no login of its own.** Not built; your decision. The Stop hook can hold the turn open once and hand the work to the session's own model, which is logged in whatever way the session is: "nothing was recorded; if the person's last message stated something to keep, record it now (or, where shell commands are refused, answer with the note between two marker lines), otherwise just stop". The hook then reads the marked block from the reply and writes the note through the same checked write. Cost: one extra model turn on those turns, on the session's main model and not the small one, and in a project that refuses shell commands a visible block of note text in the reply. Risk: a Stop hook that holds a turn open must be guarded against doing so twice (research fact 10); the hook input's "stop hook active" field is that guard. About a hundred lines with tests, and it would need playing on both models and interactively before I would trust it.
+
+Until that is built and shown, the README says the fallback does not work under a token-only login.
+
+`python3 tests/installed.py` now begins by showing this on the machine it runs on: what a hook process sees (names and lengths), and the nested call run by hand with and without the login, with its exit code and what it printed, the token's value redacted.
