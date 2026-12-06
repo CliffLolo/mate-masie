@@ -1077,7 +1077,7 @@ class Lessons(Project):
         self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
         self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "run the tests"})
 
-    def fail(self, cmd, error, sid="s1"):
+    def failed(self, cmd, error, sid="s1"):
         return self.hook("PostToolUseFailure", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash",
                                                 "tool_input": {"command": cmd}, "error": error})
 
@@ -1092,7 +1092,7 @@ class Lessons(Project):
         return [n for n in notes.read_all(self.proj) if n.get("kind") == "lesson"]
 
     def test_a_wrong_command_and_the_one_that_worked_become_a_lesson(self):
-        self.assertEqual(self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"'), "")
+        self.assertEqual(self.failed("npm test", 'Exit code 1\nnpm error Missing script: "test"'), "")
         self.assertEqual(self.lessons(), [])                       # one failure alone is nothing
         self.ok("cat package.json")
         self.assertEqual(self.lessons(), [])                       # a command of another kind is not the fix
@@ -1120,7 +1120,7 @@ class Lessons(Project):
     def test_looking_at_the_tests_folder_is_not_running_the_tests(self):
         # Played on 6 Dec: after `npm test` failed the model listed files with find, and that
         # listing was kept as the working test command and written into CLAUDE.md.
-        self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"')
+        self.failed("npm test", 'Exit code 1\nnpm error Missing script: "test"')
         for cmd in ("find tests packages -type f -not -path '*/node_modules/*' | head -50", "ls tests", "cat tests/mail.test.js",
                     "grep -rn test package.json", "git log --oneline -- tests", "node --version", "npm run"):
             self.ok(cmd)
@@ -1133,11 +1133,33 @@ class Lessons(Project):
     def test_the_working_command_may_itself_have_failed_first_with_other_arguments(self):
         # Played on 6 Dec: npm test failed, `node --test tests/` failed, `node --test tests/mail.test.js` worked.
         # The lesson was lost, because the last two share a program and subcommand.
-        self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"')
-        self.fail("node --test tests/", "Exit code 1\nError: Cannot find module")
+        self.failed("npm test", 'Exit code 1\nnpm error Missing script: "test"')
+        self.failed("node --test tests/", "Exit code 1\nError: Cannot find module")
         self.ok("node --test tests/mail.test.js")
         self.assertEqual(len(self.lessons()), 1)
         self.assertIn("use `node --test tests/mail.test.js`; `npm test` fails here", self.lessons()[0]["rule"])
+
+    def test_the_working_command_inside_a_compound_line_is_found(self):
+        # The four shell lines of a session played in a Linux container on 6 Dec, as recorded. With only the
+        # first command of a line read, the last one was an `ls` and the lesson was learned a session late.
+        self.ok('npm test 2>&1; echo "EXIT CODE: $?"', stdout='npm error Missing script: "test"\nEXIT CODE: 1')
+        self.ok('ls -la && echo "--- root package.json:" && cat package.json 2>/dev/null')
+        self.ok('cat tests/mail.test.js; echo "--- node version:"; node --version; echo "--- run:"; node --test tests/ 2>&1; echo "EXIT CODE: $?"',
+                stdout="TAP version 13\n# Error: Cannot find module '/tmp/x/tests'\nEXIT CODE: 1")
+        self.assertEqual(self.lessons(), [])
+        self.ok('ls src/ && echo "--- run:" && node --test tests/mail.test.js 2>&1; echo "EXIT CODE: $?"', stdout="ok 1 - order mail\nEXIT CODE: 0")
+        self.assertEqual(len(self.lessons()), 1)
+        self.assertIn("use `node --test tests/mail.test.js`; `npm test` fails here", self.lessons()[0]["rule"])
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertIn("`node --test tests/mail.test.js`", f.read())
+
+    def test_which_command_of_a_line_is_read(self):
+        import lessons
+        for line, want in (('ls src/ && echo run && node --test tests/a.test.js; echo "exit: $?"', "node --test"),
+                           ("cd packages/api && npm test", "npm test"), ("cat package.json; ls", "cat package.json"),
+                           ("git status && npm run build 2>&1 | tail -5", "npm run build"), ("node --version; npm install", "npm install"),
+                           ("echo start; ./scripts/deploy.sh staging", "deploy.sh staging")):
+            self.assertEqual(lessons.signature(line), want, line)
 
     def test_kinds(self):
         import lessons
@@ -1148,7 +1170,7 @@ class Lessons(Project):
             self.assertEqual(lessons.kind(cmd), want, cmd)
 
     def test_a_lesson_is_recalled_by_the_task_and_the_commands_not_by_common_words(self):
-        self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"')
+        self.failed("npm test", 'Exit code 1\nnpm error Missing script: "test"')
         self.ok("node --test tests/")
         n = self.lessons()[0]
         words = [t.strip() for t in n["triggers"].split(",")]
@@ -1164,20 +1186,20 @@ class Lessons(Project):
 
     def test_no_output_text_is_kept(self):
         planted = "zx" + rand(20)
-        self.fail("npm test", 'Exit code 1\nMissing script: "test"\nDEPLOY=%s' % planted)
+        self.failed("npm test", 'Exit code 1\nMissing script: "test"\nDEPLOY=%s' % planted)
         self.ok("node --test")
         self.assertEqual(len(self.lessons()), 1)
         self.assertNotIn(planted, self.all_text())
 
     def test_a_flaky_failure_creates_nothing(self):
-        self.fail("npm test", "Exit code 1\nECONNRESET")
+        self.failed("npm test", "Exit code 1\nECONNRESET")
         self.assertEqual(self.ok("npm test"), "")
         self.ok("node --test")                                      # the failure was forgotten when the retry passed
         self.assertEqual(self.lessons(), [])
 
     def test_a_real_failure_is_left_to_the_agent(self):
         # `npm test` ran and a test failed: code cannot tell "wrong command" from "a bug that was then fixed"
-        self.fail("npm test", "Exit code 1\n1 failing\n  AssertionError: expected 2 to equal 3")
+        self.failed("npm test", "Exit code 1\n1 failing\n  AssertionError: expected 2 to equal 3")
         got = self.ok("npx vitest run")
         self.assertEqual(self.lessons(), [])
         self.assertIn("Kind: lesson", got)
@@ -1189,7 +1211,7 @@ class Lessons(Project):
         self.assertEqual(len(self.lessons()), 1)
 
     def test_next_session_the_failing_command_is_stopped_once_then_let_through(self):
-        self.fail("npm test", 'Exit code 1\nMissing script: "test"')
+        self.failed("npm test", 'Exit code 1\nMissing script: "test"')
         self.ok("node --test")
         self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
         first = self.pre("npm test")
@@ -1200,7 +1222,7 @@ class Lessons(Project):
         self.assertNotIn("Breaks", notes.render(self.lessons()[0]))  # a lesson is never counted towards a block
 
     def test_a_lesson_retires_itself_when_the_command_works_again(self):
-        self.fail("npm test", 'Exit code 1\nMissing script: "test"')
+        self.failed("npm test", 'Exit code 1\nMissing script: "test"')
         self.ok("node --test")
         self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
         got = self.ok("npm test", sid="s2")
@@ -1212,7 +1234,7 @@ class Lessons(Project):
 
     def test_a_secret_in_the_command_never_reaches_the_lesson(self):
         planted = "gh" + "p_" + rand(36)
-        self.fail("npm test", 'Exit code 1\nMissing script: "test"')
+        self.failed("npm test", 'Exit code 1\nMissing script: "test"')
         self.ok("API_TOKEN=%s node --test --name %s" % (planted, planted))
         self.assertNotIn(planted, self.all_text())
 

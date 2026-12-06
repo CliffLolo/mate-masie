@@ -60,20 +60,39 @@ SAFE_WORD = re.compile(r"[A-Za-z0-9_@%+.,:/-]+")
 SUB_TAKES_NAME = {"run", "run-script", "exec", "compose", "-m", "x", "dlx"}
 
 
+SETUP = ("cd", "export", "set", "source", ".", "echo", "true", "pushd", "popd", "printf")
+
+
+def _kind_of_words(words):
+    if not words or words[0] in LOOKERS:
+        return ""
+    text = _signature_of(words)
+    for name, rx in KINDS:
+        if rx.search(text):
+            return name
+    return ""
+
+
 def _command(cmd):
-    """The simple command of a shell line that does the work: the first one that is
-    not a change of folder or an environment set-up."""
-    for words in guard.simple_commands(cmd or ""):
-        if words and words[0] not in ("cd", "export", "set", "source", ".", "echo", "true", "pushd", "popd"):
+    """The simple command of a shell line that does the work. A line is often several commands:
+    `ls src/ && echo run && node --test tests/mail.test.js; echo "exit: $?"`. The one that does a
+    task of a known kind is taken; failing that, the first that is not a look at files or a
+    piece of set-up; failing that, the first. (Played in a Linux container on 6 Dec: with only
+    the first command read, the line above was an `ls`, and the lesson was learned a session late.)"""
+    commands = [w for w in guard.simple_commands(cmd or "") if w]
+    for words in commands:
+        if words[0] not in SETUP and _kind_of_words(words):
+            return words
+    for words in commands:
+        if words[0] not in SETUP and words[0] not in LOOKERS:
+            return words
+    for words in commands:
+        if words[0] not in SETUP:
             return words
     return None
 
 
-def signature(cmd):
-    """Program and subcommand: `npm test`, `npm run build`, `node --test`, `pytest`."""
-    words = _command(cmd)
-    if not words:
-        return ""
+def _signature_of(words):
     out = [words[0]]
     for w in words[1:]:
         if len(out) >= 2 and out[-1] not in SUB_TAKES_NAME:
@@ -84,6 +103,12 @@ def signature(cmd):
             break
         out.append(w)
     return " ".join(out)
+
+
+def signature(cmd):
+    """Program and subcommand: `npm test`, `npm run build`, `node --test`, `pytest`."""
+    words = _command(cmd)
+    return _signature_of(words) if words else ""
 
 
 def shown(cmd):
@@ -112,14 +137,7 @@ touch mkdir rm cp mv chmod chown ln git gh curl wget open code vim nano
 def kind(cmd):
     """The kind of task, judged on the program and its subcommand only, never on its
     arguments, and never for a program that only looks at files."""
-    words = _command(cmd)
-    if not words or words[0] in LOOKERS:
-        return ""
-    text = signature(cmd)
-    for name, rx in KINDS:
-        if rx.search(text):
-            return name
-    return ""
+    return _kind_of_words(_command(cmd))
 
 
 def wrong_command(error_text, exit_code):

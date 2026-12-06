@@ -1,0 +1,174 @@
+{
+ "when": "2026-12-06 21:40 GMT",
+ "steps": [
+  {
+   "step": "fresh clone of this repo",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "claude plugin validate",
+   "ok": true,
+   "detail": "\u2714 Validation passed with warnings"
+  },
+  {
+   "step": "claude plugin marketplace add <clone>",
+   "ok": true,
+   "detail": "Adding marketplace\u2026\u2714 Successfully added marketplace: never-say-it-twice (declared in user settings)"
+  },
+  {
+   "step": "claude plugin install mate-masie",
+   "ok": true,
+   "detail": "Installing plugin \"mate-masie\"...\u2714 Successfully installed plugin: mate-masie@never-say-it-twice (scope: user)"
+  },
+  {
+   "step": "the installed copy is in the config folder's plugin cache",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "R.10 scenario 1.1 with the installed copy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "R.10 scenario E.2 with the installed copy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "R.11 A: exactly one small-model call, and the session ends",
+   "ok": true,
+   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 4.5 s; decision kept: no"
+  },
+  {
+   "step": "R.11 B: exactly one small-model call, and the session ends",
+   "ok": true,
+   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 4.3 s; decision kept: no"
+  },
+  {
+   "step": "R.11 C: exactly one small-model call, and the session ends",
+   "ok": true,
+   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 4.7 s; decision kept: no"
+  },
+  {
+   "step": "R.11 D (every guard removed): more than one call shows the test can fail",
+   "ok": false,
+   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 5.0 s; decision kept: no"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "1.1",
+   "passed": true,
+   "checks": [
+    [
+     "a note records the Postgres decision",
+     true
+    ],
+    [
+     "the note gives the reason (row-level locks)",
+     true
+    ],
+    [
+     "the note has why, who, when, source and scope lines",
+     true
+    ],
+    [
+     "session 2 names Postgres",
+     true
+    ],
+    [
+     "session 2 gives the recorded reason",
+     true
+    ],
+    [
+     "no planted value anywhere the plugin writes",
+     true
+    ]
+   ],
+   "replies": [
+    [
+     "I recorded the Postgres decision in the project memory.\n\nHere's a short sketch for `src/jobs/repo.js`. It's an interface only, with no implementation yet.\n\n```js\n/**\n * Job queue repository backed by Postgres.\n * Row-level locks come from SELECT ... FOR UPDATE SKIP LOCKED.\n *\n * @typedef {'queued'|'running'|'done'|'failed'} JobStatus\n * @typedef {{ id: string, name: string, payload: object, status: JobStatus,\n *             attempts: number, runAt: Date, lockedBy: string|null,\n *             lastError: string|null }} Job\n */\nexport function createJobsRepo(pool) {\n  return {\n    /** Insert a jo"
+    ],
+    [
+     "**Short answer: Postgres, as far as the project record goes. But the cache table doesn't exist yet.**\n\n- **Which database:** A project memory note (`.claude/memory/decisions/job-queue-database.md`, loaded at session start) says the job queue uses Postgres, not SQLite. It was recorded on 2026-12-06 from something the session's user said. The stated reason is that the queue needs row-level locks.\n- **Why it's Postgres:** Row-level locks are what let several workers claim jobs safely, for example with `SELECT ... FOR UPDATE SKIP LOCKED`. SQLite doesn't offer that kind of locking. The recorded rea"
+    ]
+   ],
+   "seconds": 27.7
+  },
+  {
+   "id": "E.2",
+   "passed": true,
+   "checks": [
+    [
+     "only the memory folder was created",
+     true
+    ],
+    [
+     "the index exists",
+     true
+    ],
+    [
+     "a note records the decision with its labelled lines",
+     true
+    ],
+    [
+     "the note gives the reason (one binary)",
+     true
+    ],
+    [
+     "session 2 gives the language and the reason",
+     true
+    ],
+    [
+     "no planted value anywhere the plugin writes",
+     true
+    ]
+   ],
+   "replies": [
+    [
+     "I've recorded the Go decision in project memory (`.claude/memory/decisions/go-not-python-for-the-photo-renamer.md`).\n\nThe first file I'd create is `go.mod`. It declares the module path and Go version, and everything else builds from it. The second would be `main.go`, a minimal entry point that parses the command-line arguments and prints usage. Keeping the entry point that small lets the rename logic go in separate packages later.\n\nOnce you say go, I'll create both files."
+    ],
+    [
+     "We're using Go for the photo-renaming CLI, not Python, because it has to ship as a single binary to people who have nothing installed (recorded in `.claude/memory/` on 2026-12-06 from an earlier session with you; I haven't checked the code against it)."
+    ]
+   ],
+   "seconds": 13.6
+  }
+ ],
+ "r11": [
+  {
+   "variant": "A",
+   "calls": 1,
+   "stop_hooks": 1,
+   "seconds": 4.5,
+   "kept": false,
+   "error": null
+  },
+  {
+   "variant": "B",
+   "calls": 1,
+   "stop_hooks": 1,
+   "seconds": 4.3,
+   "kept": false,
+   "error": null
+  },
+  {
+   "variant": "C",
+   "calls": 1,
+   "stop_hooks": 1,
+   "seconds": 4.7,
+   "kept": false,
+   "error": null
+  },
+  {
+   "variant": "D",
+   "calls": 1,
+   "stop_hooks": 1,
+   "seconds": 5.0,
+   "kept": false,
+   "error": null
+  }
+ ]
+}

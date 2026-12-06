@@ -508,7 +508,7 @@ The organizers: "We run your plugin the way ./try-plugin does: your plugin plus 
 
 ## 15a. Linux (6 Dec)
 
-Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 116 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
+Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 118 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
 
 ## 16. Jobs 4 and 5 as built (6 Dec, thin)
 
@@ -640,3 +640,35 @@ Also built for the teammate case: at session start the index is rebuilt from the
 3. **The person's own words.** Never kept, in any turn; section 4 now says so and its example no longer shows a quote. The session-state flag that marked credential turns for this was set and never read; it is removed.
 
 The examples in `docs/examples/long-project/` were replaced with a fresh default-model run after these corrections: 15 of 15 checks, the extractor on 1 of 10 turns for 2.3 s. Its lesson note carries the new triggers and its Friday note the `Enforcement:` line.
+
+## 28. The token sitting: what it showed (run by you, 6 Dec 21:40 GMT; read by me afterwards)
+
+You ran `sh tests/token-sitting.sh` in your own shell and revoked the token; I read `tests/results/installed.json` and `tests/results/interactive-linux.json`. Neither file holds the token, a home path or an address.
+
+**Your own setup was not touched.** The marketplace and the plugin were added "in user settings" of the throwaway config folder the script made (`CLAUDE_CONFIG_DIR` under the temp folder, deleted at the end). Checked afterwards: no file under your `~/.claude/plugins/` or your settings mentions the marketplace or the plugin. The two `mate-masie` data folders there date from 5 Dec, from my `--plugin-dir` runs.
+
+**R.10, the model half: done.** With the copy installed from a fresh clone and no `--plugin-dir`, scenario 1.1 (a decision comes back with its reason) and E.2 (an empty folder, first decision) both pass, one try each, small model.
+
+**R.11: the plugin did not start itself again, and the test proves less than I designed it to.**
+
+| Variant | Small-model calls | Stop hooks in the outer session | Ended in |
+|---|---|---|---|
+| A as built | 1 | 1 | 4.5 s |
+| B "hooks off" removed from the nested call | 1 | 1 | 4.3 s |
+| C that, the "no settings" flag and the launcher's environment guard removed | 1 | 1 | 4.7 s |
+| D the marker check removed too: no guard left | 1 | 1 | 5.0 s |
+
+- In no variant did the plugin loop. That much is observed.
+- **Variant D was meant to loop and did not, so this test could not show that it can fail.** A test that cannot fail is not evidence that the guards work. I do not know why D did not loop.
+- **In all four, the decision was not kept**, although the small model was called once. My script did not record what the Stop hook said, and the sessions' transcripts were in the throwaway folder it deletes, so I cannot tell whether the nested call failed (for instance at login in that config folder), or answered and found nothing. If it failed before running a turn, no nested session ever reached a Stop hook, which would also explain D. That is a possibility, not a finding.
+- So the honest state of R.11: no loop was seen on an installed copy; whether the nested call works at all under a token login in a fresh config folder is **not known**; the guards themselves rest on the spike of 5 Dec (with `--plugin-dir` passed to the nested call on purpose) and on the engine tests. On Linux the fallback did not run in any of the eight scenarios, so it is unverified there too. The script now records the Stop hook's words, so one more run would settle it.
+
+**Linux, interactive, small model, one try each: 7 of 8.** Debian in a container, `sh` is dash, Claude Code 2.1.337. The trust dialog, the "manual mode" line, the note command with no prompt, the red refusal in 2.2 and the block in 6.10 all behaved as on the Mac.
+
+**4.1 failed, and the cause is not Linux.** From the kept evidence: the lesson was learned in session 2 instead of session 1, so session 2 began with the failing command. In session 1 every shell line the model ran was a compound one, and the line that worked was
+
+`ls src/ && echo "--- run:" && node --test tests/mail.test.js 2>&1; echo "EXIT CODE: $?"`
+
+My code read only the first command of a line, so this was an `ls`, which is no kind of task, and the failed `npm test` was never paired with it. I replayed that session's four recorded lines through the engine on this Mac before changing anything: the same result, no lesson. So it is not about Linux and not about the container. It is a fault in the engine that depends on how the model words its shell lines; on the Mac the model had happened to run the working command on a line of its own, or after a pipe, each time 4.1 passed. The engine now takes, from a compound line, the command that does a task of a known kind; the test is built from the recorded lines. A second Linux run is not needed for this.
+
+After the fix, on this Mac, small model: 4.1 headless 3 of 3 (and 4.3, the silent twin, 3 of 3), and 4.1 interactive 3 of 3.

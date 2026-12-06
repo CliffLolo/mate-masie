@@ -35,6 +35,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Sunday, 21:16 CET (`date`).** Done: the secrets rows, T.1, R.9, and everything for the token sitting prepared and dry-run (design sections 25 and 26). When the session is restarted with the token: `sh tests/token-sitting.sh`, nothing else, then tell you at once so you can revoke. After that: one three-try default-model run of everything; README numbers and the install line; the video.
 
+**Monday 7 Dec, 00:05 CET; 56.9 hours to the deadline.** The token sitting is done and the token revoked (design section 28). R.10 is complete. R.11 is half an answer: no loop seen, the test could not fail, and the fallback kept nothing with the installed copy for a reason not recorded. Linux interactive: 7 of 8, the failure being an engine fault now fixed. Open: one more token run for R.11 if you want it settled (the script now records what is needed); a three-try default-model run of all 50 scenarios; the README's install line; the video.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

@@ -147,14 +147,17 @@ def main():
         stops = sum(1 for ev in turn["events"] if ev.get("subtype") == "hook_response" and "Stop" in str(ev.get("hook_name")))
         calls = extractor_runs(config) - before
         kept = os.path.isdir(os.path.join(proj, ".claude", "memory"))
-        detail = "small-model calls: %d; Stop hook runs in the outer session: %d; ended in %.1f s; decision kept: %s" % (
-            calls, stops, seconds, "yes" if kept else "no")
+        # what the Stop hook told the person: says whether the nested call answered, failed or found nothing
+        said = " | ".join(str(ev.get("stdout") or "")[:300] for ev in turn["events"]
+                          if ev.get("subtype") == "hook_response" and "Stop" in str(ev.get("hook_name")))
+        detail = "small-model calls: %d; Stop hook runs in the outer session: %d; ended in %.1f s; decision kept: %s; the hook said: %s" % (
+            calls, stops, seconds, "yes" if kept else "no", said or "nothing")
         if name == "D":
             step("R.11 %s (every guard removed): more than one call shows the test can fail" % name, calls > 1 and not turn["error"], detail)
         else:
             step("R.11 %s: exactly one small-model call, and the session ends" % name, calls == 1 and stops == 1 and not turn["error"], detail)
         report.setdefault("r11", []).append({"variant": name, "calls": calls, "stop_hooks": stops, "seconds": seconds, "kept": kept,
-                                             "error": turn["error"]})
+                                             "error": turn["error"], "said": runner.clean(said, {})})
     shutil.rmtree(root, ignore_errors=True)
     runner.save(os.path.join(runner.RESULTS, "installed.json"), report)
     return 0 if all(s["ok"] for s in report["steps"]) else 1
