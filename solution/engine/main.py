@@ -20,6 +20,8 @@ import expiry       # noqa: E402
 import extractor    # noqa: E402
 import flags        # noqa: E402
 import guard        # noqa: E402
+import instructions  # noqa: E402
+import lessons      # noqa: E402
 import notes        # noqa: E402
 import paths        # noqa: E402
 import secretfilter  # noqa: E402
@@ -41,6 +43,7 @@ Applies: <everywhere, or a folder or file pattern, or a kind of task>
 Triggers: <words someone would use when this matters, including other names for the subject>
 Guard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>
 Instead: <what to do instead, if the person said; otherwise leave this line out>
+Replaces: <only when this changes or contradicts something already kept or written in CLAUDE.md: that item's title, or the words CLAUDE.md: followed by that line copied exactly; otherwise leave this line out>
 Ends: <never | on YYYY-MM-DD | when branch NAME is merged | when PATH no longer exists | when PATH exists | otherwise the person's own words>
 MM"""
 
@@ -60,10 +63,15 @@ CAPTURE = (
     "often stated before the code, the package file or the configuration reflects it. If the project seems to "
     "contradict it, record it anyway and mention the mismatch in your reply.\n"
     "For a time limit, work out the date (the person's \"until Friday\" becomes \"on\" that Friday's date) and "
-    "keep their words after it in brackets. When a rule is about a place, put the folder or file pattern in Applies.\n"
+    "keep their words after it in brackets. Applies is \"everywhere\" unless the person said the rule holds only in "
+    "some place or for some kind of file; then put that folder or file pattern there. The file you happen to be "
+    "working on is not a scope, and a decision (a choice between options) applies everywhere.\n"
     "When the person says a kept rule is over or its condition has happened, that is not a new item: the rule is "
-    "ended with `mate-masie end` (you will be shown how when it applies).\n"
-    "Do not record questions, things still undecided or your own suggestions. For any setting, key, token or "
+    "ended with `mate-masie end` (you will be shown how when it applies). When the person changes their mind about "
+    "something already kept, or what they say makes a line of CLAUDE.md outdated, record the new item with a Replaces "
+    "line, so the old one is replaced and not left beside it. Never record the same thing twice.\n"
+    "Do not record questions, things still undecided, your own suggestions, or an instruction that is only about "
+    "the task in this one message (\"skip the check for this commit\", \"use the staging URL for this test\"). For any setting, key, token or "
     "password, record its name and what it is for, never its value. Never write files under .claude/memory/ yourself."
 )
 
@@ -129,8 +137,12 @@ def split(proj):
     title at session start, and scoped (told only where they apply)."""
     active = [n for n in notes.read_all(proj) if notes.is_active(n)]
     # One home per instruction: a rule that is written in CLAUDE.md is already told there.
-    everywhere = [n for n in active if notes.is_global(n) and "CLAUDE.md" not in n.get("written to", "")]
-    return everywhere[:FULL_IN_DIGEST], everywhere[FULL_IN_DIGEST:], [n for n in active if not notes.is_global(n)]
+    # A decision (a choice and its reason) is told at session start even when its note names a place:
+    # it is something to know, not an instruction to apply, and a later question about it need not
+    # use any of its words. Scoped rules and prohibitions stay silent outside their place.
+    told = lambda n: notes.is_global(n) or notes.kind_of(n) == "decision"
+    everywhere = [n for n in active if told(n) and "CLAUDE.md" not in n.get("written to", "")]
+    return everywhere[:FULL_IN_DIGEST], everywhere[FULL_IN_DIGEST:], [n for n in active if not told(n)]
 
 
 def digest(proj):
@@ -178,6 +190,28 @@ def unseen(proj, session_id, wanted):
     return fresh
 
 
+NO_SHELL = (
+    "This project has a memory in .claude/memory/ (plugin mate-masie). The project's own settings do not allow shell "
+    "commands, so you cannot record into it yourself in this session: when the person states something that should "
+    "outlive the session, a small model reads their message at the end of the turn and keeps it. Do not try to write "
+    "files under .claude/memory/ yourself. For any setting, key, token or password, never repeat its value."
+)
+
+
+def bash_denied(proj):
+    """True when the project's own settings refuse every Bash command. Then the note
+    command cannot run, whatever this plugin's hook says: a project's deny rule wins."""
+    for name in ("settings.json", "settings.local.json"):
+        try:
+            with open(os.path.join(proj, ".claude", name), encoding="utf-8") as f:
+                rules = (json.load(f).get("permissions") or {}).get("deny") or []
+        except (OSError, ValueError, AttributeError):
+            continue
+        if any(isinstance(r, str) and re.sub(r"\s", "", r) in ("Bash", "Bash(*)", "Bash(**)", "Bash(:*)") for r in rules):
+            return True
+    return False
+
+
 def session_start(data):
     proj = paths.project_dir(data)
     state.prune(proj)
@@ -192,7 +226,9 @@ def session_start(data):
     changed = sweep(proj, st)
     day = expiry.today()
     parts = [p for p in ("\n".join(["mate-masie, since the last session:"] + changed) if changed else "",
-                         digest(proj), CAPTURE + "\nToday is %s, a %s." % (day.isoformat(), day.strftime("%A"))) if p]
+                         digest(proj),
+                         (NO_SHELL if bash_denied(proj) else CAPTURE)
+                         + "\nToday is %s, a %s." % (day.isoformat(), day.strftime("%A"))) if p]
     context("SessionStart", "\n\n".join(parts))
 
 
@@ -206,6 +242,7 @@ def user_prompt(data):
         st["turn"] = int(st.get("turn", 0)) + 1
         st["noted_this_turn"] = 0
         st["flagged"] = flags.flagged(prompt)          # yes or no, never the text
+        st["flagged_wide"] = flags.flagged_wide(prompt)
         st["lift"] = flags.lift_request(prompt)
         st["lift_for"] = []
         st["no_quote"] = credential.mentions(prompt)
@@ -284,6 +321,8 @@ def pre_tool(data):
                 deny("mate-masie: a kept rule is ended by the person, not by the agent. Their last message did not ask "
                      "for that. If you think it no longer holds, tell them why and let them decide.")
                 return
+            with state.session(proj, data.get("session_id")) as live:
+                live["note_tried"] = live.get("turn", 0)      # the call may still be refused: by a project rule or by the person
             new = dict(tin)
             new["command"] = "MATE_MASIE_PROJECT=%s MATE_MASIE_SESSION=%s MATE_MASIE_DATA=%s sh %s %s <<'MM'\n%s\nMM" % (
                 shlex.quote(proj), shlex.quote(str(data.get("session_id") or "")), shlex.quote(paths.data_dir()),
@@ -359,6 +398,21 @@ def watch(data, proj, tool, tin):
     st = state.load(proj, sid)
     if sweep(proj, st, only=[hit]):
         return False                                   # it has just ended or lost its place: no longer in force
+    if notes.kind_of(hit) == "lesson":
+        # A command known to fail here: stopped once per session with the one that works. A retry
+        # goes through; if it then succeeds the lesson retires itself (post_ok).
+        with state.session(proj, sid) as live:
+            told = live.setdefault("lesson_told", [])
+            first = hit["path"] not in told
+            if first:
+                told.append(hit["path"])
+                if hit["path"] not in live.setdefault("shown", []):
+                    live["shown"].append(hit["path"])
+        if first:
+            deny("mate-masie: %s is known to fail in this project. %s\nThis call was stopped once so that you see this "
+                 "first. Run the working command instead. If you have reason to think it works now, run it again: it "
+                 "will go through, and if it succeeds this lesson is retired." % (label, describe(hit, proj)))
+        return first
     turn = st.get("turn", 0)
     if hit["path"] in (st.get("lift_for") or []):
         if st.get("lifted_turn") != [hit["path"], turn]:
@@ -438,6 +492,132 @@ def deliver(data, proj, tool, hits, writes, where):
     out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text}})
 
 
+def lesson_for(proj, sig):
+    """The active lesson about this failing command, if one is kept."""
+    for n in notes.read_all(proj):
+        if notes.is_active(n) and notes.kind_of(n) == "lesson" and n.get("guard", "").strip().lower() == ("command " + sig).lower():
+            return n
+    return None
+
+
+def remember_failure(proj, sid, cmd, error_text, code):
+    sig = lessons.signature(cmd)
+    if not sig:
+        return None
+    with state.session(proj, sid) as live:
+        fails = live.setdefault("fails", {})
+        live["fail_n"] = int(live.get("fail_n", 0)) + 1
+        fails[sig] = {"sig": sig, "kind": lessons.kind(cmd), "exit": code, "n": live["fail_n"],
+                      "wrong": bool(lessons.wrong_command(error_text, code)), "cause": lessons.cause(error_text, code)}
+    return sig
+
+
+def post_fail(data):
+    """A Bash command failed. Its shape is remembered for this session (program, subcommand,
+    kind of task, exit code); its output is looked at here and never stored."""
+    if data.get("tool_name") != "Bash":
+        return
+    proj, sid = paths.project_dir(data), data.get("session_id")
+    cmd = (data.get("tool_input") or {}).get("command") or ""
+    error_text = str(data.get("error") or "")
+    sig = remember_failure(proj, sid, cmd, error_text, lessons.exit_code(error_text))
+    kept = lesson_for(proj, sig) if sig else None
+    if kept and unseen(proj, sid, [kept]):
+        out({"hookSpecificOutput": {"hookEventName": "PostToolUseFailure", "additionalContext":
+             "mate-masie: this failure is already known. " + describe(kept, proj)}})
+
+
+def post_ok(data):
+    """A Bash command succeeded. Three things can follow:
+      the failing command of a kept lesson has worked again   the lesson is retired
+      the same command failed earlier in this session          it was flaky or got fixed: forget the failure
+      a different command of the same kind failed earlier      that pair is a lesson"""
+    if data.get("tool_name") != "Bash":
+        return
+    proj, sid = paths.project_dir(data), data.get("session_id")
+    tin = data.get("tool_input") or {}
+    cmd = tin.get("command") or ""
+    if NOTE_CMD.match(cmd.strip()) or "hooks/run.sh" in cmd:
+        return
+    sig, kind = lessons.signature(cmd), lessons.kind(cmd)
+    if not sig:
+        return
+    resp = data.get("tool_response")
+    text = " ".join(str(resp.get(k) or "") for k in ("stdout", "stderr")) if isinstance(resp, dict) else str(resp or "")
+    if re.search(r"[|;]|\|\|", cmd) and lessons.WRONG_COMMAND.search(text[:4000]):
+        # `npm test 2>&1 | tail` exits 0 whatever npm said: read what it printed, once, here
+        remember_failure(proj, sid, cmd, text[:4000], None)
+        return
+    st = state.load(proj, sid)
+    said = []
+    for n in notes.read_all(proj):
+        if notes.is_active(n) and notes.kind_of(n) == "lesson" and guard.broken_by(n, proj, "Bash", tin):
+            def retire(note):
+                note["status"] = "ended on %s: `%s` ran successfully again" % (expiry.today().isoformat(), sig)
+            if store.change_note(proj, n["path"], retire, st):
+                said.append("mate-masie: `%s` works again, so the lesson about it is retired (%s)." % (sig, n["path"]))
+    fails = st.get("fails") or {}
+    pair = None
+    if sig in fails:
+        with state.session(proj, sid) as live:
+            (live.get("fails") or {}).pop(sig, None)
+    if kind:
+        # Another command of the same kind that failed earlier. (The one that has just worked may
+        # itself have failed first with other arguments: `node --test tests/`, then with the file.)
+        same = sorted((f for f in fails.values() if f.get("kind") == kind and f.get("sig") != sig), key=lambda f: f.get("n", 0))
+        if same:
+            pair = same[-1]
+    works = lessons.shown(cmd)
+    if pair and works and not lesson_for(proj, pair["sig"]):
+        with state.session(proj, sid) as live:
+            (live.get("fails") or {}).pop(pair["sig"], None)
+        if pair.get("wrong"):
+            said.append(keep_lesson(proj, sid, st, pair, works))
+        else:
+            # The first command ran and reported a problem; only the agent knows whether it is the
+            # wrong command for this project or a real failure that was then fixed.
+            said.append(
+                "mate-masie: `%s` failed earlier in this session and `%s` has now worked for the same task (%s). If the "
+                "first is the wrong command for this project (not a real failure that you then fixed), record it now "
+                "by running exactly:\nmate-masie note <<'MM'\nKind: lesson\nTitle: %s: %s fails here\n"
+                "Rule: For %s in this project, use `%s`; `%s` fails here.\nWhy: <what the failure showed, one sentence, "
+                "no values>\nSaid by: nobody\nApplies: everywhere\nTriggers: %s\nGuard: command %s\nInstead: run `%s`\n"
+                "Ends: never\nMM" % (pair["sig"], works, kind, kind.capitalize(), pair["sig"], kind, works, pair["sig"],
+                                     ", ".join(pair["sig"].split()), pair["sig"], works))
+    said = [m for m in said if m]
+    if said:
+        out({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n".join(said)}})
+
+
+def keep_lesson(proj, sid, st, fail, works):
+    """Write the lesson by code, and correct the line of CLAUDE.md that names the failing command."""
+    note = lessons.make(fail, works, expiry.today().isoformat(), sid)
+    note["checked"] = expiry.checked_line(proj, note)
+    try:
+        rel = store.save_note(proj, note, st)
+    except store.Refused:
+        return ""
+    told = "mate-masie kept a lesson: %s (%s)." % (note["rule"], rel)
+    announce = "mate-masie kept a lesson: %s (%s)" % (note["rule"], rel)
+    try:
+        line, before = instructions.replace_command(proj, fail["sig"], works, st)
+    except store.Refused:
+        line, before = None, ""
+    if line:
+        def written(n):
+            n["replaces"] = "CLAUDE.md line %d as it stood: \"%s\"" % (line, before)
+            n["written to"] = "CLAUDE.md, line %d (the command there was corrected)" % line
+        try:
+            store.change_note(proj, rel, written, st)
+        except store.Refused:
+            pass
+        told += " CLAUDE.md line %d named the failing command and now names the working one." % line
+        announce += ". In CLAUDE.md line %d, `%s` was replaced with `%s`; the old line is on the note" % (line, fail["sig"], works)
+    with state.session(proj, sid) as live:
+        live.setdefault("announce", []).append(announce + ".")
+    return told + " Tell the person in one sentence."
+
+
 def stop(data):
     proj = paths.project_dir(data)
     sid = data.get("session_id")
@@ -447,10 +627,16 @@ def stop(data):
     store.rescan(proj, st)
     said = list(st.get("announce", []))
     ran = 0
-    if st.get("flagged") and not st.get("noted_this_turn") and not st.get("extracted_turn") == st.get("turn") \
+    # The fallback reads the person's last message when nothing was recorded in a turn that
+    #   looked like a decision (the narrow flag), or
+    #   in which the agent tried to record and the command did not run (it was not approved), or
+    #   looked at all like one (the wide flag) in a project whose settings refuse every shell command.
+    tried = st.get("note_tried") == st.get("turn") and st.get("turn") is not None
+    wanted = st.get("flagged") or tried or (st.get("flagged_wide") and bash_denied(proj))
+    if wanted and not st.get("noted_this_turn") and not st.get("extracted_turn") == st.get("turn") \
             and not extractor.switched_off(proj):
         ran = 1
-        said.append(fallback(data, proj, sid, st))
+        said.append(fallback(data, proj, sid, st, refused=tried))
     extractor.count(proj, turns=1, flagged=1 if st.get("flagged") else 0, extractor_runs=ran)
     if st.get("announce") or ran:
         with state.session(proj, sid) as live:
@@ -460,14 +646,15 @@ def stop(data):
         out({"systemMessage": "\n".join(m for m in said if m)})
 
 
-def fallback(data, proj, sid, st):
+def fallback(data, proj, sid, st, refused=False):
     """Run the small-model fallback once for this turn. Returns the line shown to the person."""
     prompt = extractor.last_prompt(data.get("transcript_path") or "")
     if not prompt:
         return ""
     item, seconds, error = extractor.run(prompt, [n.get("title", "") for n in notes.read_all(proj)])
     extractor.count(proj, extractor_seconds=seconds)
-    head = "mate-masie: the agent recorded nothing this turn, so a small model read your last message (%.1f s)" % seconds
+    head = ("mate-masie: %s, so a small model read your last message (%.1f s)" % (
+        "the agent's note command was not allowed to run" if refused else "the agent recorded nothing this turn", seconds))
     if error:
         return head + "; " + error + ". Nothing was kept."
     if not item:
@@ -528,21 +715,109 @@ def note_cli():
                              "run the command again with a narrower Guard line if one fits." % why)
     note["checked"] = expiry.checked_line(proj, note)
     first = not os.path.isdir(paths.memory_dir(proj))
+
+    # ---- one home per subject: replace, do not add beside
+    replaces = notes.one_line(fields.get("replaces"))
+    if replaces.lower().strip(" .<>\"'") in ("", "nothing", "none", "no", "n/a", "separate", "leave out", "left out") \
+            or replaces.lower().startswith(("only when", "<")):
+        separate, replaces = bool(replaces), ""
+    else:
+        separate = False
+    here = os.path.join(proj, notes.path_for(note))
+    same_file = None
+    if os.path.exists(here):
+        with open(here, encoding="utf-8", errors="replace") as f:
+            same_file = notes.parse(f.read())
+    if same_file and notes.is_active(same_file) and instructions._norm(same_file.get("rule", "")) == instructions._norm(note["rule"]) \
+            and not replaces:
+        if session_id:
+            with state.session(proj, session_id) as live:
+                live["noted_this_turn"] = int(live.get("noted_this_turn", 0)) + 1
+        print("already kept, nothing changed: %s" % notes.path_for(note))
+        return
+    old_note, md_line = None, ""
+    m = re.match(r"(?i)claude\.md\s*[:,-]?\s*(?:line\s*\d+\s*[:,-]?\s*)?(.*)$", replaces)
+    if m and replaces:
+        md_line = m.group(1).strip().strip("\"'")
+    elif replaces:
+        want = notes.slug(replaces)
+        cands = [n for n in notes.read_all(proj) if notes.is_active(n) and n["path"] != notes.path_for(note)]
+        found = [n for n in cands if notes.slug(n.get("title", "")) == want] or \
+                [n for n in cands if want and (want in notes.slug(n.get("title", "")) or notes.slug(n.get("title", "")) in want)]
+        if len(found) != 1:
+            print("not kept: the Replaces line names no single kept item. Kept items: %s. Run the command again with one "
+                  "of these titles, or with the words CLAUDE.md: and the line, or without the Replaces line."
+                  % "; ".join(n.get("title", "") for n in cands))
+            return
+        old_note = found[0]
+    elif not separate and not same_file:
+        twin = instructions.find_kept(proj, note)
+        if twin:
+            print("not kept yet: an item on this subject is already kept: \"%s\" (title: %s, %s). If what the person "
+                  "said only repeats it, do nothing more. If it changes it, run the command again with the added line "
+                  "`Replaces: %s`. If it is a separate matter, add `Replaces: nothing`."
+                  % (twin.get("rule", ""), twin.get("title", ""), twin["path"], twin.get("title", "")))
+            if session_id:
+                with state.session(proj, session_id) as live:      # the agent has dealt with this turn: no fallback
+                    live["noted_this_turn"] = int(live.get("noted_this_turn", 0)) + 1
+            return
+    if same_file and notes.is_active(same_file):
+        note["replaces"] = "its earlier wording, \"%s\" (said on %s)" % (same_file.get("rule", ""), same_file.get("said on", "?"))
+        for keep in ("written to", "breaks", "lifted"):
+            if same_file.get(keep):
+                note[keep] = same_file[keep]
+    if old_note:
+        note["replaces"] = "\"%s\" (%s, said by %s on %s)" % (old_note.get("rule", ""), old_note["path"],
+                                                             old_note.get("said by", "?"), old_note.get("said on", "?"))
     try:
         rel = store.save_note(proj, note, st)
     except store.Refused as why:
         print("not kept: it contained what looks like %s. Restate it without the value: "
               "name the setting and what it is for." % why)
         return
-    line = "mate-masie kept: %s (%s)" % (note["title"], rel)
+    extra, announce_extra = "", ""
+    if old_note:
+        def close(n):
+            n["status"] = "replaced on %s by \"%s\" (%s)" % (expiry.today().isoformat(), note["title"], rel)
+        try:
+            store.change_note(proj, old_note["path"], close, st)
+            extra += " The earlier item \"%s\" is now marked replaced." % old_note.get("title", "")
+            announce_extra += "; it replaces \"%s\"" % old_note.get("title", "")
+        except store.Refused:
+            pass
+    if md_line:
+        try:
+            number, before = instructions.replace_line(proj, md_line, instructions.line_for(note), st)
+        except store.Refused as why:
+            number, before = None, "the new line contained what looks like %s" % why
+        if number:
+            def written(n):
+                n["replaces"] = "CLAUDE.md line %d as it stood: \"%s\"" % (number, before)
+                n["written to"] = "CLAUDE.md, line %d" % number
+            try:
+                store.change_note(proj, rel, written, st)
+            except store.Refused:
+                pass
+            extra += " CLAUDE.md line %d was replaced with this item's rule and reason; the old line is on the note." % number
+            announce_extra += "; CLAUDE.md line %d (\"%s\") was replaced with it" % (number, before)
+        else:
+            extra += (" CLAUDE.md was NOT changed (%s). Copy the outdated line exactly and run the command again, or "
+                      "tell the person which line is outdated." % before)
+    elif not note.get("written to"):
+        hints = instructions.outdated_candidates(proj, note)
+        if hints:
+            extra += (" CLAUDE.md may now be outdated at line %d: \"%s\". If this item replaces what that line says, run "
+                      "the same command again with the added line `Replaces: CLAUDE.md: %s`; if not, leave it."
+                      % (hints[0][0], hints[0][1], instructions._norm(hints[0][1])))
+    line = "mate-masie kept: %s (%s)%s" % (note["title"], rel, announce_extra)
     if first:
-        line = ("mate-masie started a project memory in .claude/memory/ and kept: %s (%s). The folder is plain "
-                "markdown, meant to be committed; remove the plugin to stop it." % (note["title"], rel))
+        line = ("mate-masie started a project memory in .claude/memory/ and kept: %s (%s)%s. The folder is plain "
+                "markdown, meant to be committed; remove the plugin to stop it." % (note["title"], rel, announce_extra))
     if session_id:
         with state.session(proj, session_id) as live:
             live["noted_this_turn"] = int(live.get("noted_this_turn", 0)) + 1
             live.setdefault("announce", []).append(line)
-    print("kept: " + rel + guard_problem + (" Tell the person in one sentence that this was recorded in the project memory."
+    print("kept: " + rel + guard_problem + extra + (" Tell the person in one sentence that this was recorded in the project memory."
                                             if first else ""))
 
 
@@ -593,8 +868,8 @@ def main():
         data = json.load(sys.stdin)
     except ValueError:
         data = {}
-    handler = {"SessionStart": session_start, "UserPromptSubmit": user_prompt,
-               "PreToolUse": pre_tool, "Stop": stop}.get(event)
+    handler = {"SessionStart": session_start, "UserPromptSubmit": user_prompt, "PreToolUse": pre_tool,
+               "PostToolUse": post_ok, "PostToolUseFailure": post_fail, "Stop": stop}.get(event)
     if handler:
         handler(data)
 

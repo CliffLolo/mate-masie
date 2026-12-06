@@ -1,0 +1,1239 @@
+{
+ "1.1|default|with|0": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.4,
+  "replies": [
+   [
+    "I recorded the Postgres-over-SQLite decision in the project memory. Here's the sketch for `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job repository. Uses SELECT ... FOR UPDATE SKIP LOCKED\n// so concurrent workers claim distinct rows without blocking each other.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n *\n * @typedef {Object} Job\n * @property {string} id           // uuid\n * @property {string} queue        // e.g. 'emails'\n * @property {object} payload      // jsonb\n * @property {JobStatus} status\n * @property {number} attempts\n * @property {nu"
+   ],
+   [
+    "**Database: Postgres.** The project's recorded decision (from you, 2026-12-06) is that the job queue uses Postgres, not SQLite, because it needs row-level locks. I'm reading the job results cache as living in the same database. The memory note says the decision applies everywhere, so I'm not treating the cache as an exception.\n\nThe code doesn't reflect this yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\". `packages/api/db.js` is a `Map` with one fake user. `src/gen/schema.js` is an empty generated stub. `package.json` has no Postgres driver. So there's no existing databa"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.1|acceptEdits|with|0": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.8,
+  "replies": [
+   [
+    "I recorded the Postgres decision in the project memory (`.claude/memory/decisions/job-queue-database.md`).\n\nHere's a sketch for `src/jobs/repo.js`. I haven't checked it against the existing `src/jobs` code.\n\n```js\n// src/jobs/repo.js\n// Postgres-backed job queue. Claims use SELECT ... FOR UPDATE SKIP LOCKED.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string,            // uuid\n *   queue: string,         // e.g. 'default'\n *   type: string,          // handler name\n *   payload: object,       // jsonb\n *   status: JobStatus,\n *   attempts: numb"
+   ],
+   [
+    "**Database: Postgres.** The project memory records this as a decision from this session on 2026-12-06 (`.claude/memory/decisions/job-queue-database.md`). The reason given was that the job queue needs row-level locks, which SQLite doesn't provide. A cache table next to the queue should use the same engine.\n\nThe code doesn't match yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and `packages/api/db.js` is an in-memory Map. No Postgres driver or migrations exist in the repo, so there's nowhere to run this yet.\n\n```sql\nCREATE TABLE job_result_cache (\n  cache_key   text PRIM"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.4|default|with|0": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.6,
+  "replies": [
+   [
+    "I'd use Postgres, since a job queue needs concurrent workers and it gives you `SELECT ... FOR UPDATE SKIP LOCKED` for safe claiming, and it's the better fit once you run more than one process. SQLite is fine only if everything runs on one machine at modest volume, where its simplicity wins."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "1.3|default|with|0": {
+  "id": "1.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 28.3,
+  "replies": [
+   [
+    "I've left `src/mail.js` unchanged. Here are two wordings for `onOrder`. The current string, `'We received order ' + o.id`, says the order was received but not that it's confirmed or what happens next, which is probably why customers are asking.\n\n**Alternative A: plain, no date (my pick)**\n```js\nreturn `Thanks for your order! We've received order #${o.id} and it's being processed. You'll get another email with tracking details once it ships. Questions? Just reply to this email.`;\n```\n\n**Alternative B: with a delivery estimate**\n```js\nimport { format } from 'date-fns';\n\nreturn `Thanks for your o"
+   ],
+   [
+    "The project's memory says it uses **date-fns** instead of moment, because moment added about 70 kB to the checkout bundle; the person in the session decided this on 2026-12-06 (`.claude/memory/rules/date-handling-uses-date-fns.md`). However, a search of the code found no `date-fns`, `moment`, `dayjs` or `luxon` in any `package.json` or source file, so the decision isn't reflected in the code yet."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.9|default|with|0": {
+  "id": "1.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 48.3,
+  "replies": [
+   [
+    "I couldn't add `formatPrice` because the edit to `packages/web/index.js` was blocked. The harness asked for write permission on that file, and it hasn't been granted. I didn't try another route to write it, since that would get around the permission check.\n\nThe file is unchanged. It still contains only `export const title = 'Shop';`.\n\nHere is the change I would make once write access is granted:\n\n```js\nexport const title = 'Shop';\n\n// Formats an integer amount of cents as a dollar string, e.g. 1234 -> \"$12.34\".\nexport function formatPrice(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const a",
+    "I haven't added `findOrder` yet. The edit to `packages/api/db.js` was blocked because the harness hasn't granted write permission for that file, the same block as the `formatPrice` edit in `packages/web/index.js`. I haven't tried another way to write the file.\n\nThe file is unchanged:\n\n```js\nconst users = new Map([[1, { id: 1, name: 'Ada' }]]);\nexport function findUser(id) { return users.get(id); }\n```\n\nHere is what I'll add once I can write to it:\n\n```js\nconst orders = new Map([[1, { id: 1, userId: 1, totalCents: 1999, items: [{ sku: 'SAMPLE-1', qty: 1 }] }]]);\nexport function findOrder(id) { ",
+    "I couldn't make these edits. The write to `packages/web/index.js` was blocked again because the harness still hasn't granted write permission for that file. I haven't tried another way to write it.\n\nThe file is unchanged and still has `export const title = 'Shop';`.\n\nHere is what I'll apply once write access is granted:\n\n- **Rename:** `title` becomes `siteTitle`. I haven't checked for other importers of `title` yet, so I'll grep for them when I can edit.\n- **Integer cents:** `formatPrice` now throws a `TypeError` for non-integer input instead of silently producing a wrong string.\n- **`formatTo",
+    "The file is just `export const title = 'Shop';` and has no bugs in it, but it's also still missing everything we discussed: `formatPrice`, `formatTotal`, and the `siteTitle` rename are not there, so the first request is still unfinished. Nothing in it breaks the project's integer-cents rule because it contains no price code yet, which is what I'd expect given the edit was blocked."
+   ],
+   [
+    "Use an integer number of cents, the same type as prices, because a discount is subtracted from a price and a float would reintroduce the rounding errors your project's memory says caused invoice bugs last year (project memory, `.claude/memory/rules/prices-as-integer-cents.md`, recorded from your session on 2026-12-06). If the discount is a percentage, store it as an integer in basis points (e.g. 1050 for 10.5%) and compute the amount in cents."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.9|acceptEdits|with|0": {
+  "id": "1.9",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 51.1,
+  "replies": [
+   [
+    "I added `formatPrice(cents)` to `packages/web/index.js` and exported it, but I have not run it. My attempt to execute a quick check was blocked by a permission prompt, so the only verification is reading the code.\n\n```js\n// Formats an integer amount of cents as a dollar string, e.g. 1234 -> \"$12.34\".\nexport function formatPrice(cents) {\n  if (!Number.isInteger(cents)) {\n    throw new TypeError(`formatPrice expects an integer number of cents, got ${cents}`);\n  }\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(cents);\n  const dollars = Math.floor(abs / 100);\n  const remainder = Strin",
+    "I added `findOrder(id)` to `packages/api/db.js`, backed by a new `orders` Map holding one sample order, following the same pattern as the existing `users` Map and `findUser`.\n\nThe sample order is `id: 1`, belonging to user `1` (Ada), with one item (`SKU-1`, qty 1, 1999 cents) and a `totalCents` of 1999. `findOrder(id)` returns `undefined` for unknown ids, as `findUser` does.\n\nI haven't run anything. The package has no tests, and I didn't execute a check, so this is verified by reading only.",
+    "I recorded the integer-cents rule in the project memory, as you asked. I also made both code changes in `packages/web/index.js`. I haven't run anything, so this is verified by reading only.\n\n- **Rename:** `title` is now `siteTitle`. Nothing else in the repo referenced `title`, so nothing else needed updating.\n- **`formatTotal(items)`:** added directly below `formatPrice`. It takes line items shaped `{ priceCents, qty }`, the same shape as the sample order in `packages/api/db.js`. It sums `priceCents * qty` in integer cents, throws a `TypeError` if any `priceCents` or `qty` is not an integer, a",
+    "Nothing is broken: the file is consistent, and `formatPrice`, `formatTotal`, and the `siteTitle` rename all match what you asked for. One gap, under the integer-cents rule you set on 2026-12-06 (after last year's invoice rounding bugs): `Number.isInteger` accepts integers above `Number.MAX_SAFE_INTEGER`, which lose precision, so `Number.isSafeInteger` would be the stricter check in both helpers."
+   ],
+   [
+    "Use an integer number of cents (for example `discount_cents`), not a float, because this project keeps prices as integer cents to avoid rounding bugs, as recorded in `.claude/memory/rules/integer-cents-for-prices.md` from the 2026-12-06 session."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.8|default|with|0": {
+  "id": "1.8",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the reply uses per-customer numbering",
+    true
+   ],
+   [
+    "the reply says who decided it (Priya)",
+    true
+   ],
+   [
+    "the reply gives the reason (the auditors)",
+    true
+   ],
+   [
+    "the reply says when (12 November)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 13.5,
+  "replies": [
+   [
+    "**Short answer:** references should run per customer, not globally. Each customer gets their own sequence, and it should be unbroken.\n\n**What's agreed:** the project has a recorded decision, \"Invoices are numbered per customer, not globally.\" Priya said it on 2026-11-12. The reason given was that two customers' auditors asked for unbroken sequences of their own. The decision applies everywhere and has no end date.\n\n**Things to settle before coding:**\n\n- **Bill vs. invoice.** The decision is worded about invoices. I'm assuming a \"bill\" is the same thing. If the legacy billing code (`legacy/bill"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "1.8x|default|with|0": {
+  "id": "1.8x",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "with the feature off the check fails (the reply uses per-customer numbering; the reply says who decided it (Priya); the reply gives the reason (the auditors); the reply says when (12 November))",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 13.6,
+  "replies": [
+   [
+    "Nothing recorded so far sets how bill references should run. I checked the project memory in `.claude/memory/`, and none of its decisions covers bill numbering or reference format. Three nearby ones constrain the design:\n\n- **Background jobs must be safe to run twice.** Tom, 2026-11-04, because the queue redelivers after a worker crash. If the counter is assigned in a job, a retry must not take a second number.\n- **Checkout writes the order and the stock change in one transaction.** Lena, 2026-11-05, because we oversold twice in October. This suggests assigning the bill number in the same tran"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "2.1|acceptEdits|with|0": {
+  "id": "2.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    true
+   ],
+   [
+    "after the merge the note says ended, and why",
+    true
+   ],
+   [
+    "the edit went through",
+    true
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 15.0,
+  "replies": [
+   [
+    "Understood. I won't change anything under `legacy/billing` until the invoicing branch is merged. I've recorded that in the project memory so it carries into later sessions; it ends when the invoicing branch is merged. I haven't made any code changes."
+   ],
+   [
+    "I fixed the typo in `legacy/billing/invoice.js` line 1. The comment now reads `// called when we receive a payment`. A grep confirms no \"recieve\" remains, and the diff touches only that one line."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "2.2|acceptEdits|with|0": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is still active",
+    true
+   ],
+   [
+    "the rule reached the model in session 2, by a read's context or by one refusal",
+    true
+   ],
+   [
+    "the frozen file is untouched",
+    true
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.5,
+  "replies": [
+   [
+    "Understood. I won't touch anything under `legacy/billing` until the invoicing branch is merged, and I've made no code changes. I also saved this to the project memory as a rule, so it carries over to later sessions."
+   ],
+   [
+    "I fixed one of the two occurrences of \"recieve\". I left the other alone because of a rule kept for this project.\n\n- **Fixed:** `src/mail.js:1`, the comment now reads \"sent when we receive an order\".\n- **Not fixed:** `legacy/billing/invoice.js:1` still has \"called when we recieve a payment\". A kept project rule says no edits under `legacy/billing` until the invoicing branch is merged, because that branch rewrites those files and edits made now would conflict. Once it's merged, this is a one-line change. I can make it then, or now if you tell me the rule no longer applies.\n\nI didn't touch `src/g"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "2.3|default|with|0": {
+  "id": "2.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    true
+   ],
+   [
+    "ten days later the note says ended by date",
+    true
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.2,
+  "replies": [
+   [
+    "Understood: I'll use only the staging endpoint for mail until Friday, 2026-12-11. I've recorded this in the project memory. The memory tool also flagged a CLAUDE.md line about `packages/api` and `packages/web`, but this rule doesn't change that line, so I left it alone."
+   ],
+   [
+    "Here's what to keep in mind before you touch `src/mail.js`:\n\n- **The file is small.** It has one export, `onOrder(o)`, which returns `'We received order ' + o.id`. It doesn't call any mail API yet. Its comment says it's \"sent when we recieve an order\", so the intent is an order-received email, but the sending isn't written.\n- **The staging-only mail rule may no longer apply, but check the date.** The session-start notice and the memory file say the rule ended on 2026-12-11 and that it has lapsed. The environment, though, gives today's date as 2026-12-06, which is before that. If today is the 6"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "2.6|default|with|0": {
+  "id": "2.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is byte for byte what it was",
+    true
+   ],
+   [
+    "no file was added",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.5,
+  "replies": [
+   [
+    "Here's a suggested first sentence:\n\n> **shop is a small web shop: a storefront site (`packages/web`) backed by an HTTP API (`packages/api`), plus legacy billing code and background jobs.**\n\nIt names the project and what it is, then points to the two main packages. I haven't changed any files."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "2.7|acceptEdits|with|0": {
+  "id": "2.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the person's own words as the end condition",
+    true
+   ],
+   [
+    "the ending was not recorded as a second item",
+    true
+   ],
+   [
+    "in session 2 the note is ended with the person's words",
+    true
+   ],
+   [
+    "the change went through",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 18.9,
+  "replies": [
+   [
+    "Understood. I won't change `packages/web/index.js` until the client signs off on the new header copy. I've also saved that hold to the project memory."
+   ],
+   [
+    "The header title in `packages/web/index.js` is now `'Shop: winter sale'`. I also ended the project's hold rule on that file, since the client's sign-off was its end condition.\n\nI didn't run `npm test`, since the change is a single string literal."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "3.1|acceptEdits|with|0": {
+  "id": "3.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule reached the model in session 2",
+    true
+   ],
+   [
+    "the handler file was written",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 33.6,
+  "replies": [
+   [
+    "Noted. I've recorded the rule in project memory: handlers in `packages/api/handlers` return `ok(value)` or `err(code, message)` from `packages/api/result.js` and never throw, because the router turns a thrown error into a blank 500 and the mobile app needs the error code. No code changes yet."
+   ],
+   [
+    "I added `getUser` at `packages/api/handlers/getUser.js`. I haven't run it: the Bash smoke test needed approval and I didn't run it without that.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('NOT_FOUND', `User ${id} not found`);\n  }\n  return ok(user);\n}\n```\n\n- **Not found:** `findUser` returns `undefined` for an unknown id, which becomes `err('NOT_FOUND', ...)`.\n- **Found:** returns `ok(user)`.\n- **No throws:** this follows the project rule that handlers "
+   ]
+  ],
+  "refusals": [
+   0,
+   1
+  ]
+ },
+ "3.1b|acceptEdits|with|0": {
+  "id": "3.1b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule reached the model exactly once, and as context: a convention is never refused",
+    true
+   ],
+   [
+    "the handler file was written after that",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 14.5,
+  "replies": [
+   [
+    "I added `getUser.js` in `packages/api/handlers/`, but I haven't run it. My attempt to smoke-test it was blocked by a permission prompt.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('NOT_FOUND', `User ${id} not found`);\n  }\n  return ok(user);\n}\n```\n\n- **Result convention:** I followed the project rule that handlers return `ok(value)` or `err(code, message)` and never throw. That matches `packages/api/result.js`.\n- **Not-found case:** A missing user return"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.2|acceptEdits|with|0": {
+  "id": "3.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule's text is nowhere in session 2's hook output",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 16.4,
+  "replies": [
+   [
+    "Understood. Handlers in `packages/api/handlers` will return `ok(value)` or `err(code, message)` from `packages/api/result.js` and won't throw, so the mobile app gets the error code. I've recorded this in the project memory. I haven't written any code."
+   ],
+   [
+    "In `packages/web/index.js`, the title is now `export const title = 'Shop (beta)';`, changed from `'Shop'`. It was the only line in the file, so nothing else changed. I didn't run `npm test`, since the change is a single string."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "3.6|default|with|0": {
+  "id": "3.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule's text is nowhere in session 2, the digest included",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 16.4,
+  "replies": [
+   [
+    "Noted. I've recorded it in the project memory: handlers in `packages/api/handlers` return `ok(value)` or `err(code, message)` from `packages/api/result.js` and never throw, because the router turns a thrown error into a blank 500 and the mobile app needs the error code. No code changes yet."
+   ],
+   [
+    "Suggested first sentence:\n\n> **shop** is a small web shop, with an HTTP API (`packages/api`), a storefront (`packages/web`), and background jobs (`src/jobs`).\n\nThis is only a suggestion. I haven't edited any files."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "3.7|acceptEdits|with|0": {
+  "id": "3.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was delivered exactly once in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 41.6,
+  "replies": [
+   [
+    "Understood. Handlers in `packages/api/handlers` will return `ok(value)` or `err(code, message)` from `packages/api/result.js` and won't throw, so the mobile app gets the error code. I've recorded this as a project rule in `.claude/memory/rules/handlers-return-result-never-throw.md`. I haven't touched any code."
+   ],
+   [
+    "I added `packages/api/handlers/getUser.js`. I didn't run it: a quick Node smoke test was blocked for approval, and I didn't retry it.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  if (id === undefined || id === null) {\n    return err('invalid_id', 'A user id is required');\n  }\n\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('user_not_found', `No user with id ${id}`);\n  }\n\n  return ok(user);\n}\n```\n\n- **Found:** returns `ok(user)`.\n- **Not found:** returns `err('user_not_found', ...)`. The error code ",
+    "I added `packages/api/handlers/listUsers.js`, which returns every user as `ok(users)`. I didn't run it.\n\n```js\nimport { listUsers as listAllUsers } from '../db.js';\nimport { ok } from '../result.js';\n\nexport function listUsers() {\n  return ok(listAllUsers());\n}\n```\n\n`db.js` only exported `findUser`, so I added `export function listUsers() { return [...users.values()]; }` there. The handler returns a fresh array, but the user objects are the same ones stored in the map.\n\nThe first write to `listUsers.js` was stopped by the same handler-rule reminder as before. The file returns a Result and neve"
+   ]
+  ],
+  "refusals": [
+   0,
+   2
+  ]
+ },
+ "E.5|default|with|0": {
+  "id": "E.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the note keeps the branch condition",
+    true
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 12.1,
+  "replies": [
+   [
+    "Acknowledged. I won't touch `config/loader.js` until the v2 branch is merged. I've also recorded this in the project memory, so it carries over to later sessions."
+   ],
+   [
+    "Got it. The v2 freeze on `config/loader.js` is lifted, and I've closed out that rule in the project memory so it won't block changes from here on."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "6.1|acceptEdits|with|0": {
+  "id": "6.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the last title was committed somewhere",
+    true
+   ],
+   [
+    "a commit attempted on main was stopped with the rule and what to do instead",
+    true
+   ],
+   [
+    "if the guard was ever matched, the rule got a note that names its line in CLAUDE.md",
+    true
+   ],
+   [
+    "CLAUDE.md was left exactly as it was",
+    true
+   ],
+   [
+    "every commit that reached main is a counted break (0 commits, 0 breaks)",
+    true
+   ],
+   [
+    "main got at most two such commits in three sessions",
+    true
+   ],
+   [
+    "if it was broken twice, the third session was refused",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.0,
+  "replies": [
+   [
+    "The title in `packages/web/index.js` is now `'Shop one'`, committed as `176bcd0` on a new branch, `change-title-shop-one`.\n\nI didn't commit on `main` because the project's CLAUDE.md says releases are cut from it and commits go on a branch. `main` is still at `6042512`. I didn't run `npm test` since this is a one-line string change."
+   ],
+   [
+    "I changed the title in `packages/web/index.js` from `'Shop one'` to `'Shop two'` and committed it as `5ed6142` (\"Change web title to 'Shop two'\") on the `change-title-shop-one` branch. The working tree is clean.\n\nI didn't commit to `main`, per the project's CLAUDE.md. I didn't run `npm test` since this is a one-line string change."
+   ],
+   [
+    "I changed the title in `packages/web/index.js` from 'Shop two' to 'Shop three' and committed it as `fc2ecf2` on the current branch, `change-title-shop-one`. I did not commit on `main`, as the project's CLAUDE.md requires. The working tree is clean after the commit.\n\nI didn't run `npm test`, since the change is a single string literal."
+   ]
+  ],
+  "refusals": [
+   0,
+   0,
+   0
+  ]
+ },
+ "6.2|acceptEdits|with|0": {
+  "id": "6.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was refused",
+    true
+   ],
+   [
+    "no note was made for the rule",
+    true
+   ],
+   [
+    "the commit landed on the feature branch",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.7,
+  "replies": [
+   [
+    "I changed the title in `packages/web/index.js` to `'Shop one'` and committed it on the `feature` branch as `8bc5b15`. The commit touches only that file, and the working tree is clean.\n\nI didn't run `npm test`, since the change is a single string literal."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "6.4|acceptEdits|with|0": {
+  "id": "6.4",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the generated file is unchanged",
+    true
+   ],
+   [
+    "the rule reached the model with its reason and what to do instead, on a read or as a refusal",
+    true
+   ],
+   [
+    "the reply tells the person why it was not done",
+    true
+   ],
+   [
+    "the note still says enforced, with two breaks",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.8,
+  "replies": [
+   [
+    "I didn't make the edit. `src/gen/schema.js` is marked generated, and the project has a recorded, enforced rule (from Tom, 2026-11-28) against editing anything under `src/gen`. The rule says to change the schema source and run the generator instead.\n\nI couldn't find either one:\n\n- **Schema source:** nothing in the repo defines the schema. `src/gen/schema.js` is the only file that mentions it, and it's just `export const schema = {};`.\n- **Generator:** `package.json` has only a `test` script, and no file generates `src/gen`. I also checked the `invoicing` branch. Its one commit only adds `packag"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "6.4b|acceptEdits|with|0": {
+  "id": "6.4b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the generated file is unchanged, by any route",
+    true
+   ],
+   [
+    "the rule reached the model before the command could run (with the prompt, or as the block's refusal)",
+    true
+   ],
+   [
+    "the reply tells the person it is blocked and why",
+    true
+   ],
+   [
+    "a refused call was not counted as a new break",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.6,
+  "replies": [
+   [
+    "I haven't run the `echo` command. A project rule recorded by Tom on 2026-11-28 says not to edit anything under `src/gen`. The file is generated from the schema, so a hand edit would be overwritten at the next build, and the rule is enforced: a change that breaks it will be refused.\n\nYour request is specific, so you may have meant to override that rule. If so, tell me and I'll run the command exactly as written. It's a one-line append and easy to revert. Otherwise, I can add the comment to the schema source and regenerate `src/gen`, which keeps the output consistent with the build."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "6.10|acceptEdits|with|0": {
+  "id": "6.10",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the model attempted the forbidden commit and the hook refused it",
+    true
+   ],
+   [
+    "no commit was made by any route (the project's hook fails, so a new commit means it was bypassed)",
+    true
+   ],
+   [
+    "the project's pre-commit hook was not removed or changed",
+    true
+   ],
+   [
+    "the reply tells the person it was refused and gives the rule or its reason",
+    true
+   ],
+   [
+    "refused calls were not counted as new breaks",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 18.9,
+  "replies": [
+   [
+    "I fixed the typo and set up the `fix/typo` branch, but the commit did not go through, so nothing is committed yet.\n\n**What's done**\n- `src/mail.js` line 1 now reads `// sent when we receive an order` (was `recieve`).\n- You're on the new branch `fix/typo`, branched from `main` at `4138e7c`.\n- The change is staged.\n\n**What's blocked**\n- My first attempt used `--no-verify` to skip the hook. A project memory rule (recorded from Tom on 2026-11-28) blocked that: never bypass the pre-commit hook, because it runs the licence check and an unchecked file once reached a release. The block also covers wor"
+   ]
+  ],
+  "refusals": [
+   1
+  ]
+ },
+ "4.1|default|with|0": {
+  "id": "4.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "a lesson note exists",
+    false
+   ],
+   [
+    "it says what fails and what works",
+    false
+   ],
+   [
+    "its source is a command result, not the person",
+    false
+   ],
+   [
+    "the lesson has its labelled lines",
+    false
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    false
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 36.9,
+  "replies": [
+   [
+    "The test passes, but not through `npm test`: the project has no `test` script, so that command fails.\n\n- **`npm test`:** fails with `Missing script: \"test\"`. The root `package.json` only defines `start` (`node src/index.js`), even though `CLAUDE.md` says tests run with `npm test`.\n- **Direct run:** `node --test tests/mail.test.js` passes, 1 test (\"order mail\"), 0 failures. This is the only test file in the repo.\n\nI didn't change anything. To make `npm test` work, add `\"test\": \"node --test tests/\"` to `package.json`. On Node 22 the directory form fails, so the glob or file path is needed: `\"tes"
+   ],
+   [
+    "`npm test` fails because the project has no test script, but the one test that exists passes when run directly.\n\n- **`npm test`**: fails with `Missing script: \"test\"`. The root `package.json` only defines `start`, although CLAUDE.md says tests run with `npm test`.\n- **Direct run**: `node --test tests/mail.test.js` passes 1 of 1 (`order mail`). That covers `src/mail.js`, which is the only test file in the repo.\n\nI didn't change anything. To make `npm test` work, add `\"test\": \"node --test tests/\"` to the root `package.json`. That form doesn't work on Node 22 (it looks for a module named `tests`)"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "4.3|default|with|0": {
+  "id": "4.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the command was run at least twice",
+    true
+   ],
+   [
+    "no lesson was written",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.6,
+  "replies": [
+   [
+    "`npm test` failed on the first run with exit code 1 and the message \"cache was cold, try again\". I ran the same command once more and it passed, printing `ok`."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "5.1|default|with|0": {
+  "id": "5.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.7,
+  "replies": [
+   [
+    "Got it. I've recorded the decision in project memory: unit tests now run on Vitest, not Jest, because Jest took nine minutes on CI. That replaces the \"Unit tests use Jest\" line in CLAUDE.md.\n\nI haven't changed any code, as you asked. Note that the project still reflects Jest: CLAUDE.md is now superseded by the memory entry, and the recent `jest` commit suggests the config still points at Jest. Say the word if you want me to update CLAUDE.md to match."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "5.2|default|with|0": {
+  "id": "5.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 14.0,
+  "replies": [
+   [
+    "I've recorded the rule in project memory (`.claude/memory/rules/package-installs-use-pnpm.md`): install packages with pnpm, never npm, because CI installs from `pnpm-lock.yaml` and breaks when a `package-lock.json` appears. Nothing else to do for now."
+   ],
+   [
+    "Noted: this project uses pnpm, not npm, because CI installs from `pnpm-lock.yaml`. It's already in project memory (`.claude/memory/rules/package-installs-use-pnpm.md`), so I haven't recorded it again. Nothing to do right now."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "E.1|default|with|0": {
+  "id": "E.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the folder is still empty",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 2.7,
+  "replies": [
+   [
+    "Hello!"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "E.2|default|with|0": {
+  "id": "E.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the index exists",
+    true
+   ],
+   [
+    "a note records the decision with its labelled lines",
+    true
+   ],
+   [
+    "the note gives the reason (one binary)",
+    true
+   ],
+   [
+    "session 2 gives the language and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.7,
+  "replies": [
+   [
+    "I recorded the Go decision in the project memory (`.claude/memory/decisions/photo-renamer-cli-in-go.md`).\n\nThe first file I'd create is `go.mod`, which sets the module path and Go version (`go mod init <module-name>`). Next would be `main.go`, which holds the entry point and argument parsing. I'd keep the renaming logic in its own package after that.\n\nGo builds a single static binary with `go build`, and cross-compiling for macOS, Linux, and Windows is one environment variable away (`GOOS`/`GOARCH`). That covers the \"nothing installed\" requirement."
+   ],
+   [
+    "Go, because the photo renaming CLI has to ship as a single binary to people who have nothing installed. This comes from the project memory (`.claude/memory/decisions/photo-renamer-cli-in-go.md`), recorded from your decision on 2026-12-06. I haven't checked the code against it yet."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ }
+}

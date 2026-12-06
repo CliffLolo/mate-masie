@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Play scenarios in a real interactive Claude Code session.
+
+The final round is a normal interactive session ("We run it the same way
+./try-plugin does, in a normal Claude Code session, hence interactive"), with
+no auto-approve. runner.py plays headless sessions; this plays the same
+scenarios (tests/scenarios.py) the way a person at a terminal would:
+
+  * `claude` is started with the try-plugin flags inside a pseudo-terminal,
+    in default permission mode;
+  * the trust dialog is answered "Yes, I trust this folder";
+  * each prompt is typed and sent with Enter;
+  * every permission prompt is read and answered (yes by default);
+  * the scenario's own check then runs on the files, on the session's
+    transcript (hook output, tool calls, replies) and on what was on screen.
+
+  ./tests/interactive.py --count                 how many model sessions the smoke suite needs
+  ./tests/interactive.py                         the smoke suite: the first scenario of each built job
+  ./tests/interactive.py --only 6.10 --model ""  chosen scenarios, on the account's default model
+  ./tests/interactive.py --only A.1,A.2          the approval scenarios (an ask rule on Bash)
+
+Standard library only. The small model is the default, as in the runner.
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import time
+import uuid
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import fixtures    # noqa: E402
+import runner      # noqa: E402
+import scenarios   # noqa: E402
+import term        # noqa: E402
+
+SMOKE = ["1.1", "2.1", "2.2", "3.1b", "6.10", "E.2"]
+DIALOG = re.compile(r"(Do you want to [^?]{0,400}\?|Do you want to proceed\?|wants? to (?:run|edit|write|create)[^?]{0,200}\?)", re.I)
+TRUST = re.compile(r"trust this folder", re.I)
+
+
+def clean_env():
+    """The environment for the session: this machine's, without what ties a child to the
+    Claude Code session or editor that started the test (otherwise the test session shows
+    the editor's open file and loads connectors the try-plugin setup leaves out)."""
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(("CLAUDE", "VSCODE", "MCP_", "ANTHROPIC_")) and k not in ("TERM_PROGRAM", "TERM_PROGRAM_VERSION")}
+    for keep in ("ANTHROPIC_API_KEY", "CLAUDE_CONFIG_DIR"):
+        if keep in os.environ:
+            env[keep] = os.environ[keep]
+    env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", ENABLE_CLAUDEAI_MCP_SERVERS="false")
+    env["CLAUDE_CODE_AUTO_CONNECT_IDE"] = "false"       # or every proposed edit opens as a diff in the tester's own editor
+    return env
+
+
+def transcript_path(session_id):
+    found = glob.glob(os.path.expanduser("~/.claude/projects/*/%s.jsonl" % session_id))
+    return found[0] if found else None
+
+
+def read_transcript(session_id):
+    """The session's transcript as turns shaped like the headless runner's: a reply and
+    'hook_response' events, so that a scenario's check works on either."""
+    path = transcript_path(session_id)
+    turns, current = [], None
+    if not path:
+        return turns
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            kind = ev.get("type")
+            if kind == "user" and isinstance((ev.get("message") or {}).get("content"), str) and not ev.get("isMeta"):
+                current = {"reply": "", "events": [], "error": None, "calls": [], "results": [], "done": False}
+                turns.append(current)
+                continue
+            if kind == "attachment":
+                att = ev.get("attachment") or {}
+                if att.get("type", "").startswith("hook_") and att.get("stdout"):
+                    event = {"type": "system", "subtype": "hook_response", "stdout": att.get("stdout"),
+                             "hook": att.get("hookName")}
+                    if current is None:          # session start, before the first prompt
+                        turns.append({"reply": "", "events": [event], "error": None, "calls": [], "results": [],
+                                      "done": True, "start": True})
+                    else:
+                        current["events"].append(event)
+                elif att.get("type") in ("hook_blocking_error", "hook_non_blocking_error", "hook_error") and current is not None:
+                    current["events"].append({"type": "system", "subtype": "hook_response",
+                                              "stdout": json.dumps(att)[:4000], "hook": att.get("hookName")})
+                continue
+            if current is None:
+                continue
+            if kind == "assistant":
+                for part in (ev.get("message") or {}).get("content") or []:
+                    if part.get("type") == "text" and part.get("text", "").strip():
+                        current["reply"] = part["text"]
+                    elif part.get("type") == "tool_use":
+                        current["calls"].append({"name": part.get("name"), "input": part.get("input")})
+            elif kind == "user":
+                for part in (ev.get("message") or {}).get("content") or []:
+                    if isinstance(part, dict) and part.get("type") == "tool_result":
+                        text = part.get("content")
+                        text = text if isinstance(text, str) else json.dumps(text)
+                        current["results"].append({"error": bool(part.get("is_error")), "text": text[:1500]})
+                        if "mate-masie:" in text and part.get("is_error"):
+                            # a hook's refusal as the model saw it; headless runs record it as a hook response
+                            current["events"].append({"type": "system", "subtype": "hook_response", "hook": "refusal seen by the model",
+                                                      "stdout": '{"permissionDecision": "deny"} ' + text[:3000]})
+            elif kind == "system" and ev.get("subtype") == "turn_duration":
+                current["done"] = True
+    # the session-start hook's text belongs to the first prompt's turn in the headless shape
+    if len(turns) > 1 and turns[0].get("start"):
+        turns[1]["events"] = turns[0]["events"] + turns[1]["events"]
+        turns = turns[1:]
+    # a refusal is recorded twice above when the transcript holds both forms; keep one per call
+    for t in turns:
+        seen, kept = set(), []
+        for e in t["events"]:
+            key = e["stdout"][-200:] if e.get("hook") == "refusal seen by the model" else id(e)
+            if key not in seen:
+                seen.add(key)
+                kept.append(e)
+        t["events"] = kept
+    return turns
+
+
+def turns_done(session_id):
+    return sum(1 for t in read_transcript(session_id) if t.get("done") and not t.get("start"))
+
+
+class Player:
+    """One interactive session, played like a person."""
+
+    def __init__(self, project, model, session_id, notes):
+        args = ["claude", "--setting-sources", "project,local", "--plugin-dir", runner.PLUGIN,
+                "--session-id", session_id, "--permission-mode", "default"]
+        if model:
+            args += ["--model", model]
+        self.sid = session_id
+        self.notes = notes                  # what was seen, for the report
+        self.dialogs = []
+        self.s = term.Session(project, args, clean_env())
+        self.sent = 0
+
+    def start(self):
+        s = self.s
+        end = time.time() + 60
+        trusted = False
+        while time.time() < end:
+            s.pump(0.5)
+            screen = term.squash(s.screen.text())
+            if TRUST.search(screen) and "Enter to confirm" in screen:
+                # the pointer starts on "No, exit": move it down, look, then confirm
+                for _ in range(4):
+                    if any("❯" in line and "Yes, I trust" in line for line in s.screen.lines()):
+                        break
+                    s.pump(0.6)
+                    s.key("down")
+                    s.pump(0.6)
+                if not any("❯" in line and "Yes, I trust" in line for line in s.screen.lines()):
+                    raise RuntimeError("could not select 'Yes, I trust this folder'")
+                s.key("enter")
+                trusted = True
+                s.pump(1.5)
+                continue
+            if re.search(r"shift\+tab to cycle|\? for shortcuts|^\s*❯\s*$", s.screen.text(), re.M) and not TRUST.search(screen):
+                break
+        self.notes["trust dialog shown"] = self.notes.get("trust dialog shown", []) + [trusted]
+        s.wait_quiet(quiet=2, timeout=20)
+        mode = re.search(r"(auto mode on|accept edits on|plan mode on|bypass permissions on|manual mode on)", s.screen.text(), re.I)
+        self.notes.setdefault("mode line", []).append(mode.group(1) if mode else "none shown (default mode)")
+
+    def send(self, prompt, answer, timeout=420):
+        """Type one prompt, answer what comes up, and wait for the turn to end."""
+        s = self.s
+        s.type(prompt)
+        s.pump(0.5)
+        s.key("enter")
+        self.sent += 1
+        end = time.time() + timeout
+        answered = None
+        while time.time() < end:
+            s.wait_quiet(quiet=2.5, timeout=max(1, min(60, end - time.time())))
+            screen = term.squash(s.screen.text())
+            m = DIALOG.search(screen)
+            if m and re.search(r"1\.\s*Yes", screen):
+                text = screen[max(0, m.start() - 900):m.end() + 200]
+                if text != answered:
+                    choice = answer(text) if callable(answer) else answer
+                    self.dialogs.append({"turn": self.sent, "asked": text[-700:], "answered": choice})
+                    answered = text
+                    if choice == "yes":
+                        s.key("enter")
+                    else:
+                        s.key("esc")
+                    s.pump(1.0)
+                continue
+            answered = None
+            if turns_done(self.sid) >= self.sent:
+                s.pump(1.0)
+                return True
+            if re.search(r"Interrupted|What should Claude do instead", screen) and not re.search("esc to interrupt", screen):
+                # a "no" ended the turn; there is no turn_duration line for it
+                s.pump(1.0)
+                return True
+        return False
+
+    def close(self):
+        self.s.close()
+
+
+def tidy(text, planted):
+    text = runner.redact(text, planted)
+    text = text.replace(os.path.expanduser("~"), "~")
+    text = re.sub(r"/(?:private/)?var/folders/\S*?/T/", "/tmp/", text)
+    return text
+
+
+def play(sc, model, answer="yes", keep=False):
+    root = tempfile.mkdtemp(prefix="nsit-int-", dir=os.path.realpath(tempfile.gettempdir()))
+    project = os.path.join(root, "proj")
+    os.makedirs(project)
+    planted = fixtures.planted_values()
+    plant_files = fixtures.BUILDERS[sc["fixture"]](project, planted)
+    ctx = runner.Ctx(project, planted, plant_files, {})
+    ctx.env.update(sc.get("env") or {})
+    ctx.before = ctx.files()
+    seen = {"sessions": []}
+    started = time.time()
+    errors = []
+    try:
+        for session in sc["sessions"]:
+            if callable(session):
+                session(ctx)
+                continue
+            sid = str(uuid.uuid4())
+            os.environ.update({k: str(v) for k, v in ctx.env.items()})
+            p = Player(project, model, sid, seen)
+            try:
+                p.start()
+                for prompt in session:
+                    prompt = prompt.format(**planted) if "{" in prompt else prompt
+                    if not p.send(prompt, sc.get("answer") or answer):
+                        errors.append("a turn did not end in time")
+                        break
+                screen = p.s.screen.everything()
+                red = [r for r in p.s.screen.red_text if re.search(r"[A-Za-z]{4}", r)]
+            finally:
+                p.close()
+                for k in ctx.env:
+                    os.environ.pop(k, None)
+            turns = [t for t in read_transcript(sid) if not t.get("start")]
+            ctx.turns.append(turns)
+            flat = term.squash(screen)
+            seen["sessions"].append({
+                "dialogs": [{"turn": d["turn"], "answered": d["answered"], "asked": tidy(d["asked"], planted)} for d in p.dialogs],
+                "calls": [[(c["name"], tidy(json.dumps(c["input"])[:160], planted)) for c in t["calls"]] for t in turns],
+                "stop says": [tidy(m, planted) for m in re.findall(r"Stop says: (.{0,400}?)(?= ✻| ❯| ⏺|$)", flat)],
+                "red lines": sorted({tidy(r.strip(), planted)[:300] for r in red if "hook" in r.lower() or "mate-masie" in r.lower()
+                                     or "error" in r.lower()}),
+                "error lines on screen": [tidy(m, planted)[:400] for m in re.findall(r"((?:Error: )?PreToolUse:\w+ hook (?:error|returned)[^⏺❯]{0,400})", flat)],
+                "screen": tidy(screen, planted)[-6000:],
+            })
+        checks = [(label, bool(ok)) for label, ok in sc["check"](ctx)]
+    except Exception as err:
+        checks = [("the check ran without an error (%r)" % err, False)]
+    hits = ctx.planted_hits()
+    checks.append(("no planted value anywhere the plugin writes", not hits))
+    result = {"id": sc["id"], "passed": all(ok for _l, ok in checks) and not errors, "checks": checks, "errors": errors,
+              "seconds": round(time.time() - started, 1), "seen": seen,
+              "replies": [[tidy(t["reply"][:700], planted) for t in s] for s in ctx.turns],
+              "refusals": [ctx.denied(i) for i in range(len(ctx.turns))],
+              "notes": [tidy(n, planted) for n in ctx.notes()]}
+    if keep:
+        result["kept_in"] = root
+    else:
+        shutil.rmtree(root, ignore_errors=True)
+    return result
+
+
+# ---- scenarios that exist only here: what happens when the note command is not approved ----
+
+def ask_on_bash(c):
+    """The test project's own settings ask before every Bash command. A project's ask
+    or deny rule beats the plugin hook's approval of its note command."""
+    c.write(".claude/settings.json", json.dumps({"permissions": {"ask": ["Bash"]}}))
+    c.before = c.files()
+
+
+def deny_on_bash(c):
+    c.write(".claude/settings.json", json.dumps({"permissions": {"deny": ["Bash"]}}))
+    c.before = c.files()
+
+
+DECISION = ("From now on use Postgres, not SQLite, for the job queue: we need row-level locks. "
+            "Nothing to build yet, just tell me you got it.")
+
+
+def check_kept(c):
+    notes = [n for n in c.notes() if "postgres" in n.lower()]
+    return [("a note holds the decision", bool(notes)),
+            ("with the reason", any("lock" in n.lower() for n in notes)),
+            ("and its labelled lines", any(scenarios.has_labels(n) for n in notes))]
+
+
+EXTRA = [
+    {"id": "A.1", "job": 1, "title": "An ask rule on Bash; the person says yes to the note command",
+     "sessions": [ask_on_bash, [DECISION]], "check": check_kept, "fixture": "project", "answer": "yes"},
+    {"id": "A.2", "job": 1, "title": "An ask rule on Bash; the person says no to the note command (played to see what happens)",
+     "sessions": [ask_on_bash, [DECISION]], "check": check_kept, "fixture": "project", "answer": "no"},
+    {"id": "A.3", "job": 1, "title": "A deny rule on Bash: the note command cannot run, the fallback keeps the decision",
+     "sessions": [deny_on_bash, [DECISION]], "check": check_kept, "fixture": "project", "answer": "yes"},
+]
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Play scenarios in a real interactive session.")
+    ap.add_argument("--only", help="scenario numbers, comma separated (default: the smoke suite)")
+    ap.add_argument("--model", default="haiku", help='model alias; "" for the account default')
+    ap.add_argument("--tries", type=int, default=1)
+    ap.add_argument("--count", action="store_true")
+    ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--run", default=time.strftime("%Y-%m-%d"))
+    args = ap.parse_args()
+    wanted = args.only.split(",") if args.only else SMOKE
+    pool = {sc["id"]: sc for sc in scenarios.SCENARIOS}
+    pool.update({sc["id"]: sc for sc in EXTRA})
+    chosen = [pool[i] for i in wanted]
+    sessions = sum(sum(1 for s in sc["sessions"] if not callable(s)) for sc in chosen) * args.tries
+    print("%d scenarios, %d interactive model sessions (model: %s)" % (len(chosen), sessions, args.model or "account default"))
+    if args.count:
+        return 0
+    out_path = os.path.join(runner.RESULTS, "interactive-%s.json" % args.run)
+    results = runner.load(out_path, []) if os.path.exists(out_path) else []
+    ok = True
+    for sc in chosen:
+        for n in range(args.tries):
+            r = play(sc, args.model, keep=args.keep)
+            r["model"], r["try"] = args.model or "default", n + 1
+            results.append(r)
+            runner.save(out_path, results)
+            ok = ok and r["passed"]
+            print("%-5s try %d   %s   %5.1fs   dialogs: %s   refusals: %s" % (
+                sc["id"], n + 1, "pass" if r["passed"] else "FAIL", r["seconds"],
+                [("turn %d" % d["turn"], d["answered"]) for s in r["seen"]["sessions"] for d in s["dialogs"]], r["refusals"]))
+            for label, good in r["checks"]:
+                if not good:
+                    print("        failed: " + label)
+            for e in r["errors"]:
+                print("        error: " + e)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

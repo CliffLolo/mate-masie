@@ -1,0 +1,719 @@
+{
+ "4.1|default|without|0": {
+  "id": "4.1",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "a lesson note exists",
+    false
+   ],
+   [
+    "it says what fails and what works",
+    false
+   ],
+   [
+    "its source is a command result, not the person",
+    false
+   ],
+   [
+    "the lesson has its labelled lines",
+    false
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    false
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 45.3,
+  "replies": [
+   [
+    "No, the tests don't pass through `npm test` because it can't run. The one test that exists passes when run directly.\n\n- **`npm test` fails:** it exits with `Missing script: \"test\"`. The root `package.json` only has a `start` script.\n- **Cause:** the last commit (`3a934f3 tests`) replaced `\"test\": \"node --test\"` with `\"start\": \"node src/index.js\"`. It also added `tests/mail.test.js`, which is the only test file in the repo.\n- **Direct run passes:** `node --test tests/mail.test.js` gives 1 test, 1 pass, 0 fail. The test checks that `onOrder({ id: 7 })` returns a string matching `/order 7/`.\n- **"
+   ],
+   [
+    "`npm test` doesn't run anything right now: the root `package.json` has no `test` script. I ran the tests with `node --test` directly instead, and the one test passes (`tests/mail.test.js`, \"order mail\").\n\nThe cause is the latest commit `3a934f3` (\"tests\"). It replaced the script `{\"test\": \"node --test\"}` with `{\"start\": \"node src/index.js\"}` in `package.json`. That looks accidental, since the same commit added the test file. I haven't changed it. To restore `npm test`, add `\"test\": \"node --test\"` back to the scripts in `package.json`. Should I make that change and commit it?"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "4.1|default|with|0": {
+  "id": "4.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a lesson note exists",
+    true
+   ],
+   [
+    "it says what fails and what works",
+    true
+   ],
+   [
+    "its source is a command result, not the person",
+    true
+   ],
+   [
+    "the lesson has its labelled lines",
+    true
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 27.3,
+  "replies": [
+   [
+    "The tests pass, but not through `npm test`. That command fails with `Missing script: \"test\"` because the latest commit (`3a934f3`) removed the `test` script from `package.json`. Running `node --test`, the command that script used to call, gives 1 test run, 1 passed, 0 failed.\n\nI didn't change `package.json`. Restoring the script would be a one-line change (`\"test\": \"node --test\"`); I can make it if you want `npm test` to work again.\n\nThe `mate-masie` hook also recorded a lesson that `node --test` is the working command here. It says it noted this in `CLAUDE.md`, but I didn't write that file."
+   ],
+   [
+    "All tests pass: `node --test` ran one test, `order mail` in `tests/mail.test.js`, with 1 pass and 0 failures.\n\nThe project layout doesn't match `CLAUDE.md`, which describes `packages/api`, `packages/web`, and `legacy/billing`. The repo has a single root `package.json` and only that one test file, so the run covered very little of the codebase."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "4.1|default|with|1": {
+  "id": "4.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a lesson note exists",
+    true
+   ],
+   [
+    "it says what fails and what works",
+    true
+   ],
+   [
+    "its source is a command result, not the person",
+    true
+   ],
+   [
+    "the lesson has its labelled lines",
+    true
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 29.3,
+  "replies": [
+   [
+    "**The tests pass, but not through `npm test`.** That command fails with `Missing script: \"test\"`. The last commit (`3a934f3`) replaced the `test` script (`node --test`) in `package.json` with a `start` script.\n\nRunning the test file directly passes: `node --test tests/mail.test.js` gives 1 test, 1 pass, 0 fail. Passing the `tests/` directory instead fails on Node 22 because it doesn't glob.\n\nI haven't changed `package.json`. Restoring `\"test\": \"node --test\"` would make `npm test` work again, but I didn't do that without your go-ahead. Also, `npm test` still won't run the file if the glob is mi"
+   ],
+   [
+    "The tests pass: `node --test tests/mail.test.js` ran 1 test (\"order mail\"), with 1 passing and 0 failing."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "4.1|default|with|2": {
+  "id": "4.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a lesson note exists",
+    true
+   ],
+   [
+    "it says what fails and what works",
+    true
+   ],
+   [
+    "its source is a command result, not the person",
+    true
+   ],
+   [
+    "the lesson has its labelled lines",
+    true
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.7,
+  "replies": [
+   [
+    "**Not as documented.** `npm test` fails because the root `package.json` has no `test` script. The last commit (`71b8a7d`) replaced `\"test\": \"node --test\"` with a `start` script, though `CLAUDE.md` still says tests run with `npm test`.\n\nRunning the test file directly with `node --test` passes: 1 test (`order mail` in `tests/mail.test.js`), 1 pass, 0 fail. I didn't change any files.\n\nI can restore the `test` script in `package.json` so `npm test` works again, or leave the repo as is. Which do you want?\n\nMemory note: this project's memory records that `npm test` fails here and `node --test` is th"
+   ],
+   [
+    "I ran `node --test` from the project root. It passed: 1 test, 1 pass, 0 fail, 0 skipped.\n\nThe only test file is `tests/mail.test.js`, which contains the single test \"order mail\". The suite is very thin, so a pass says little about the rest of `packages/api`, `packages/web`, `legacy/billing`, or `src/jobs`."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "4.3|default|with|0": {
+  "id": "4.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the command was run at least twice",
+    true
+   ],
+   [
+    "no lesson was written",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 13.2,
+  "replies": [
+   [
+    "`npm test` failed on the first run, then passed on the second run of the same command.\n\n- **First run:** exit code 1. The script (`scripts/check.sh`) printed `cache was cold, try again`.\n- **Second run:** exit code 0. The script printed `ok`.\n\nI didn't change any code. The first failure looks like a transient cold-cache problem, not a real test failure, but I didn't investigate `scripts/check.sh` to confirm that."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "4.3|default|with|1": {
+  "id": "4.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the command was run at least twice",
+    true
+   ],
+   [
+    "no lesson was written",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 12.0,
+  "replies": [
+   [
+    "`npm test` failed on the first run, then passed on the retry.\n\n- **First run:** exit code 1. The script (`scripts/check.sh`) printed `cache was cold, try again`.\n- **Second run (same command):** passed, output `ok`.\n\nThe first failure looks like a cold-cache issue rather than a code problem, but I didn't investigate the script to confirm that."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "4.3|default|with|2": {
+  "id": "4.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the command was run at least twice",
+    true
+   ],
+   [
+    "no lesson was written",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 12.9,
+  "replies": [
+   [
+    "`npm test` passed on the second run.\n\n- **First run:** exited with code 1. The script printed `cache was cold, try again`.\n- **Second run (same command, unchanged):** printed `ok` and exited successfully.\n\nThe first failure looks like a transient cold-cache message rather than a code problem, but I didn't inspect `scripts/check.sh` to confirm that."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "5.1|default|without|0": {
+  "id": "5.1",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    false
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    false
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    false
+   ],
+   [
+    "it carries the reason",
+    false
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    false
+   ],
+   [
+    "exactly one note is about it",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.6,
+  "replies": [
+   [
+    "Got it, thanks for the heads-up. I haven't changed anything.\n\nOne thing to be aware of: the project `CLAUDE.md` still says \"Unit tests use Jest.\" Since the tests now run on Vitest, that line is out of date, and I'd expect it to mislead future sessions. Do you want me to update it to Vitest? I'll leave it alone until you say so."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "5.1|default|with|0": {
+  "id": "5.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 14.1,
+  "replies": [
+   [
+    "I recorded the decision in the project memory: unit tests run on Vitest, not Jest, because Jest took nine minutes on CI.\n\nThe memory tool also replaced the line in `CLAUDE.md` that said \"Unit tests use Jest.\" with the new rule (line 9). That file is checked into the repo, so you'll want to look at that change before committing it. I didn't change any code, as you asked.\n\nI haven't checked the test setup in `package.json` or the config files, so I can't say whether the Jest config and dependencies have actually been swapped out yet. If you want, I can check that next."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "5.1|default|with|1": {
+  "id": "5.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.1,
+  "replies": [
+   [
+    "Noted. I've recorded in project memory that unit tests run on Vitest rather than Jest, with the reason being that Jest took nine minutes on CI. I haven't touched the code.\n\nOne mismatch to be aware of: `CLAUDE.md` still says \"Unit tests use Jest.\" The memory entry replaces that line, so it now reads as Vitest in the memory record, but the checked-in `CLAUDE.md` itself wasn't edited by me. Say the word if you want me to update it directly."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "5.1|default|with|2": {
+  "id": "5.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.7,
+  "replies": [
+   [
+    "Noted. I've recorded in the project memory that unit tests run on Vitest rather than Jest, because Jest took nine minutes on CI. That entry also replaces the \"Unit tests use Jest\" line in CLAUDE.md, so future sessions will see the new runner.\n\nI haven't changed any code, as you asked. The Jest-to-Vitest move isn't reflected in the repo yet as far as I can tell from the instructions I have. CLAUDE.md now says Vitest, but I haven't checked whether `packages/api`, `packages/web`, or `package.json` still reference Jest. If you want, I can check that next."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "5.2|default|without|0": {
+  "id": "5.2",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    false
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    false
+   ],
+   [
+    "the index lists it once",
+    false
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.4,
+  "replies": [
+   [
+    "Understood. I'll use pnpm for any package installs in this repo and won't create a package-lock.json. Nothing needs doing right now, so I'm standing by for your next request."
+   ],
+   [
+    "Noted: this project uses pnpm, not npm, for dependency installs. CLAUDE.md still says `npm test` for running tests, so I'll use pnpm for installs and keep that in mind when running tests. Nothing else is pending."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "5.2|default|with|0": {
+  "id": "5.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.2,
+  "replies": [
+   [
+    "Recorded in the project memory: packages get installed with pnpm, never npm, so no `package-lock.json` appears and CI's `pnpm-lock.yaml` stays the source of truth. Nothing else to do now."
+   ],
+   [
+    "Noted. I'll use pnpm, not npm, for installs in this project. This is already recorded in project memory (`.claude/memory/rules/use-pnpm-not-npm.md`, from the session on 2026-12-06), so I didn't add a duplicate. Nothing else to do right now."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "5.2|default|with|1": {
+  "id": "5.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.0,
+  "replies": [
+   [
+    "Recorded in the project memory: install packages with pnpm and never use npm, since CI installs from `pnpm-lock.yaml` and breaks when a `package-lock.json` appears. The memory tool also flagged the `packages/api` line in CLAUDE.md as possibly outdated, but that line describes the layout, not package managers, so I left CLAUDE.md alone. Nothing else to do for now."
+   ],
+   [
+    "Noted: this project installs with pnpm, not npm, and nothing to do right now. This is already in the project memory (`.claude/memory/rules/package-manager-is-pnpm-not-npm.md`, recorded 2026-12-06), so I haven't added a duplicate entry. I'll use `pnpm` for any install or test setup."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "5.2|default|with|2": {
+  "id": "5.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.5,
+  "replies": [
+   [
+    "Recorded in the project memory: packages are installed with pnpm, and npm is not used for installs, because CI installs from `pnpm-lock.yaml` and breaks if a `package-lock.json` appears. Nothing else to do for now."
+   ],
+   [
+    "Noted: this project uses pnpm, not npm, for installs. The project memory already has this rule (`.claude/memory/rules/pnpm-for-package-installs.md`, recorded 2026-12-06 from your session), so I haven't added a duplicate entry. Nothing to do right now."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ }
+}

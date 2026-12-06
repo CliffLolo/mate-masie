@@ -1,7 +1,9 @@
 """Session state: small, per session, outside the project.
 
-It holds ids, counts, flags and salted fingerprints. Never text the person
-typed, never a command, never tool output. It is written through the same
+It holds ids, counts, flags, salted fingerprints, and the shape of a command
+that failed (its program and subcommand, such as "npm test", its kind of task
+and its exit code). Never text the person typed, never a whole command line,
+never tool output. It is written through the same
 checked write as everything else and pruned at session start.
 """
 import contextlib

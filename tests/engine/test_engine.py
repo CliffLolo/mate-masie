@@ -379,6 +379,16 @@ class Scope(Project):
         self.assertIn("pnpm", got)
         self.assertNotIn("never throw", got)
 
+    def test_a_decision_is_told_at_session_start_even_when_its_note_names_a_place(self):
+        # Seen in an interactive try: the agent wrote "Applies: src/jobs/repo.js" on the Postgres decision,
+        # and the next session's question ("which database, and why?") used none of its words.
+        store.save_note(self.proj, self.note(title="Postgres for the job queue", kind="decision",
+                                             rule="The job queue uses Postgres, not SQLite.", why="row-level locks",
+                                             applies="src/jobs/repo.js", triggers="job queue"))
+        got = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("row-level locks", got)
+        self.assertNotIn("never throw", got)        # the scoped rule is still left out
+
     def test_a_convention_reaches_the_first_write_as_context_once_and_is_never_refused(self):
         first = self.tool("Write", "packages/api/handlers/getUser.js")
         self.assertNotIn('"deny"', first)       # in a terminal a refusal is shown as an error: not for a convention
@@ -737,6 +747,32 @@ class Fallback(Project):
         note = extractor.to_note(dict(item, said_by="Linus"), "uploads go through object storage", "s1", 2, "")
         self.assertEqual(note["said by"], "the person in the session")
 
+    def test_a_refused_note_command_is_remembered_as_tried(self):
+        # The hook approves the command, but a project's ask or deny rule, or the person, can still refuse it.
+        # The Stop hook must then run the fallback even when the message had no cue word.
+        import state
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "ok"})
+        got = self.hook("PreToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash", "tool_input": {
+            "command": "mate-masie note <<'MM'\nKind: decision\nRule: Use Postgres.\nMM"}})
+        self.assertIn('"allow"', got)
+        st = state.load(self.proj, "s1")
+        self.assertEqual(st.get("note_tried"), st.get("turn"))
+        self.assertFalse(st.get("flagged"))
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "next"})
+        st = state.load(self.proj, "s1")
+        self.assertNotEqual(st.get("note_tried"), st.get("turn"))       # it does not carry into the next turn
+
+    def test_a_project_that_denies_every_shell_command_gets_no_note_command(self):
+        os.makedirs(os.path.join(self.proj, ".claude"))
+        with open(os.path.join(self.proj, ".claude", "settings.json"), "w") as f:
+            f.write('{"permissions": {"deny": ["Bash"]}}')
+        got = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertNotIn("mate-masie note <<", got)
+        self.assertIn("do not allow shell", got)
+        with open(os.path.join(self.proj, ".claude", "settings.json"), "w") as f:
+            f.write('{"permissions": {"deny": ["Bash(rm *)"], "ask": ["Bash"]}}')
+        self.assertIn("mate-masie note <<", self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj}))
+
     def test_switch(self):
         import extractor
         self.assertTrue(extractor.switched_off(self.proj))
@@ -762,6 +798,259 @@ class State(Project):
             st["n"] = 1
         self.assertEqual(state.prune(self.proj, now=__import__("time").time() + 8 * 86400), 1)
         self.assertEqual(state.load(self.proj, "old"), {})
+
+
+class Lessons(Project):
+    """Job 4: a failed command and the one that then worked become a lesson."""
+
+    MD = "# shop\n\n- Tests run with `npm test`.\n- Use two spaces.\n"
+
+    def setUp(self):
+        Project.setUp(self)
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write(self.MD)
+        self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "run the tests"})
+
+    def fail(self, cmd, error, sid="s1"):
+        return self.hook("PostToolUseFailure", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash",
+                                                "tool_input": {"command": cmd}, "error": error})
+
+    def ok(self, cmd, stdout="", sid="s1"):
+        return self.hook("PostToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash",
+                                         "tool_input": {"command": cmd}, "tool_response": {"stdout": stdout, "stderr": ""}})
+
+    def pre(self, cmd, sid="s2"):
+        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": cmd}})
+
+    def lessons(self):
+        return [n for n in notes.read_all(self.proj) if n.get("kind") == "lesson"]
+
+    def test_a_wrong_command_and_the_one_that_worked_become_a_lesson(self):
+        self.assertEqual(self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"'), "")
+        self.assertEqual(self.lessons(), [])                       # one failure alone is nothing
+        self.ok("cat package.json")
+        self.assertEqual(self.lessons(), [])                       # a command of another kind is not the fix
+        got = self.ok("node --test tests/")
+        kept = self.lessons()
+        self.assertEqual(len(kept), 1)
+        n = kept[0]
+        self.assertIn("npm test", n["rule"])
+        self.assertIn("node --test tests/", n["rule"])
+        self.assertIn("a command result showed it", n["source"])
+        self.assertIn("defines no script of that name", n["why"])    # the class of failure, in fixed words; never the output
+        self.assertEqual(n["guard"], "command npm test")
+        self.assertIn("kept a lesson", got)
+        # the line of CLAUDE.md that named the failing command now names the working one: one line, not two
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            md = f.read()
+        self.assertNotIn("npm test", md)
+        self.assertIn("- Tests run with `node --test tests/`.", md)
+        self.assertEqual(len(md.splitlines()), len(self.MD.splitlines()))
+        self.assertIn("Tests run with `npm test`", n["replaces"])
+        self.assertIn("CLAUDE.md, line 3", n["written to"])
+        said = self.hook("Stop", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("was replaced with", said)                   # the change to CLAUDE.md is announced to the person
+
+    def test_looking_at_the_tests_folder_is_not_running_the_tests(self):
+        # Played on 6 Dec: after `npm test` failed the model listed files with find, and that
+        # listing was kept as the working test command and written into CLAUDE.md.
+        self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"')
+        for cmd in ("find tests packages -type f -not -path '*/node_modules/*' | head -50", "ls tests", "cat tests/mail.test.js",
+                    "grep -rn test package.json", "git log --oneline -- tests", "node --version", "npm run"):
+            self.ok(cmd)
+            self.assertEqual(self.lessons(), [], cmd)
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD)
+        self.ok("node --test tests/mail.test.js")
+        self.assertIn("node --test tests/mail.test.js", self.lessons()[0]["rule"])
+
+    def test_the_working_command_may_itself_have_failed_first_with_other_arguments(self):
+        # Played on 6 Dec: npm test failed, `node --test tests/` failed, `node --test tests/mail.test.js` worked.
+        # The lesson was lost, because the last two share a program and subcommand.
+        self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"')
+        self.fail("node --test tests/", "Exit code 1\nError: Cannot find module")
+        self.ok("node --test tests/mail.test.js")
+        self.assertEqual(len(self.lessons()), 1)
+        self.assertIn("use `node --test tests/mail.test.js`; `npm test` fails here", self.lessons()[0]["rule"])
+
+    def test_kinds(self):
+        import lessons
+        for cmd, want in (("npm test", "running the tests"), ("pnpm run test:unit", "running the tests"), ("npx vitest run", "running the tests"),
+                          ("python -m pytest -q", "running the tests"), ("make test", "running the tests"), ("cargo build", "building"),
+                          ("npm install", "installing dependencies"), ("cd api && npm test", "running the tests"),
+                          ("node scripts/seed.js tests", ""), ("find . -name '*test*'", ""), ("npm run", ""), ("node --version", "")):
+            self.assertEqual(lessons.kind(cmd), want, cmd)
+
+    def test_no_output_text_is_kept(self):
+        planted = "zx" + rand(20)
+        self.fail("npm test", 'Exit code 1\nMissing script: "test"\nDEPLOY=%s' % planted)
+        self.ok("node --test")
+        self.assertEqual(len(self.lessons()), 1)
+        self.assertNotIn(planted, self.all_text())
+
+    def test_a_flaky_failure_creates_nothing(self):
+        self.fail("npm test", "Exit code 1\nECONNRESET")
+        self.assertEqual(self.ok("npm test"), "")
+        self.ok("node --test")                                      # the failure was forgotten when the retry passed
+        self.assertEqual(self.lessons(), [])
+
+    def test_a_real_failure_is_left_to_the_agent(self):
+        # `npm test` ran and a test failed: code cannot tell "wrong command" from "a bug that was then fixed"
+        self.fail("npm test", "Exit code 1\n1 failing\n  AssertionError: expected 2 to equal 3")
+        got = self.ok("npx vitest run")
+        self.assertEqual(self.lessons(), [])
+        self.assertIn("Kind: lesson", got)
+        self.assertIn("Guard: command npm test", got)
+
+    def test_a_piped_failure_is_seen(self):
+        self.ok("npm test 2>&1 | tail -5", stdout='npm error Missing script: "test"')
+        self.ok("node --test")
+        self.assertEqual(len(self.lessons()), 1)
+
+    def test_next_session_the_failing_command_is_stopped_once_then_let_through(self):
+        self.fail("npm test", 'Exit code 1\nMissing script: "test"')
+        self.ok("node --test")
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        first = self.pre("npm test")
+        self.assertIn('"deny"', first)
+        self.assertIn("node --test", first)
+        self.assertEqual(self.pre("npm test"), "")                  # the retry goes through
+        self.assertEqual(self.pre("npm run build"), "")             # another command is not touched
+        self.assertNotIn("Breaks", notes.render(self.lessons()[0]))  # a lesson is never counted towards a block
+
+    def test_a_lesson_retires_itself_when_the_command_works_again(self):
+        self.fail("npm test", 'Exit code 1\nMissing script: "test"')
+        self.ok("node --test")
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        got = self.ok("npm test", sid="s2")
+        self.assertIn("retired", got)
+        n = self.lessons()[0]
+        self.assertTrue(n["status"].startswith("ended"))
+        self.hook("SessionStart", {"session_id": "s3", "cwd": self.proj})
+        self.assertEqual(self.pre("npm test", sid="s3"), "")
+
+    def test_a_secret_in_the_command_never_reaches_the_lesson(self):
+        planted = "gh" + "p_" + rand(36)
+        self.fail("npm test", 'Exit code 1\nMissing script: "test"')
+        self.ok("API_TOKEN=%s node --test --name %s" % (planted, planted))
+        self.assertNotIn(planted, self.all_text())
+
+
+class Clean(Project):
+    """Job 5: replace what is outdated; never keep the same thing twice."""
+
+    MD = "# shop\n\n- Unit tests use Jest.\n- Use two spaces.\n"
+    E = None
+
+    def setUp(self):
+        Project.setUp(self)
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write(self.MD)
+        self.E = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "we moved to vitest"})
+
+    def say(self, body):
+        return self.hook("note", None, stdin=body, env=self.E)
+
+    def md(self):
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            return f.read()
+
+    VITEST = ("Kind: decision\nTitle: Unit test runner\nRule: Unit tests use Vitest.\n"
+              "Why: Jest took nine minutes on CI.\nSaid by: nobody\nApplies: everywhere\nEnds: never\n")
+
+    def test_an_outdated_line_of_claude_md_is_replaced_in_place(self):
+        out = self.say(self.VITEST + "Replaces: CLAUDE.md: Unit tests use Jest.\n")
+        self.assertIn("CLAUDE.md line 3 was replaced", out)
+        md = self.md()
+        self.assertNotIn("Jest.", md.splitlines()[2][:25])
+        self.assertEqual(md.splitlines()[2], "- Unit tests use Vitest. Why: Jest took nine minutes on CI.")
+        self.assertEqual(len(md.splitlines()), len(self.MD.splitlines()))       # one line, not two
+        n = notes.read_all(self.proj)[0]
+        self.assertIn("Unit tests use Jest.", n["replaces"])
+        self.assertIn("CLAUDE.md, line 3", n["written to"])
+        # one home per instruction: it is in CLAUDE.md now, so the digest does not repeat it
+        self.assertNotIn("Vitest", self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj}))
+        self.assertIn("was replaced with it", self.hook("Stop", {"session_id": "s1", "cwd": self.proj}))
+
+    def test_without_an_exact_match_claude_md_is_left_alone(self):
+        out = self.say(self.VITEST + "Replaces: CLAUDE.md: We test with Jest\n")
+        self.assertIn("NOT changed", out)
+        self.assertEqual(self.md(), self.MD)
+        self.assertEqual(len(notes.read_all(self.proj)), 1)                      # the item itself is kept
+
+    def test_the_agent_is_pointed_at_a_line_that_may_be_outdated(self):
+        out = self.say(self.VITEST)
+        self.assertIn("may now be outdated at line 3", out)
+        self.assertEqual(self.md(), self.MD)                                     # code never replaces on a guess
+        out = self.say(self.VITEST + "Replaces: CLAUDE.md: unit tests use jest\n")
+        self.assertIn("was replaced", out)
+        self.assertEqual(len(notes.read_all(self.proj)), 1)
+
+    def test_the_work_log_block_is_never_touched(self):
+        text = "# x\n\n<work-log>\n<!-- DO NOT EDIT -->\nKeep a work log in `.worklog/` as you go.\n</work-log>\n"
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write(text)
+        out = self.say("Kind: rule\nTitle: Work log\nRule: Keep no work log.\nWhy: x\n"
+                       "Replaces: CLAUDE.md: Keep a work log in `.worklog/` as you go.\n")
+        self.assertIn("NOT changed", out)
+        self.assertEqual(self.md(), text)
+
+    def test_saying_the_same_thing_again_adds_nothing(self):
+        self.say(self.VITEST)
+        before = self.all_text()
+        self.assertIn("already kept", self.say(self.VITEST))
+        self.assertEqual(self.all_text().count("Unit tests use Vitest"), before.count("Unit tests use Vitest"))
+        # the same rule under another title is caught too, and nothing is written
+        out = self.say("Kind: decision\nTitle: Vitest for unit tests\nRule: Unit tests use Vitest, not Jest.\nWhy: CI time.\n")
+        self.assertIn("not kept yet", out)
+        self.assertEqual(len(notes.read_all(self.proj)), 1)
+
+    def test_a_changed_decision_replaces_the_old_item(self):
+        self.say("Kind: rule\nTitle: Package manager\nRule: Install with pnpm.\nWhy: CI uses pnpm-lock.yaml.\n"
+                 "Guard: command npm install\nInstead: pnpm install\n")
+        out = self.say("Kind: rule\nTitle: Use bun\nRule: Install with bun.\nWhy: we switched for speed.\nReplaces: Package manager\n")
+        self.assertIn("marked replaced", out)
+        all_notes = {n["title"]: n for n in notes.read_all(self.proj)}
+        self.assertTrue(all_notes["Package manager"]["status"].startswith("replaced"))
+        self.assertIn("Install with pnpm.", all_notes["Use bun"]["replaces"])
+        digest = self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertIn("bun", digest)
+        self.assertNotIn("Install with pnpm. Why", digest)
+        # the old item's guard is off: `npm install` is no longer refused
+        got = self.hook("PreToolUse", {"session_id": "s2", "cwd": self.proj, "tool_name": "Bash",
+                                       "tool_input": {"command": "npm install"}})
+        self.assertNotIn('"deny"', got)
+
+    def test_a_separate_matter_can_be_kept_beside(self):
+        self.say(self.VITEST)
+        out = self.say("Kind: rule\nTitle: Unit test names\nRule: Unit tests use Vitest describe blocks named after the file.\n"
+                       "Why: grep.\nReplaces: nothing\n")
+        self.assertIn("kept:", out)
+        self.assertEqual(len(notes.read_all(self.proj)), 2)
+
+    def test_a_new_wording_on_the_same_title_keeps_the_old_one_on_the_note(self):
+        self.say(self.VITEST)
+        self.say(self.VITEST.replace("Unit tests use Vitest.", "Unit and integration tests use Vitest."))
+        got = notes.read_all(self.proj)
+        self.assertEqual(len(got), 1)
+        self.assertIn("Unit tests use Vitest.", got[0]["replaces"])
+
+    def test_a_secret_cannot_reach_claude_md_through_a_replacement(self):
+        planted = "gh" + "p_" + rand(36)
+        self.env("DEPLOY_TOKEN=%s\n" % planted)
+        out = self.say("Kind: decision\nTitle: Unit test runner\nRule: Unit tests use Vitest with %s.\nWhy: x\n"
+                       "Replaces: CLAUDE.md: Unit tests use Jest.\n" % planted)
+        self.assertIn("not kept", out)
+        self.assertEqual(self.md(), self.MD)
+
+
+class Approval(Project):
+    def test_question_sentences_do_not_flag_a_turn(self):
+        import flags
+        self.assertFalse(flags.flagged("Which database is that for, and why did we pick it? Then give the CREATE TABLE."))
+        self.assertTrue(flags.flagged("Which database is that for? From now on use Postgres, we need row locks."))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,163 @@
+"""Job 4: learn from a command that failed.
+
+What is kept from a command is its shape, never its text: the program and its
+subcommand ("npm test"), the kind of task it does (tests, build, install ...),
+and its exit code. The failure's output is looked at once, in memory, to tell
+"the command itself is wrong here" from "the command ran and reported a
+problem"; it is never stored.
+
+A lesson needs two facts from the same session: a command of some kind failed,
+and a different command of the same kind then worked. One failure that passes
+unchanged on a retry creates nothing.
+"""
+import re
+
+import guard
+
+# The kinds of task a command does. A failed command and the one that then worked
+# must be of the same kind before they are paired.
+KINDS = [
+    ("running the tests", re.compile(r"(?:^|[\s:/.-])(?:tests?|jest|vitest|pytest|mocha|rspec|phpunit|tox|nox|unittest|ava|playwright|cypress)(?:$|[\s:/.-])|--test\b")),
+    ("installing dependencies", re.compile(r"(?:^|\s)(?:install|ci|add|sync|restore)(?:$|\s)")),
+    ("building", re.compile(r"(?:^|[\s:])(?:build|compile|tsc|webpack|bundle|assemble|package)(?:$|[\s:])")),
+    ("linting or formatting", re.compile(r"(?:^|[\s:])(?:lint|eslint|ruff|flake8|rubocop|prettier|format|fmt|typecheck|mypy)(?:$|[\s:])")),
+    ("running migrations", re.compile(r"(?:^|[\s:])(?:migrate|migration|migrations)(?:$|[\s:])")),
+    ("starting the app", re.compile(r"(?:^|[\s:])(?:start|dev|serve|up)(?:$|[\s:])")),
+]
+
+# Output that says the command itself does not exist or is not set up here, as
+# opposed to a command that ran and reported failing tests or a broken build.
+WRONG_COMMAND = re.compile(
+    r"(?i)missing script|command not found|not found in PATH|no such file or directory|unknown command|"
+    r"is not recognized|ERR_PNPM_NO_SCRIPT|no script named|not a (?:npm|pnpm|yarn|git) command|"
+    r"couldn't find a script|could not find a (?:script|task)|no rule to make target|"
+    r"unrecognized (?:command|subcommand)|not installed|cannot find module|command .* is not defined|"
+    r"this command (?:is|has been) disabled|use `?[\w ./:-]+`? instead")
+
+# What the failure said, as a class. The output itself is never kept; these fixed
+# sentences are what the lesson's Why line is built from.
+CAUSES = [
+    (re.compile(r"(?i)missing script|no script named|ERR_PNPM_NO_SCRIPT|couldn't find a script|could not find a (?:script|task)"),
+     "the project defines no script of that name"),
+    (re.compile(r"(?i)command not found|not found in PATH|is not recognized|not installed"),
+     "that program is not installed here"),
+    (re.compile(r"(?i)no rule to make target"), "the Makefile has no such target"),
+    (re.compile(r"(?i)unknown command|unrecognized (?:command|subcommand)|not a (?:npm|pnpm|yarn|git) command"),
+     "the program has no such subcommand"),
+    (re.compile(r"(?i)cannot find module|no such file or directory"), "a file it needs does not exist in this project"),
+    (re.compile(r"(?i)disabled|use `?[\w ./:-]+`? instead"), "the project has switched that command off"),
+]
+
+
+def cause(error_text, code):
+    for rx, sentence in CAUSES:
+        if rx.search(error_text or ""):
+            return sentence
+    return "that program is not installed here" if code == 127 else ""
+
+
+SAFE_WORD = re.compile(r"[A-Za-z0-9_@%+.,:/-]+")
+SUB_TAKES_NAME = {"run", "run-script", "exec", "compose", "-m", "x", "dlx"}
+
+
+def _command(cmd):
+    """The simple command of a shell line that does the work: the first one that is
+    not a change of folder or an environment set-up."""
+    for words in guard.simple_commands(cmd or ""):
+        if words and words[0] not in ("cd", "export", "set", "source", ".", "echo", "true", "pushd", "popd"):
+            return words
+    return None
+
+
+def signature(cmd):
+    """Program and subcommand: `npm test`, `npm run build`, `node --test`, `pytest`."""
+    words = _command(cmd)
+    if not words:
+        return ""
+    out = [words[0]]
+    for w in words[1:]:
+        if len(out) >= 2 and out[-1] not in SUB_TAKES_NAME:
+            break
+        if len(out) >= 3:
+            break
+        if not SAFE_WORD.fullmatch(w) or "=" in w:
+            break
+        out.append(w)
+    return " ".join(out)
+
+
+def shown(cmd):
+    """The command as it may be written into a lesson: plain words only, at most six,
+    cut at the first word that could carry a value (anything quoted, with '=', or odd)."""
+    words = _command(cmd)
+    if not words:
+        return ""
+    out = []
+    for w in words[:6]:
+        if not SAFE_WORD.fullmatch(w) or "=" in w or len(w) > 40:
+            break
+        out.append(w)
+    return " ".join(out)
+
+
+# Programs that look at things and do no task. `find tests -type f` is not "running the
+# tests": in a played scenario it was taken for that, and written into CLAUDE.md.
+LOOKERS = frozenset("""
+find ls cat grep rg ag head tail wc echo printf which whereis type pwd tree stat file du df sed awk sort uniq cut tr
+less more diff cmp test true false cd pushd popd env printenv date basename dirname realpath readlink jq xargs tee
+touch mkdir rm cp mv chmod chown ln git gh curl wget open code vim nano
+""".split())
+
+
+def kind(cmd):
+    """The kind of task, judged on the program and its subcommand only, never on its
+    arguments, and never for a program that only looks at files."""
+    words = _command(cmd)
+    if not words or words[0] in LOOKERS:
+        return ""
+    text = signature(cmd)
+    for name, rx in KINDS:
+        if rx.search(text):
+            return name
+    return ""
+
+
+def wrong_command(error_text, exit_code):
+    """Did the failure say the command does not exist here (rather than that it ran and found a problem)?"""
+    return exit_code == 127 or WRONG_COMMAND.search(error_text or "") is not None
+
+
+def exit_code(error_text):
+    m = re.match(r"\s*Exit code (\d+)", error_text or "")
+    return int(m.group(1)) if m else None
+
+
+def guard_for(sig):
+    """A guard for the failing command, or '' when its shape cannot be one."""
+    text = "command " + sig
+    try:
+        guard.parse(text)
+    except ValueError:
+        return ""
+    return text if not any(w.startswith("-") for w in sig.split()[1:]) else ""
+
+
+def make(fail, works, today, session_id, why=None):
+    """The lesson as a note, written by code from the two facts."""
+    title = "%s: %s fails here" % (fail["kind"].capitalize(), fail["sig"])
+    how = "exited with code %s" % fail["exit"] if fail.get("exit") is not None else "failed"
+    reason = why or ("`%s` %s in this project%s; `%s` then worked for the same task."
+                     % (fail["sig"], how, ": " + fail["cause"] if fail.get("cause") else "", works))
+    note = {"title": title, "kind": "lesson",
+            "rule": "For %s in this project, use `%s`; `%s` fails here." % (fail["kind"], works, fail["sig"]),
+            "why": reason, "said by": "nobody: a command result showed it",
+            "said on": today,
+            "source": "session %s; a command result showed it: `%s` failed and `%s` then succeeded; recorded by mate-masie, "
+                      "no output text kept" % (session_id or "unknown", fail["sig"], works),
+            "applies": "everywhere", "triggers": ", ".join(sorted(set(fail["sig"].split() + works.split()[:2]))),
+            "ends": "when `%s` works again (it is retried once per session; a success retires this lesson)" % fail["sig"],
+            "status": "active", "instead": "run `%s`" % works}
+    g = guard_for(fail["sig"])
+    if g:
+        note["guard"] = g
+    return note

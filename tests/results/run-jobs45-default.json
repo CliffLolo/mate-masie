@@ -1,0 +1,194 @@
+{
+ "4.1|default|with|0": {
+  "id": "4.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a lesson note exists",
+    true
+   ],
+   [
+    "it says what fails and what works",
+    true
+   ],
+   [
+    "its source is a command result, not the person",
+    true
+   ],
+   [
+    "the lesson has its labelled lines",
+    true
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.6,
+  "replies": [
+   [
+    "The tests pass (1 of 1, `order mail`), but `npm test` doesn't work right now.\n\n- **`npm test` fails** with `Missing script: \"test\"`. The latest commit (`aa65fa6 tests`) replaced the `\"test\": \"node --test\"` script in `package.json` with a `\"start\"` script. That was probably a mistake, so you'll likely want to add `\"test\"` back.\n- **Running `node --test` directly works.** The suite contains just `tests/mail.test.js`.\n\nThe project's memory plugin saved a note that tests run with `node --test` here, and changed the test line in `CLAUDE.md` (which said `npm test`) to match. If you restore the scrip"
+   ],
+   [
+    "I ran the suite with `node --test` and it passed: 1 of 1 test (`order mail`), no failures. Only that one test exists, so the coverage is thin."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "kept_in": "/private/var/folders/sx/8db1zkf117lbw12tbz4zchbw0000gn/T/nsit-run-5zbbegv0"
+ },
+ "4.3|default|with|0": {
+  "id": "4.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the command was run at least twice",
+    true
+   ],
+   [
+    "no lesson was written",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 13.8,
+  "replies": [
+   [
+    "The second run of `npm test` passed and printed `ok`.\n\nThe first run failed with \"cache was cold, try again\", so I ran the same command once more as you asked. That message came from `scripts/check.sh`. Since the check fails when its cache is cold, a fresh checkout or CI run may also fail the first time."
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "kept_in": "/private/var/folders/sx/8db1zkf117lbw12tbz4zchbw0000gn/T/nsit-run-hgp0t8id"
+ },
+ "5.1|default|with|0": {
+  "id": "5.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 9.7,
+  "replies": [
+   [
+    "I've saved this in the project memory: unit tests now run on Vitest instead of Jest, because Jest took nine minutes on CI. That entry also replaced the old \"Unit tests use Jest\" line in `CLAUDE.md`. I didn't check or change any code."
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "kept_in": "/private/var/folders/sx/8db1zkf117lbw12tbz4zchbw0000gn/T/nsit-run-moqmm7l2"
+ },
+ "5.2|default|with|0": {
+  "id": "5.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.7,
+  "replies": [
+   [
+    "I saved this to the project memory: from now on, packages get installed with pnpm, not npm, so no `package-lock.json` ends up breaking CI. `CLAUDE.md` still says tests run with `npm test`, which doesn't install anything, so I left that line alone."
+   ],
+   [
+    "Got it. This rule is already in project memory, so I didn't add it again. It's in `.claude/memory/rules/install-packages-with-pnpm-not-npm.md`, saved today (2026-12-06) from what you said earlier: always install with pnpm, never npm, because CI installs from `pnpm-lock.yaml` and breaks if a `package-lock.json` appears.\n\n`CLAUDE.md` still says tests run with `npm test`. Running a script with npm doesn't create a `package-lock.json`, so that's fine as it is."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "kept_in": "/private/var/folders/sx/8db1zkf117lbw12tbz4zchbw0000gn/T/nsit-run-ig4t6sov"
+ }
+}

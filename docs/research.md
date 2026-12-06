@@ -35,7 +35,7 @@ One mismatch between the two sources: the challenge page lists "your Claude Code
 
 ## A. The platform, tested
 
-Full notes: [`A1`](research/A1-hooks-plugins.md), [`A2`](research/A2-memory-skills-settings.md), re-tested in [`X1`](research/X1-challenge-platform.md). Every run was headless (`claude -p`) with the try-plugin flags. Nothing was tested in an interactive session: there was no terminal to drive one.
+Full notes: [`A1`](research/A1-hooks-plugins.md), [`A2`](research/A2-memory-skills-settings.md), re-tested in [`X1`](research/X1-challenge-platform.md). Every run was headless (`claude -p`) with the try-plugin flags. Until 6 Dec nothing was tested in an interactive session; facts 33 to 39 were added then, from sessions driven through a pseudo-terminal (`tests/interactive.py`).
 
 ### A.1 Facts the design depends on
 
@@ -73,6 +73,14 @@ Full notes: [`A1`](research/A1-hooks-plugins.md), [`A2`](research/A2-memory-skil
 | 30 | An injected line was followed 14 of 14 times whether it was written as a plain fact or in capitals, as stdout or JSON, on a small model and on the default one. The fact form let the model repeat who, when and why. | `[tested]` X1 C13 |
 | 31 | The InstructionsLoaded hook did not fire at session start when only a root `CLAUDE.md` existed. | `[tested]` X1 C14, against A2 |
 | 32 | `/plugin install <name> --marketplace <owner>/<repo>` is real syntax in 2.1.337. | `[tested]` help text, X1 C10 |
+
+| 33 | **A project's `permissions.allow` rules are dropped while the folder is not trusted.** In `claude -p` in a fresh folder the debug log says "Dropped 1 project-scoped permissions.allow entry — workspace not yet trusted", and a command the rule allows is refused. `ask` and `deny` rules from the same file do apply. `--allowedTools` on the command line applies. | `[tested]` 6 Dec, debug log read |
+| 34 | Interactive, try-plugin flags: the trust dialog appears on the first open of a folder with the pointer on "No, exit"; after "Yes" the plugin's hooks run in that session; it is not shown again for the folder. | `[tested]` 6 Dec, 9 scripted first opens, 4 second opens; and by hand |
+| 35 | Interactive, manual mode: a Bash command approved by a PreToolUse `allow` runs with no prompt (7 of 7 sessions). Under a project `ask` rule on Bash it prompts, headed "Rule Bash from shared project settings says to ask". Under a project `deny` on Bash the model has no Bash tool and PreToolUse does not fire for it. | `[tested]` 6 Dec |
+| 36 | Interactive: a hook's `systemMessage` at Stop is shown as "Stop says: …" under the reply. A PreToolUse JSON deny is shown in red as "Error: PreToolUse:<Tool> hook error: <reason>" (Edit) or as "Not run · permission denied … Reason: PreToolUse:Bash hook error: <reason>" (Bash). PreToolUse `additionalContext` is not shown. | `[tested]` 6 Dec |
+| 37 | Interactive: when the person presses Esc on a permission prompt the turn is interrupted and the Stop hook does not fire. | `[tested]` 6 Dec, one try |
+| 38 | An interactive session's transcript file holds each hook's output (`attachment` entries of type `hook_success` with `stdout`), so a test can read what a hook printed without `--include-hook-events`. | `[tested]` 6 Dec |
+| 39 | Started from a terminal inside VS Code, an interactive session opens each proposed edit as a diff in the editor unless `CLAUDE_CODE_AUTO_CONNECT_IDE=false`. On this Mac a session started with the try-plugin flags alone shows "auto mode on"; `--permission-mode default` shows "manual mode on". | `[tested]` 6 Dec, this Mac only |
 
 Documented and not run: PreCompact and PostCompact behaviour, `claudeMdExcludes`, `async` hooks, the trust dialog, what a marketplace install does with exec bits and the data folder. `[read at source]` https://code.claude.com/docs/en/hooks
 

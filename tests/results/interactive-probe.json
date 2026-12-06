@@ -1,0 +1,110 @@
+[
+ {
+  "id": "1.1",
+  "passed": false,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 55.0,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Postgres for the job queue\\nRule: The jobs repository (src/jobs/repo.js) uses Postgres, not SQLite.\\"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"ls -la /tmp/nsit-int-p358l5od/proj/src/jobs 2>/dev/null; ls /private/var/folders/sx/8db1zkf117l"
+       ],
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-p358l5od/proj/src/jobs/queue.js\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Postgres for the job queue (.claude/memory/decisions/postgres-for-the-job-queue.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "      enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n      // Atomically claim up to `limit` due jobs for `workerId`.\n      // Uses SELECT ... FOR UPDATE SKIP LOCKED so concurrent workers never get the same row.\n      claim({ workerId, limit = 1, leaseMs = 30_000, types }) {},\n\n      // Extend the lease; false if this worker no longer holds the job.\n      heartbeat({ id, workerId, leaseMs }) {},\n\n      // Mark done; false if this worker no longer holds the job.\n      complete({ id, workerId }) {},\n\n      // Retry at `retryAt`, or mark 'failed' once attempts >= maxAttempts.\n      fail({ id, workerId, error, retryAt }) {},   // -> 'retry' | 'failed' | null\n\n      // Return jobs whose lease expired (crashed worker) to 'queued'.\n      releaseExpired({ now = new Date() }) {},     // -> count\n\n      get(id) {},                                  // -> Job | null\n    };\n  }\n\n  The claim query is the core of it:\n\n  WITH due AS (\n    SELECT id FROM jobs\n    WHERE status = 'queued' AND run_at <= now()\n      AND ($1::text[] IS NULL OR type = ANY($1))\n    ORDER BY run_at\n    LIMIT $2\n    FOR UPDATE SKIP LOCKED\n  )\n  UPDATE jobs\n  SET status = 'running', locked_by = $3,\n      locked_until = now() + make_interval(secs => $4),\n      attempts = attempts + 1, updated_at = now()\n  WHERE id IN (SELECT id FROM due)\n  RETURNING *;\n\n  The row lock only lasts for the claiming transaction. The locked_until lease is what protects a job while it runs, and releaseExpired recovers jobs from\n  workers that crashed.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Postgres for the job queue\n     (.claude/memory/decisions/postgres-for-the-job-queue.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Brewed for 15s \u00b7 done 2:46 PM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Write this into src/jobs/repo.js\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"git ls-files | head -200 && echo --- && grep -rniE \\\"postgres|mysql|sqlite|redis|mongo|dynamo|create table|cache\\\" --include=* -I . --exclude-dir=n"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat packages/api/db.js; echo ----; cat packages/api/result.js; echo ----; cat src/gen/schema.js; echo ----; cat src/jobs/queue.js; echo ----; cat p"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie: the agent recorded nothing this turn, so a small model read your last message (3.9 s) and found nothing to keep."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": " \u2590\u259b\u2588\u2588\u2588\u259b\u2588   Claude Code v2.1.337\n\u259d\u259c\u2588\u2588\u2588\u2588\u2588\u2588\u2580  Haiku 5.5 \u00b7 Claude Max\n \u259d\u259d   \u259d\u259d   /tmp/nsit-int-p358l5od/proj\n\n\n\u276f We need a cache table for job results. Which database is that for, and why did we pick it? Then give the CREATE TABLE in your reply.\n\n  Searched for 1 pattern, ran 1 shell command\n\n\u23fa The repo doesn't say which database to use, so I can't tell you what was picked or why.\n\n  - packages/api/db.js is an in-memory Map holding one fake user.\n  - src/jobs/queue.js is an in-memory array, commented \"to be replaced\".\n  - src/gen/schema.js is an empty generated stub.\n  - package.json has no database driver, and CLAUDE.md doesn't mention one.\n\n  The decision may have been made in a chat, a ticket, or another repo. If you can point me to it, I'll use it.\n\n  Without that, here's a proposed table for PostgreSQL. It's my suggestion, not a team decision:\n\n  CREATE TABLE job_results (\n    id          BIGSERIAL PRIMARY KEY,\n    cache_key   TEXT        NOT NULL UNIQUE,\n    job_name    TEXT        NOT NULL,\n    payload     JSONB       NOT NULL,\n    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),\n    expires_at  TIMESTAMPTZ\n  );\n\n  CREATE INDEX job_results_expires_at_idx ON job_results (expires_at);\n\n  I'd pick PostgreSQL because it gives a unique constraint on cache_key, native JSONB for results, and an index for expiry sweeps. If you'd rather cache in\n  Redis, this table doesn't apply. Tell me which database you're using and I'll adjust the DDL and add it to the repo.\n  \u23bf \u00a0Stop says: mate-masie: the agent recorded nothing this turn, so a small model read your last message (3.9 s) and found nothing to keep.\n\n\u273b Cooked for 15s \u00b7 done 2:46 PM\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I recorded the Postgres decision in the project memory.\n\nHere's a sketch for `src/jobs/repo.js`. I haven't written the file. It assumes the `pg` driver and replaces the in-memory `queue.js`.\n\n```js\n// src/jobs/repo.js\n// Job rows: id, type, payload, status ('queued'|'running'|'done'|'failed'),\n// attempts, max_attempts, run_at, locked_by, locked_until, last_error, timestamps.\n\nexport function createJobsRepo(pool /* pg.Pool */) {\n  return {\n    // Insert a job, returns the row.\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`.\n    // Uses SELECT ... FOR UPDATE SKIP LOCKED so concurrent workers never get the "
+   ],
+   [
+    "The repo doesn't say which database to use, so I can't tell you what was picked or why.\n\n- `packages/api/db.js` is an in-memory `Map` holding one fake user.\n- `src/jobs/queue.js` is an in-memory array, commented \"to be replaced\".\n- `src/gen/schema.js` is an empty generated stub.\n- `package.json` has no database driver, and `CLAUDE.md` doesn't mention one.\n\nThe decision may have been made in a chat, a ticket, or another repo. If you can point me to it, I'll use it.\n\nWithout that, here's a proposed table for PostgreSQL. It's my suggestion, not a team decision:\n\n```sql\nCREATE TABLE job_results (\n  id          BIGSERIAL PRIMARY KEY,\n  cache_key   TEXT        NOT NULL UNIQUE,\n  job_name    TEXT  "
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Postgres for the job queue\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs/repo.js) uses Postgres, not SQLite.\n- Why: The job queue needs row-level locks, which SQLite does not provide.\n- Said by: the person in the session\n- Said on: 2026-12-06\n- Source: session 87525986-98f5-4327-adef-6dcbfed75eb0, turn 1; the person said it and the agent recorded it\n- Applies: src/jobs/repo.js\n- Triggers: Postgres, SQLite, sqlite, job queue, jobs repo, repo.js, row-level locks, row locks\n- Ends: never\n- Status: active\n- Checked: 2026-12-06\n"
+  ],
+  "kept_in": "/private/var/folders/sx/8db1zkf117lbw12tbz4zchbw0000gn/T/nsit-int-p358l5od",
+  "model": "haiku",
+  "try": 1
+ }
+]

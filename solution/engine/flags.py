@@ -46,14 +46,23 @@ def reasons(prompt):
     return sorted(name for name, rx in COMPILED.items() if rx.search(prompt))
 
 
+def statements(prompt):
+    """The message without its question sentences. A question states no decision:
+    "which database is that for, and why did we pick it?" matched two groups of cue
+    and made the fallback run for nothing (seen in the interactive runs of 6 Dec)."""
+    parts = re.findall(r"[^.!?\n]+[.!?]*", prompt)
+    return " ".join(s for s in parts if not s.strip().endswith("?"))
+
+
 def flagged(prompt):
-    """The flag in use: two groups of cue, or a rule or condition word.
+    """The flag in use: two groups of cue, or a rule or condition word, counted on the
+    sentences that are not questions.
 
     Measured on 100 unseen messages worth keeping and 100 ordinary ones: this flags
     88 and 36. The wide net below flags 97 and 52. The narrower one was chosen on
     5 Dec because the fallback it gates is a model call that adds seconds to the
     turn, and it only matters on the few turns where the agent has already missed."""
-    r = reasons(prompt)
+    r = reasons(statements(prompt))
     return len(r) >= 2 or "rule" in r or "condition" in r
 
 

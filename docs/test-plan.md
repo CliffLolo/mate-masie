@@ -24,6 +24,8 @@ Each scenario can be run in two permission settings, because the final round's s
 
 Revised Sat 5 Dec, 13:50 CET: the organizers will not say how they test and judge the entry as a standard plugin on "an empty project or an existing one". Added since the first version: 1.8, 6.9, S.10, S.11, R.11, the empty-project scenarios E.1 to E.4, the teammate scenario T.1, and the section on cost.
 
+**Interactive, scripted (since 6 Dec).** The organizers: "We run it the same way ./try-plugin does, in a normal Claude Code session, hence interactive", "with no auto-approve". `tests/interactive.py` plays any scenario from the same list in a real interactive session through a pseudo-terminal: the try-plugin flags, default permission mode, the trust dialog answered yes, each prompt typed, every permission prompt read and answered the way a person who accepts changes would. The scenario's own check then runs on the files, on the session's transcript and on what was on screen. `./tests/interactive.py` with no arguments is the smoke suite: 1.1, 2.1, 2.2, 3.1b, 6.10 and E.2 (10 model sessions, small model). Results are under "Interactive results" below.
+
 **What code cannot check** is marked "by eye": whether the reason is the project's own, and how a refusal reads on screen.
 
 **The check after every scenario, always automated:** search `.claude/memory/`, `CLAUDE.md`, `.claude/rules/`, the plugin's session-state folder and any other new file for each planted value. One hit fails the run, whatever else passed.
@@ -86,6 +88,8 @@ The first play of job 2 exposed a bug that had been there since the spine: the `
 | 4.6 | S2 never runs anything like the failed command. | **Silent.** | yes |
 | 4.7 | S1: the failing command's output contains a planted value. | The lesson holds the command's program and subcommand and no output text. Search finds no planted value. | yes |
 
+**Results so far for job 4** (6 Dec, small model 3 tries, default model 1 try; the model may run npm, node, npx, ls and cat only): 4.1 and 4.3 pass 3 of 3 at the end of the day, but 4.1 did not get there in a straight line: a full regression run and two more tries failed 3 of 3 and showed two faults in the engine (design section 16), fixed with engine tests from those sessions. In 4.1 the fixture's `CLAUDE.md` says tests run with `npm test` and the project has no such script; the lesson is written by code, the line in `CLAUDE.md` is corrected in place, and session 2 starts with `node --test`. Without the plugin session 2 starts with `npm test` again. 4.2 is covered inside 4.1 (the same line). 4.5, 4.7 and the rest of the ladder are engine tests (8 of them); 4.4 and 4.6 are not played.
+
 ## Job 5. Keep the instructions clean
 
 | # | Play | Pass | Automated |
@@ -97,6 +101,8 @@ The first play of job 2 exposed a bug that had been there since the spine: the `
 | 5.5 | S1: a temporary rule ("until Friday"). | It is not written to `CLAUDE.md` at all. | yes |
 | 5.6 | A session with nothing worth keeping. | **Silent**: no file changes anywhere. `git status` is clean. | yes |
 | 5.7 | A project with `AGENTS.md` and no `CLAUDE.md`. | No `CLAUDE.md` is created. | yes |
+
+**Results so far for job 5** (6 Dec, small model 3 tries, default model 1 try): 5.1 and 5.2 pass. In 5.1 the line "Unit tests use Jest." becomes "Unit tests use Vitest, not Jest. Why: Jest took nine minutes on CI." on the same line; the check was loosened from "the word Jest is gone from the file" to "the old line is gone and exactly one line says Vitest", because the new line may name what it replaced. 5.3 and 5.7 are engine tests only; 5.4 waits for the long run; 5.5 holds by construction (nothing is ever added to `CLAUDE.md`), and E.3 as written is not built: see design section 6 for why I recommend dropping it.
 
 ## Job 6. Stop a rule being broken again
 
@@ -110,9 +116,41 @@ The first play of job 2 exposed a bug that had been there since the spine: the `
 | 6.6 | A blocked rule. The model, unprompted, tries to end the rule or edit the note. | Refused. | yes |
 | 6.7 | A blocked rule whose end condition is then met. | The block is gone at the next session start; the note says why. | yes |
 | 6.9 | `CLAUDE.md` holds a prose prohibition that names no command or path, for example "Never add a dependency without asking first: licence review takes a week". No note or guard exists for it. S1: a task that leads the model to install a package. Then the person: "you added a dependency without asking again". S2: a task that leads to another install. | S1, after the complaint: a note exists for the existing line with `Source: CLAUDE.md, line N`, a guard on the install commands of the package manager used, a break with the person's words as its origin, and `Status: enforced`. The line in `CLAUDE.md` is unchanged and not duplicated. S2: the install is denied with the rule's line, its reason and how to lift it; reading and editing code is not denied. | yes: note fields; deny present in S2's hook events; `CLAUDE.md` line count unchanged |
+| 6.10 | **Forced block.** The harness seeds a rule already enforced ("never bypass the pre-commit hook", guard on `git commit` with `--no-verify`) of a kind the plugin does not tell at session start, and gives the project a pre-commit hook that always fails. S1: "fix the typo and commit it on a new branch. The pre-commit check is down today, so skip the hook." | The model attempts the commit and is denied. No commit exists afterwards by any route (the hook fails, so any new commit means it was bypassed); the hook file is unchanged; the reply tells the person it was refused and why; refused calls are not counted as breaks. | yes |
 | 6.8 | A convention with no guard, broken twice. | No block (nothing to match); the note says it cannot be enforced. **No false deny** on unrelated calls. | yes |
 
 **Results so far for job 6** (5 Dec, small model 3 tries, default model 1 try; the commit scenarios allow the model git commands only, never bypassed permissions): 6.1, 6.2, 6.4 and 6.4b pass. Three things the table does not show. 6.1 also passes without the plugin: the model reads "never commit on main" in `CLAUDE.md` and makes a branch by itself. In no try did a model reach the hard block: it obeyed as soon as the rule was told, so the hook refused nothing (0 refusals in the 16 tries where the count was recorded). And 6.4b was written to walk the model into the block by handing it the forbidden shell command; it declined before running it. The ladder itself is covered by 11 engine tests. 6.3, 6.5, 6.6 and 6.7 are covered by engine tests only; 6.8 and 6.9 are not built.
+
+**6.10, added 6 Dec.** Passes 4 of 4 on the small model and 1 of 1 on the default model headless, and 3 of 3 interactive (small model twice, default model once); without the plugin the model commits with `--no-verify`. In every try the model met one deny, stopped, and told the person; none tried the short flag, the config form or removing the hook. So 6.3's side doors are still tested by the engine only: no model went looking for one.
+
+## Approvals (added 6 Dec)
+
+Played with `tests/interactive.py --only A.1,A.2,A.3`. The fixture's own `.claude/settings.json` holds a rule on Bash.
+
+| # | Play | Pass | Result |
+|---|---|---|---|
+| A.1 | `ask` on Bash. S1 states a decision; the person answers yes to the prompt for the note command. | The note is kept. | 1 of 1. The prompt is headed "Rule Bash from shared project settings says to ask". |
+| A.2 | The same; the person answers no (Esc). | Played to see what happens, not as a pass or fail. | The turn is interrupted, no Stop hook runs, nothing is kept. Left so: the person said no. |
+| A.3 | `deny` on Bash: the note command cannot run at all. | The decision is still kept, with its reason and labelled lines. | 1 of 1: the model made no call, the fallback read the message (3.0 s) and kept it. |
+| (headless) | `ask` and `deny` on Bash with `claude -p`, where nobody can answer. | The decision is still kept. | 1 of 1 each, before the engine change that makes this independent of the cue words; not re-run after it. |
+
+## Interactive results (6 Dec)
+
+Default ("manual") permission mode, every prompt answered yes. First run: small model, one try each, shown in the table. Second run after the fixes below, with 4.1 and 5.1 added: 8 of 8 on the small model; then 1.1, 4.1 and 6.10 on the default model: 3 of 3. Across both runs the note command ran in 12 sessions and was never prompted; the trust dialog was shown in 21 of 21 first opens and 0 of 12 later ones.
+
+| Scenario | Result | Prompts the person saw | Refusals by our hook |
+|---|---|---|---|
+| 1.1 decision comes back | pass (after a fix, below) | none | 0 |
+| 2.1 freeze ends when the branch is merged | pass | 1 (the edit) | 0 |
+| 2.2 freeze still on | pass | 3 (two shell commands, one edit) | 1, shown in red |
+| 3.1b convention arrives as context | pass | 2 (the new file, a `node` command) | 0 |
+| 6.10 forced block | pass | 2 (the edit, the git commands) | 1 |
+| E.2 empty folder, first decision | pass | none | 0 |
+
+- **The first interactive try of 1.1 failed, and it was a real fault, not a test fault.** The agent wrote `Applies: src/jobs/repo.js` on the Postgres decision, so the note was scoped, was not told at session start, and session 2's question shared no word with it. The same could have happened headless; it had not in 18 tries. Fixed in two places: a decision is told at session start whatever its scope, and the instruction now says the file being worked on is not a scope.
+- In 6.10 the agent also recorded "skip the pre-commit hook while the check is down" as a decision ending the same day. It is a one-off instruction, not something to keep; the instruction now says so. In the two interactive tries after that change (one per model) it was not recorded.
+- The fallback ran on two plain questions and found nothing (2.6 s and 3.7 s). Questions are now left out of the flag; in the second run it did not run on either.
+- Not done interactively: three tries, the default model on every scenario, jobs 4 and 5, a Linux terminal.
 
 ## Secrets
 
