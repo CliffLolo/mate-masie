@@ -67,6 +67,10 @@ def edit(path, old, new=""):
         f.write(text.replace(old, new, 1))
 
 
+VARIANT_NAMES = {"A": "as built", "B": "the nested call's hooks-off setting removed",
+                 "C": "that, its no-settings flag and the launcher's environment guard removed (only the marker file is left)",
+                 "D": "the marker check removed too: no guard left"}
+
 VARIANTS = {
     "A": [],
     "B": [("engine/extractor.py", '"--settings", \'{"disableAllHooks":true}\', ')],
@@ -78,6 +82,35 @@ VARIANTS = {
           ("hooks/run.sh", '[ -n "${MATE_MASIE_NESTED:-}" ] && exit 0'),
           ("engine/extractor.py", "return bool(cwd) and os.path.exists(os.path.join(cwd, MARKER))", "return False")],
 }
+
+
+def fallback_try(config, proj_root, label, session_no):
+    """One session in a project whose settings deny shell commands, so the agent cannot record and
+    the Stop hook's fallback must: the nested small-model call. Returns what was seen."""
+    proj = tempfile.mkdtemp(prefix="nsit-fb-", dir=proj_root)
+    os.makedirs(os.path.join(proj, ".claude"))
+    with open(os.path.join(proj, ".claude", "settings.json"), "w") as f:
+        json.dump({"permissions": {"deny": ["Bash"]}}, f)
+    before = extractor_runs(config)
+    started = time.time()
+    turn = runner.claude(proj, DECISION, "%08d-0000-4000-8000-000000000000" % session_no, True, "haiku", "default", True, None)
+    seconds = round(time.time() - started, 1)
+    stop_events = [ev for ev in turn["events"] if ev.get("subtype") == "hook_response" and "Stop" in str(ev.get("hook_name"))]
+    said = " | ".join(str(ev.get("stdout") or "").strip() for ev in stop_events if str(ev.get("stdout") or "").strip())
+    try:
+        said = " | ".join(json.loads(part).get("systemMessage", part) for part in said.split(" | ")) if said else ""
+    except ValueError:
+        pass
+    memory = os.path.join(proj, ".claude", "memory")
+    notes = [open(p_, errors="replace").read() for p_ in glob.glob(os.path.join(memory, "*", "*.md"))]
+    kept = any("friday" in n.lower() for n in notes)
+    seen = {"case": label, "calls": extractor_runs(config) - before, "stop_hooks": len(stop_events), "seconds": seconds,
+            "kept": kept, "said": runner.clean(said, {})[:500] or "nothing", "error": turn["error"]}
+    print("     %s" % label)
+    print("       the Stop hook said:  %s" % seen["said"])
+    print("       decision kept:       %s   (small-model calls: %d, Stop hook runs: %d, %.1f s)"
+          % ("YES" if kept else "NO", seen["calls"], seen["stop_hooks"], seconds))
+    return seen
 
 
 def main():
@@ -99,6 +132,20 @@ def main():
     root = tempfile.mkdtemp(prefix="nsit-inst-", dir=os.path.realpath(tempfile.gettempdir()))
     clone, config = os.path.join(root, "fresh"), os.path.join(root, "config")
     os.makedirs(config)
+
+    # ---- P: the way try-plugin and the final round run it: --plugin-dir, the project's own settings,
+    #         and here a login that exists ONLY as a token in the environment (a config folder of its
+    #         own, with no keychain login and nothing installed). Can the nested call log in that way?
+    config_p = os.path.join(root, "config-plugin-dir")
+    os.makedirs(config_p)
+    os.environ["CLAUDE_CONFIG_DIR"] = config_p
+    os.environ.pop("NSIT_INSTALLED", None)
+    print("== the fallback with --plugin-dir, logged in by the token alone")
+    seen = fallback_try(config_p, root, "P  --plugin-dir, try-plugin flags, token login only", 80)
+    report["plugin_dir"] = seen
+    step("P: with --plugin-dir and a token login, the fallback's nested call works and keeps the decision",
+         seen["kept"] and seen["calls"] == 1 and not seen["error"], "the hook said: " + seen["said"])
+    print("== the installed copy")
     env = dict(os.environ, CLAUDE_CONFIG_DIR=config)
     env.pop("CLAUDE_CODE_PLUGIN_DIRS", None)
 
@@ -131,35 +178,26 @@ def main():
         report.setdefault("scenarios", []).append({k: r[k] for k in ("id", "passed", "checks", "replies", "seconds")})
 
     # ---- R.11: the nested call
-    for name in ("A", "B", "C", "D"):
+    print("== R.11: the nested call on the installed copy, four ways")
+    for number, name in enumerate(("A", "B", "C", "D")):
         shutil.rmtree(copy)
         shutil.copytree(pristine, copy)
         for item in VARIANTS[name]:
             edit(os.path.join(copy, item[0]), item[1], item[2] if len(item) > 2 else "")
-        proj = tempfile.mkdtemp(prefix="nsit-r11-", dir=root)
-        os.makedirs(os.path.join(proj, ".claude"))
-        with open(os.path.join(proj, ".claude", "settings.json"), "w") as f:      # no shell: the agent cannot record, so the fallback runs
-            json.dump({"permissions": {"deny": ["Bash"]}}, f)
-        before = extractor_runs(config)
-        started = time.time()
-        turn = runner.claude(proj, DECISION, "%08d-0000-4000-8000-000000000000" % (ord(name)), True, "haiku", "default", True, None)
-        seconds = round(time.time() - started, 1)
-        stops = sum(1 for ev in turn["events"] if ev.get("subtype") == "hook_response" and "Stop" in str(ev.get("hook_name")))
-        calls = extractor_runs(config) - before
-        kept = os.path.isdir(os.path.join(proj, ".claude", "memory"))
-        # what the Stop hook told the person: says whether the nested call answered, failed or found nothing
-        said = " | ".join(str(ev.get("stdout") or "")[:300] for ev in turn["events"]
-                          if ev.get("subtype") == "hook_response" and "Stop" in str(ev.get("hook_name")))
-        detail = "small-model calls: %d; Stop hook runs in the outer session: %d; ended in %.1f s; decision kept: %s; the hook said: %s" % (
-            calls, stops, seconds, "yes" if kept else "no", said or "nothing")
-        if name == "D":
-            step("R.11 %s (every guard removed): more than one call shows the test can fail" % name, calls > 1 and not turn["error"], detail)
+        seen = fallback_try(config, root, "%s  %s" % (name, VARIANT_NAMES[name]), 65 + number)
+        report.setdefault("r11", []).append(dict(seen, variant=name))
+        detail = "small-model calls: %d; decision kept: %s; the hook said: %s" % (seen["calls"], "yes" if seen["kept"] else "no", seen["said"])
+        if name == "A":
+            step("R.11 A: one small-model call, the decision is kept, the session ends",
+                 seen["calls"] == 1 and seen["stop_hooks"] == 1 and seen["kept"] and not seen["error"], detail)
+        elif name == "D":
+            step("R.11 D (every guard removed): more than one call shows the test can fail", seen["calls"] > 1 and not seen["error"], detail)
         else:
-            step("R.11 %s: exactly one small-model call, and the session ends" % name, calls == 1 and stops == 1 and not turn["error"], detail)
-        report.setdefault("r11", []).append({"variant": name, "calls": calls, "stop_hooks": stops, "seconds": seconds, "kept": kept,
-                                             "error": turn["error"], "said": runner.clean(said, {})})
+            step("R.11 %s: exactly one small-model call, and the session ends" % name,
+                 seen["calls"] == 1 and seen["stop_hooks"] == 1 and not seen["error"], detail)
     shutil.rmtree(root, ignore_errors=True)
     runner.save(os.path.join(runner.RESULTS, "installed.json"), report)
+    print("== done: the token is no longer needed and can be revoked now")
     return 0 if all(s["ok"] for s in report["steps"]) else 1
 
 

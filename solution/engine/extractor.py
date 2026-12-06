@@ -95,7 +95,11 @@ def run(prompt, known_titles):
             open(os.path.join(cwd, MARKER), "w").close()
             done = subprocess.run(cmd, input=text, capture_output=True, text=True, timeout=LIMIT_SECONDS,
                                   env=env, cwd=cwd, start_new_session=True)
-        reply = json.loads(done.stdout).get("result", "")
+        answer = json.loads(done.stdout)
+        if not isinstance(answer, dict) or answer.get("is_error"):
+            # for instance not logged in, or the account refused the call: say so, do not report "nothing to keep"
+            return None, round(time.time() - started, 1), "the small model call did not succeed"
+        reply = answer.get("result", "")
         m = re.search(r"\{.*\}", reply, re.S)
         item = json.loads(m.group(0)) if m else {}
     except subprocess.TimeoutExpired:

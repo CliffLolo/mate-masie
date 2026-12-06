@@ -1466,6 +1466,19 @@ class Robustness(Project):
         self.assertIn("stopped", error)
         self.assertLess(time.time() - started, 8)
 
+    def test_a_nested_call_that_is_refused_is_said_to_have_failed(self):
+        # e.g. "Not logged in": the call returns JSON marked as an error. That is not "found nothing to keep".
+        import extractor
+        fake = os.path.join(self.root, "bin2")
+        os.makedirs(fake)
+        with open(os.path.join(fake, "claude"), "w") as f:
+            f.write("#!/bin/sh\ncat >/dev/null\necho '{\"type\":\"result\",\"is_error\":true,\"result\":\"Not logged in\"}'\n")
+        os.chmod(os.path.join(fake, "claude"), 0o755)
+        os.environ["PATH"] = fake + os.pathsep + os.environ["PATH"]
+        item, _seconds, error = extractor.run("From now on use pnpm.", [])
+        self.assertIsNone(item)
+        self.assertIn("did not succeed", error)
+
     def test_a_missing_claude_binary_is_not_an_error_for_the_session(self):
         import extractor
         os.environ["PATH"] = os.path.join(self.root, "nothing-here")
