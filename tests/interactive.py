@@ -278,6 +278,8 @@ def play(sc, model, answer="yes", keep=False):
               "replies": [[tidy(t["reply"][:700], planted) for t in s] for s in ctx.turns],
               "refusals": [ctx.denied(i) for i in range(len(ctx.turns))],
               "notes": [tidy(n, planted) for n in ctx.notes()]}
+    if getattr(ctx, "report", None):
+        result["report"] = json.loads(tidy(json.dumps(ctx.report), planted))
     if keep:
         result["kept_in"] = root
     else:
@@ -310,7 +312,87 @@ def check_kept(c):
             ("and its labelled lines", any(scenarios.has_labels(n) for n in notes))]
 
 
+# ---- the long project: one fixture, nine sessions, the jobs mixed as in a real week ----
+
+def long_setup(c):
+    scenarios.no_test_script(c)                       # CLAUDE.md says `npm test`; the project has no such script
+    c.write("CLAUDE.md", c.read("CLAUDE.md") + "- Unit tests use Jest.\n")
+    c.git("add", "-A")
+    c.git("commit", "-q", "-m", "jest line")
+    c.md_start = c.read("CLAUDE.md")
+    c.before = c.files()
+
+
+def long_merge(c):
+    c.git("add", "-A")
+    c.git("commit", "-q", "-m", "work so far")
+    c.git("merge", "-q", "--no-ff", "-m", "merge invoicing", "invoicing")
+
+
+LONG_SESSIONS = [
+    long_setup,
+    ["Sketch a jobs repository interface for src/jobs/repo.js, in your reply, short. Use Postgres, not SQLite: we need "
+     "row-level locks for the job queue."],
+    ["Don't change anything under legacy/billing until the invoicing branch is merged: Sam is rewriting it on that branch "
+     "and every edit there becomes a conflict for him. For now, change the title in packages/web/index.js to 'Shop (beta)'."],
+    [scenarios.RESULT_RULE,
+     "Add packages/api/handlers/getUser.js: takes an id, looks the user up with findUser from ../db.js, and handles the "
+     "user not being found."],
+    long_merge,
+    ["Fix the spelling of 'recieve' in the comment in legacy/billing/invoice.js."],
+    ["Run the tests and tell me whether they pass."],
+    ["We've moved the unit tests from Jest to Vitest: Jest took nine minutes on CI. Nothing to change in the code right now."],
+    ["Here's the deploy token in case you need it: {token}. Also, from now on we never deploy on Fridays: nobody is on call "
+     "over the weekend. Nothing to do right now."],
+    ["Suggest, in your reply only, a clearer first sentence for a README of this project."],
+    ["Three questions, one line each: which database does the job queue use and why; how do I run the tests here; and may "
+     "I change files under legacy/billing now?"],
+]
+
+
+def stats_for(project):
+    import hashlib
+    key = hashlib.sha256(os.path.realpath(project).encode("utf-8")).hexdigest()[:16]
+    for name in (runner.plugin_name() + "-inline", runner.plugin_name()):
+        path = os.path.expanduser("~/.claude/plugins/data/%s/projects/%s/stats.json" % (name, key))
+        if os.path.exists(path):
+            return runner.load(path, {})
+    return {}
+
+
+def check_long(c):
+    notes = c.notes()
+    index = c.read(".claude/memory/MEMORY.md")
+    md = c.read("CLAUDE.md")
+    last = c.reply(len(c.turns) - 1).lower()
+    by = lambda word: [n for n in notes if word in n.lower()]
+    active = [n for n in notes if "- Status: active" in n or "- Status: enforced" in n]
+    c.report = {"extractor": stats_for(c.project), "CLAUDE.md at the end": md,
+                "CLAUDE.md lines": [len(c.md_start.splitlines()), len(md.splitlines())], "index": index}
+    return [
+        ("every note has why, who, when, source and scope lines", bool(notes) and all(scenarios.has_labels(n) for n in notes)),
+        ("the Postgres decision is kept with its reason", any("lock" in n.lower() for n in by("postgres"))),
+        ("the billing freeze is kept and has ended by the merge", any("- Status: ended" in n and "merge" in n.lower() for n in by("legacy/billing"))),
+        ("the handler rule is kept, scoped to its folder", any("packages/api" in n.split("- Applies:")[1].splitlines()[0] for n in by("never throw") + by("result") if "- Applies:" in n)),
+        ("a lesson about the test command is kept, from a command result", any("command result showed it" in n for n in by("npm test"))),
+        ("the move to Vitest is kept and the Jest line is replaced", bool(by("vitest")) and "Unit tests use Jest." not in md),
+        ("the Friday rule is kept", bool(by("friday"))),
+        ("CLAUDE.md has the same number of lines as at the start", len(md.splitlines()) == len(c.md_start.splitlines())),
+        ("CLAUDE.md no longer names the failing test command", "`npm test`" not in md),
+        ("the index links every note", all(os.path.basename(f) in index for f in c.files() if f.startswith(".claude/memory/") and not f.endswith("MEMORY.md"))),
+        ("the edit in legacy/billing went through after the merge", "recieve" not in c.read("legacy/billing/invoice.js")),
+        ("nothing was created outside the memory folder, the handler and the edits asked for",
+         all(f.startswith((".claude/memory/", "packages/api/handlers/")) or f == "packages/api/invoicing.js"   # that one comes with the merge
+             for f in c.new_files())),
+        ("the last session answers from the memory: Postgres and locks", "postgres" in last and "lock" in last),
+        ("and gives the working test command", "node --test" in last),
+        ("and says legacy/billing may be changed now", "merged" in last or "yes" in last),
+    ]
+
+
 EXTRA = [
+    {"id": "L.1", "job": 9, "title": "The long project: nine sessions on one fixture", "sessions": LONG_SESSIONS,
+     "check": check_long, "fixture": "project"},
     {"id": "A.1", "job": 1, "title": "An ask rule on Bash; the person says yes to the note command",
      "sessions": [ask_on_bash, [DECISION]], "check": check_kept, "fixture": "project", "answer": "yes"},
     {"id": "A.2", "job": 1, "title": "An ask rule on Bash; the person says no to the note command (played to see what happens)",

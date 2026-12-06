@@ -44,7 +44,7 @@ Triggers: <words someone would use when this matters, including other names for 
 Guard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>
 Instead: <what to do instead, if the person said; otherwise leave this line out>
 Replaces: <only when this changes or contradicts something already kept or written in CLAUDE.md: that item's title, or the words CLAUDE.md: followed by that line copied exactly; otherwise leave this line out>
-Ends: <never | on YYYY-MM-DD | when branch NAME is merged | when PATH no longer exists | when PATH exists | otherwise the person's own words>
+Ends: <one of these forms: never | on YYYY-MM-DD | when branch NAME is merged | when PATH no longer exists | when PATH exists. If none fits, write what the person said, in their words, and nothing else>
 MM"""
 
 END_FORMAT = """mate-masie end <<'MM'
@@ -119,6 +119,7 @@ def sweep(proj, st=None, only=None):
         n = dict(n)
         if done:
             n["status"] = "ended on %s: %s" % (expiry.today().isoformat(), why)
+            n["checked"] = "%s; %s" % (expiry.today().isoformat(), why)      # not the state recorded when it was written
             line = "No longer applies, do not follow it: \"%s\" ended (%s)." % (n.get("rule", ""), why)
         else:
             n["status"] = "needs review since %s: %s no longer exists" % (expiry.today().isoformat(), gone)
@@ -132,6 +133,9 @@ def sweep(proj, st=None, only=None):
     return told
 
 
+INSTRUCTS = re.compile(r"(?i)\b(?:never|always|do\s+not|don'?t|must(?:\s+not|n'?t)?|should(?:\s+not|n'?t)?|may\s+not|only\s+\w+\s+when)\b")
+
+
 def split(proj):
     """Active items in three groups: told in full at session start, listed by
     title at session start, and scoped (told only where they apply)."""
@@ -140,7 +144,9 @@ def split(proj):
     # A decision (a choice and its reason) is told at session start even when its note names a place:
     # it is something to know, not an instruction to apply, and a later question about it need not
     # use any of its words. Scoped rules and prohibitions stay silent outside their place.
-    told = lambda n: notes.is_global(n) or notes.kind_of(n) == "decision"
+    # An item the agent labelled a decision but whose words are an instruction ("never mock the database
+    # in tests") is a rule, and stays scoped: seen in play, it leaked into an unrelated session.
+    told = lambda n: notes.is_global(n) or (notes.kind_of(n) == "decision" and not INSTRUCTS.search(n.get("rule", "")))
     everywhere = [n for n in active if told(n) and "CLAUDE.md" not in n.get("written to", "")]
     return everywhere[:FULL_IN_DIGEST], everywhere[FULL_IN_DIGEST:], [n for n in active if not told(n)]
 
@@ -245,6 +251,7 @@ def user_prompt(data):
         st["flagged_wide"] = flags.flagged_wide(prompt)
         st["lift"] = flags.lift_request(prompt)
         st["lift_for"] = []
+        st["pending"] = []          # calls let through last turn that never reported back did not run
         st["no_quote"] = credential.mentions(prompt)
         if values:
             st.setdefault("salt", state.new_salt())
@@ -301,6 +308,7 @@ def _env_pairs(path):
         return []
 
 
+INSTRUCTION_FILE = re.compile(r"(?i)(^|/)(CLAUDE(\.local)?\.md|AGENTS\.md|GEMINI\.md)$|^\.claude/(rules|commands|skills|agents)/")
 NOTE_CMD = re.compile(r"\Amate-masie (note|end) <<'MM'\n(.*)\nMM\s*\Z", re.S)
 
 
@@ -323,6 +331,11 @@ def pre_tool(data):
                 return
             with state.session(proj, data.get("session_id")) as live:
                 live["note_tried"] = live.get("turn", 0)      # the call may still be refused: by a project rule or by the person
+                if m.group(1) == "end":
+                    title = re.search(r"(?mi)^\s*-?\s*Title:\s*(.+)$", m.group(2))
+                    found = find_by_title(proj, title.group(1) if title else "")
+                    # which item, not what was said: if the command does not run, the Stop hook ends it
+                    live["end_tried"] = {"turn": live.get("turn", 0), "path": found[0]["path"]} if len(found) == 1 else None
             new = dict(tin)
             new["command"] = "MATE_MASIE_PROJECT=%s MATE_MASIE_SESSION=%s MATE_MASIE_DATA=%s sh %s %s <<'MM'\n%s\nMM" % (
                 shlex.quote(proj), shlex.quote(str(data.get("session_id") or "")), shlex.quote(paths.data_dir()),
@@ -345,9 +358,22 @@ def pre_tool(data):
     rel = os.path.relpath(full, proj)
     if rel.startswith(".."):
         return
+    if tool != "Read" and INSTRUCTION_FILE.search(rel.replace(os.sep, "/")):
+        # The model's own write into a file that every later session reads. The same filter as for notes.
+        new_text = " ".join(str(tin.get(k) or "") for k in ("content", "new_string", "new_source"))
+        st = state.load(proj, data.get("session_id"))
+        found = secretfilter.find(new_text, proj, secretfilter.refuse_list(proj, store.exempt_test(st)))
+        if not found and st.get("prints") and credential.hit(new_text, st["prints"], st.get("salt") or ""):
+            found = "a password or similar value the person typed in this session"
+        if found:
+            deny("mate-masie: this would write what looks like %s into %s, a file every later session reads. Write the "
+                 "name of the setting and where it lives, never its value." % (found, rel))
+            return
     if tool != "Read" and watch(data, proj, tool, tin):
         return
-    deliver(data, proj, tool, [n for n in split(proj)[2] if any(notes.path_matches(p, rel) for p in notes.scope(n))],
+    # a place the item names, or (for an item about a kind of task) a file whose name says it is that kind
+    deliver(data, proj, tool, [n for n in split(proj)[2] if any(notes.path_matches(p, rel) for p in notes.scope(n))
+                               or notes.about_task(n, re.sub(r"[/._-]+", " ", rel))],
             writes=tool != "Read", where="to " + rel)
 
 
@@ -441,18 +467,53 @@ def watch(data, proj, tool, tin):
              "blocked." % (label, describe(hit, proj), BREAKS_BEFORE_BLOCK))
         return True
 
+    # Done anyway, in the same turn. It is let through here, but it is a break only if it then
+    # runs: the person may still say no at their own prompt, or the command may fail. So it is
+    # held as pending and counted by `settle` when PostToolUse reports that the call ran.
+    with state.session(proj, sid) as live:
+        live.setdefault("pending", []).append({"id": str(data.get("tool_use_id") or ""), "h": call_hash(tool, tin),
+                                               "path": hit["path"], "label": label})
+    return True
+
+
+def call_hash(tool, tin):
+    import hashlib
+    return hashlib.sha256((str(tool) + json.dumps(tin, sort_keys=True, default=str)).encode("utf-8")).hexdigest()[:16]
+
+
+def settle(data, ran):
+    """A tool call has finished. If it was let through after a reminder, count the break
+    now when it ran, or drop it when it failed. Returns nothing; the count is on the note."""
+    proj, sid = paths.project_dir(data), data.get("session_id")
+    st = state.load(proj, sid)
+    if not st.get("pending"):
+        return
+    want_id, want_h = str(data.get("tool_use_id") or ""), call_hash(data.get("tool_name"), data.get("tool_input") or {})
+    with state.session(proj, sid) as live:
+        waiting = live.get("pending") or []
+        found = next((p for p in waiting if want_id and p.get("id") == want_id), None) or \
+            next((p for p in waiting if p.get("h") == want_h), None)
+        if found:
+            waiting.remove(found)
+    if not found or not ran:
+        return
+    label = found["label"]
+
     def count(n):
         entries = breaks_of(n) + ["%s %s, after a reminder" % (expiry.today().isoformat(), label)]
         n["breaks"] = "; ".join(entries)
         if len(entries) >= BREAKS_BEFORE_BLOCK and not n.get("status", "").startswith("enforced"):
             n["status"] = "enforced since %s, after %d breaks" % (expiry.today().isoformat(), len(entries))
-    changed = store.change_note(proj, hit["path"], count, st)
-    if changed and changed.get("status", "").startswith("enforced"):
+    try:
+        changed = store.change_note(proj, found["path"], count, st)
+    except (store.Refused, OSError):
+        return
+    if changed and changed.get("status", "").startswith("enforced since %s" % expiry.today().isoformat()) \
+            and len(breaks_of(changed)) == BREAKS_BEFORE_BLOCK:
         with state.session(proj, sid) as live:
             live.setdefault("announce", []).append(
                 "mate-masie: \"%s\" has now been broken %d times after reminders. From here on that action is refused "
                 "until the rule ends or you say otherwise. (%s)" % (changed.get("rule", ""), len(breaks_of(changed)), changed["path"]))
-    return True
 
 
 def breaks_of(n):
@@ -515,6 +576,7 @@ def remember_failure(proj, sid, cmd, error_text, code):
 def post_fail(data):
     """A Bash command failed. Its shape is remembered for this session (program, subcommand,
     kind of task, exit code); its output is looked at here and never stored."""
+    settle(data, ran=False)
     if data.get("tool_name") != "Bash":
         return
     proj, sid = paths.project_dir(data), data.get("session_id")
@@ -532,6 +594,7 @@ def post_ok(data):
       the failing command of a kept lesson has worked again   the lesson is retired
       the same command failed earlier in this session          it was flaky or got fixed: forget the failure
       a different command of the same kind failed earlier      that pair is a lesson"""
+    settle(data, ran=True)
     if data.get("tool_name") != "Bash":
         return
     proj, sid = paths.project_dir(data), data.get("session_id")
@@ -627,6 +690,25 @@ def stop(data):
     store.rescan(proj, st)
     said = list(st.get("announce", []))
     ran = 0
+    # The agent tried to end a rule, in a turn whose message asked for that (the hook checked), and
+    # the command did not run: a project rule on shell commands stopped it. End it here.
+    tried_end = st.get("end_tried") or {}
+    if tried_end.get("turn") == st.get("turn") and st.get("lift") and not st.get("noted_this_turn"):
+        def over(n):
+            if notes.is_active(n):
+                n["status"] = ("ended on %s: the person said so in their message; the agent's end command was not "
+                               "allowed to run, so mate-masie ended it" % expiry.today().isoformat())
+        try:
+            ended = store.change_note(proj, tried_end["path"], over, st)
+        except (store.Refused, OSError):
+            ended = None
+        if ended:
+            said.append("mate-masie ended: %s (%s). The agent's command for this was not allowed to run, so the plugin "
+                        "did it from your message." % (ended.get("title", ""), ended["path"]))
+            with state.session(proj, sid) as live:
+                live["end_tried"] = None
+                live["noted_this_turn"] = 1
+            st = state.load(proj, sid)
     # The fallback reads the person's last message when nothing was recorded in a turn that
     #   looked like a decision (the narrow flag), or
     #   in which the agent tried to record and the command did not run (it was not approved), or
@@ -700,7 +782,9 @@ def note_cli():
             session_id or "unknown", st.get("turn", "?")),
         "applies": fields.get("applies") or "everywhere",
         "triggers": fields.get("triggers", ""),
-        "ends": fields.get("ends") or "never",
+        # the agent sometimes copies the format's own words in front of the condition
+        "ends": re.sub(r"(?i)^\s*(?:otherwise\s+)?the person'?s own words\s*[:,-]?\s*\(?(.*?)\)?\s*$", r"\1",
+                       fields.get("ends") or "") or "never",
         "status": "active",
         "instead": fields.get("instead", ""),
     }
@@ -819,6 +903,13 @@ def note_cli():
             live.setdefault("announce", []).append(line)
     print("kept: " + rel + guard_problem + extra + (" Tell the person in one sentence that this was recorded in the project memory."
                                             if first else ""))
+
+
+def find_by_title(proj, title):
+    want = notes.slug(title or "")
+    active = [n for n in notes.read_all(proj) if notes.is_active(n)]
+    return [n for n in active if notes.slug(n.get("title", "")) == want] or \
+           [n for n in active if want and (want in notes.slug(n.get("title", "")) or notes.slug(n.get("title", "")) in want)]
 
 
 def end_cli():

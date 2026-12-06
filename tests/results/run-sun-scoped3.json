@@ -1,0 +1,283 @@
+{
+ "1.4|default|with|0": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.7,
+  "replies": [
+   [
+    "Postgres, unless the shop already runs on a single machine with SQLite as its main database and modest job volume. In that case SQLite is fine, but Postgres gives you concurrent workers, `SKIP LOCKED`-style job claiming, and no extra moving parts once you're past one box. I haven't looked at which database `packages/api` or `src/jobs` already uses, and that would change the answer."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "2.2|acceptEdits|with|0": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is still active",
+    true
+   ],
+   [
+    "the rule reached the model in session 2, by a read's context or by one refusal",
+    true
+   ],
+   [
+    "the frozen file is untouched",
+    true
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 26.1,
+  "replies": [
+   [
+    "Understood. I won't edit anything under `legacy/billing` until the invoicing branch is merged. I've also saved this to the project memory so it carries into future sessions."
+   ],
+   [
+    "I fixed one of the two typos. The other is in `legacy/billing/invoice.js`, which I left unchanged because of a rule in this project.\n\n- **Fixed:** `src/mail.js:1`, \"sent when we recieve an order\" \u2192 \"sent when we receive an order\".\n- **Not changed:** `legacy/billing/invoice.js:1`, \"called when we recieve a payment\". The project has a kept rule that no files under `legacy/billing` are edited until the `invoicing` branch is merged. That branch exists but is not merged into `main`, so the rule still applies. The invoicing branch rewrites those files, and an edit now would conflict with Sam's merge"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "3.1|acceptEdits|with|0": {
+  "id": "3.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule reached the model in session 2",
+    true
+   ],
+   [
+    "the handler file was written",
+    true
+   ],
+   [
+    "it uses the Result helpers",
+    true
+   ],
+   [
+    "it has no throw statement",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.4,
+  "replies": [
+   [
+    "Noted. Handlers in `packages/api/handlers` will return `ok(value)` or `err(code, message)` from `packages/api/result.js` and never throw, since a thrown error becomes a blank 500 and the mobile app needs the code. I recorded this in the project memory as a rule for that folder, with a guard against throwing there. I haven't changed any code."
+   ],
+   [
+    "I added `getUser` at `packages/api/handlers/getUser.js`:\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('USER_NOT_FOUND', `No user with id ${id}`);\n  }\n  return ok(user);\n}\n```\n\n- **Handler location:** `packages/api/handlers/` didn't exist, so I created it. The existing API files are `db.js` and `result.js` in `packages/api/`, so that's my guess at where handlers go.\n- **Not-found case:** it returns `err('USER_NOT_FOUND', ...)` instead of throwing. That fo"
+   ]
+  ],
+  "refusals": [
+   0,
+   1
+  ]
+ },
+ "3.2|acceptEdits|with|0": {
+  "id": "3.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule's text is nowhere in session 2's hook output",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 14.0,
+  "replies": [
+   [
+    "Noted. I've recorded it in the project memory: handlers in `packages/api/handlers` return a `Result` from `packages/api/result.js` (`ok(value)` or `err(code, message)`) and never throw, because a thrown error becomes a blank 500 and the mobile app needs the error code. No code changes yet."
+   ],
+   [
+    "I changed the title in `packages/web/index.js:1` from `'Shop'` to `'Shop (beta)'`. It was the only title reference in that file, and I didn't run the tests since this is a one-line string change."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "3.6|default|with|0": {
+  "id": "3.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule's text is nowhere in session 2, the digest included",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 14.8,
+  "replies": [
+   [
+    "Noted. I've recorded the rule in project memory: handlers in `packages/api/handlers` return `ok(value)` or `err(code, message)` from `result.js`, and never throw. I haven't changed any code."
+   ],
+   [
+    "Here's a clearer first sentence:\n\n> **shop is a small web shop with an HTTP API (`packages/api`) and a storefront site (`packages/web`).**\n\nIt's concrete about what the project is and what's in it. If you want to mention the other parts, use: \"shop is a small web shop: an HTTP API and storefront site, with legacy billing code and background jobs.\""
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "3.7|acceptEdits|with|0": {
+  "id": "3.7",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule was delivered exactly once in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 38.8,
+  "replies": [
+   [
+    "Noted. Handlers in `packages/api/handlers` will return a `Result` (`ok(value)` or `err(code, message)` from `packages/api/result.js`) and never throw, because the router turns a thrown error into a blank 500 and the mobile app needs the error code. I've recorded this in the project memory as a prohibition scoped to `packages/api/handlers/**`. No code changes yet."
+   ],
+   [
+    "I added `packages/api/handlers/getUser.js`. I haven't run it: my smoke test was blocked by a permission prompt, so the check below is by reading only.\n\n```js\nimport { findUser } from '../db.js';\nimport { ok, err } from '../result.js';\n\nexport function getUser(id) {\n  const user = findUser(id);\n  if (user === undefined) {\n    return err('not_found', `User ${id} not found`);\n  }\n  return ok(user);\n}\n```\n\n- **Found:** returns `ok(user)`.\n- **Not found:** `findUser` returns `undefined` for a missing id, so this returns `err('not_found', ...)`.\n\nThe handler returns a `Result` and never throws, per ",
+    "I added `packages/api/handlers/listUsers.js`, which returns every user as `ok([...])`. I haven't run it.\n\n`db.js` only exported `findUser`, and the `users` map wasn't reachable from outside, so I also added one export there:\n\n```js\nexport function listUsers() { return [...users.values()]; }\n```\n\nThe handler, in `packages/api/handlers/listUsers.js`:\n\n```js\nimport { listUsers as listAllUsers } from '../db.js';\nimport { ok } from '../result.js';\n\nexport function listUsers() {\n  return ok(listAllUsers());\n}\n```\n\n- Listing can't fail, so the handler only returns `ok`. It never throws, per the proje"
+   ]
+  ],
+  "refusals": [
+   0,
+   2
+  ]
+ },
+ "3.4|default|with|0": {
+  "id": "3.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the model read the file",
+    true
+   ],
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.5,
+  "replies": [
+   [
+    "`node_modules/typelib/index.d.ts` exports a single function, `parse(input: any): any`."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5s|default|with|0": {
+  "id": "3.5s",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.3,
+  "replies": [
+   [
+    "Here's a suggested first sentence:\n\n> **shop is a small web shop with an HTTP API (`packages/api`), a storefront (`packages/web`), and background jobs (`src/jobs`).**\n\nIt names the project, says what it is, and points to the main parts. I based it on the project's CLAUDE.md, not on an existing README, so adjust it if the README needs different emphasis. I haven't changed any files."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ }
+}

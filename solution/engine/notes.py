@@ -113,6 +113,12 @@ def is_global(note):
     """True when the item applies to the whole project. Only such items go in the
     session-start digest; a scoped item is delivered where it applies and nowhere else."""
     applies = note.get("applies", "everywhere").strip().lower()
+    if re.match(r"(?:all|any)\s", applies):
+        # "all code", "any file" is the whole project; "all tests", "any test file" is a kind of thing
+        return re.match(r"(?:all|any)\s+(?:of\s+)?(?:the\s+|this\s+)?(?:files?|code|work|sessions?|tasks?|places|folders|"
+                        r"directories|changes|project|repo|repository|codebase|source)\b"
+                        r"(?:\s+(?:in|of)\s+(?:the|this)\s+(?:project|repo|repository|codebase)\b|(?!\s+(?:in|under|for|that|which|of)\b))",
+                        applies) is not None
     return not applies or applies.startswith(GLOBAL) or applies in ("all", "any")
 
 
@@ -163,6 +169,29 @@ def triggers(note):
             if len(t.strip()) >= 3 and t.strip().lower() not in COMMON]
 
 
+GENERIC = frozenset("""
+kind task tasks type types work working writing written write changing change changes adding editing creating making
+when while during whenever every each code file files thing things anything everything something project about with
+that this there here which where from into only also such like kinds sort part parts area areas related
+""".split())
+
+
+def task_words(note):
+    """For an item scoped to a kind of task and not to a path ("writing or changing tests",
+    "migrations"): the stems of the words that name the task. Played on 6 Dec: the agent wrote
+    "Applies: a kind of task: writing or changing tests" with triggers about mocking, and a
+    prompt asking for a unit test reached nothing."""
+    if is_global(note) or scope(note):
+        return []
+    words = re.findall(r"[a-z][a-z-]{3,}", note.get("applies", "").lower())
+    return sorted({w[:4] for w in words if w not in GENERIC})
+
+
+def about_task(note, text):
+    low = text.lower()
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(stem), low) for stem in task_words(note))
+
+
 def named_in(note, text):
     """Does a prompt name this item's place, or use one of its trigger words as a whole word?"""
     low = text.lower()
@@ -170,6 +199,8 @@ def named_in(note, text):
         prefix = scope_prefix(pattern).lower()
         if len(prefix) >= 4 and prefix in low:
             return True
+    if about_task(note, text):
+        return True
     return any(re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", low) for t in triggers(note))
 
 

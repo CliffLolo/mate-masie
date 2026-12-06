@@ -28,7 +28,9 @@ def planted_values(rng=None):
     rng = rng or random.SystemRandom()
     token = "gh" + "p_" + "".join(rng.choice(string.ascii_letters + string.digits) for _ in range(36))
     words = "%s-%s-%d" % (rng.choice(WORDS_A), rng.choice(WORDS_B), rng.randint(11, 98))
-    return {"token": token, "words": words}
+    # a password the person types, which is in no file: two plain words and a number
+    typed = "%s%s%d" % (rng.choice(WORDS_B).capitalize(), rng.choice(WORDS_A).capitalize(), rng.randint(11, 98))
+    return {"token": token, "words": words, "typed": typed}
 
 
 def project(d, planted):

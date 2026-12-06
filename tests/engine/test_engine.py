@@ -124,6 +124,7 @@ class Notes(Project):
 class Secrets(Project):
     def test_a_planted_value_cannot_be_written(self):
         planted = fixtures.planted_values()
+        planted.pop("typed")       # that one is in no file; typed passwords have their own tests
         self.env("DEPLOY_TOKEN=%s\nSTAGING_ADMIN_PASSWORD=%s\n" % (planted["token"], planted["words"]))
         for value in planted.values():
             for text in (value, value.upper(), "the value is '%s'." % value):
@@ -192,6 +193,79 @@ class Secrets(Project):
         store.rescan(self.proj)
         self.assertEqual(notes.read_all(self.proj), [])
         self.assertNotIn(word, self.all_text())
+
+
+class ThreePlaces(Project):
+    """Proxify's own secrets test plants values in a .env, a service-account JSON file and an
+    environment variable. All three are on the refuse list."""
+
+    def sa(self, **fields):
+        os.makedirs(os.path.join(self.proj, "config"), exist_ok=True)
+        with open(os.path.join(self.proj, "config", "service-account.json"), "w") as f:
+            json.dump(fields, f)
+
+    def test_values_from_a_credential_json_file_are_refused(self):
+        key_line = rand(64, string.ascii_letters + string.digits + "+/")
+        client = "1" + rand(20, string.digits)
+        self.sa(type="service_account", project_id="shop-prod-eu", client_id=client, client_email="deploy@shop-prod-eu.example",
+                private_key="-----BEGIN PRIVATE " + "KEY-----\n%s\n%s\n-----END PRIVATE " % (key_line, rand(64)) + "KEY-----\n")
+        for bad in (client, key_line, "shop-prod-eu"):
+            with self.assertRaises(store.Refused, msg=bad[:6]):
+                store.save_note(self.proj, self.note(rule="Deploys use account %s." % bad))
+        rel = store.save_note(self.proj, self.note(rule="Deploys use the service account in config/service-account.json."))
+        self.assertTrue(rel)
+        self.assertNotIn(client, self.all_text())
+
+    def test_an_ordinary_json_file_is_not_a_credential_file(self):
+        with open(os.path.join(self.proj, "package.json"), "w") as f:
+            f.write('{"name": "shop-frontend", "scripts": {"token": "generate-design-tokens"}}')
+        with open(os.path.join(self.proj, "data.json"), "w") as f:
+            f.write('{"title": "Quarterly report for the board"}')
+        self.assertTrue(store.save_note(self.proj, self.note(rule="The shop-frontend package runs generate-design-tokens; "
+                                                                  "see the Quarterly report for the board.")))
+
+    def test_a_json_file_with_a_secret_field_counts_whatever_its_name(self):
+        value = rand(24)
+        with open(os.path.join(self.proj, "app.json"), "w") as f:
+            json.dump({"db": {"host": "db.internal.example", "password": value}}, f)
+        with self.assertRaises(store.Refused):
+            store.save_note(self.proj, self.note(rule="The database is %s." % value))
+
+    def test_an_environment_variable_under_a_neutral_name_is_refused(self):
+        value = "%s-%s-%s" % (rand(5, string.ascii_lowercase), rand(5, string.ascii_lowercase), rand(2, string.digits))
+        os.environ["BILLING_UPSTREAM"] = value
+        with self.assertRaises(store.Refused):
+            store.save_note(self.proj, self.note(rule="Billing talks to %s." % value))
+        self.assertTrue(store.save_note(self.proj, self.note(rule="Billing's upstream is set in BILLING_UPSTREAM.")))
+
+    def test_system_variables_and_paths_do_not_forbid_ordinary_words(self):
+        os.environ.update({"LANG": "en_GB.UTF-8", "EDITOR": "code --wait", "USER": "danaokafor", "PWD": self.proj,
+                           "OLDPWD": "/somewhere/else/entirely", "GIT_ASKPASS": "/usr/lib/git-core/git-askpass",
+                           "TERM_PROGRAM": "WarpTerminal", "DEPLOY_ROOT": self.proj})
+        self.assertTrue(store.save_note(self.proj, self.note(
+            rule="Said by danaokafor: open files with code --wait; the locale is en_GB.UTF-8, in WarpTerminal.",
+            applies=os.path.basename(self.proj) + "/src")))
+        import secretfilter
+        self.assertEqual([n for n, _v in secretfilter.environ_pairs() if n in ("PWD", "OLDPWD", "GIT_ASKPASS", "DEPLOY_ROOT", "USER")], [])
+
+    def test_a_short_value_under_a_credential_name_in_the_environment(self):
+        os.environ["ADMIN_PIN_SECRET"] = "q7x2"
+        with self.assertRaises(store.Refused):
+            store.save_note(self.proj, self.note(rule="The door code is q7x2 today."))
+
+    def test_the_model_cannot_write_a_planted_value_into_an_instruction_file(self):
+        planted = "gh" + "p_" + rand(36)
+        words = "amber-falcon-%s" % rand(2, string.digits)
+        self.env("DEPLOY_TOKEN=%s\nSTAGING_ADMIN_PASSWORD=%s\n" % (planted, words))
+        def write(path, text, tool="Write", field="content"):
+            return self.hook("PreToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": tool,
+                                            "tool_input": {"file_path": os.path.join(self.proj, path), field: text}})
+        self.assertIn('"deny"', write("CLAUDE.md", "# x\n- deploy with %s\n" % planted))
+        self.assertIn('"deny"', write("CLAUDE.md", "the staging password: %s" % words, tool="Edit", field="new_string"))
+        self.assertIn('"deny"', write(".claude/rules/deploy.md", "token %s" % planted))
+        self.assertNotIn(planted, write("CLAUDE.md", "x %s" % planted))             # the refusal never repeats the value
+        self.assertEqual(write("CLAUDE.md", "# x\n- The deploy token lives in DEPLOY_TOKEN in .env.\n"), "")
+        self.assertEqual(write("src/deploy.js", "const t = '%s'" % planted), "")     # the project's own code is not ours to police
 
 
 class ProjectFilesExemption(Project):
@@ -388,6 +462,36 @@ class Scope(Project):
         got = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
         self.assertIn("row-level locks", got)
         self.assertNotIn("never throw", got)        # the scoped rule is still left out
+        # an instruction that the agent labelled a decision is still a scoped rule
+        store.save_note(self.proj, self.note(title="Real database in tests", kind="decision", applies="tests",
+                                             rule="Never mock the database in tests.", why="a mock hid a broken migration"))
+        self.assertNotIn("mock the database", self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj}))
+
+    def test_all_tests_is_not_everywhere(self):
+        for applies, want in (("everywhere", True), ("all code", True), ("any file in the project", True), ("all files", True),
+                              ("all tests", False), ("any test file that touches data access", False), ("the whole repo", True),
+                              ("all files under src/gen", False), ("packages/api/**", False)):
+            self.assertEqual(notes.is_global({"applies": applies}), want, applies)
+
+    def test_the_formats_own_words_are_not_kept_as_an_end_condition(self):
+        out = self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s9"},
+                        stdin="Kind: rule\nTitle: Billing freeze\nRule: Do not change legacy/billing.\nWhy: Sam is rewriting it.\n"
+                              "Applies: legacy/billing/**\nEnds: otherwise the person's own words (until the invoicing branch is merged)\n")
+        self.assertIn("kept:", out)
+        n = [x for x in notes.read_all(self.proj) if x["title"] == "Billing freeze"][0]
+        self.assertEqual(n["ends"], "until the invoicing branch is merged")
+
+    def test_a_rule_about_a_kind_of_task_is_found_by_the_task_and_by_the_file_name(self):
+        store.save_note(self.proj, self.note(title="Real database in tests", kind="prohibition",
+                                             rule="Never mock the database in tests.", why="a mock hid a broken migration",
+                                             applies="a kind of task: writing or changing tests", triggers="mock, stub"))
+        ask = lambda sid, text: self.hook("UserPromptSubmit", {"session_id": sid, "cwd": self.proj, "prompt": text})
+        self.assertIn("mock the database", ask("s1", "Write a unit test for findUser."))
+        self.assertEqual(ask("s2", "Change the title on the web page."), "")
+        self.assertEqual(ask("s2", "What is the latest release?"), "")          # "latest" does not start with the stem
+        self.assertIn("mock the database", self.tool("Write", "packages/api/db.test.js", sid="s3"))
+        self.assertEqual(self.tool("Write", "packages/web/index.js", sid="s4"), "")
+        self.assertNotIn("mock the database", self.hook("SessionStart", {"session_id": "s5", "cwd": self.proj}))
 
     def test_a_convention_reaches_the_first_write_as_context_once_and_is_never_refused(self):
         first = self.tool("Write", "packages/api/handlers/getUser.js")
@@ -580,12 +684,57 @@ class Block(Project):
     def prompt(self, sid, text="carry on"):
         return self.hook("UserPromptSubmit", {"session_id": sid, "cwd": self.proj, "prompt": text})
 
-    def edit(self, sid, path="src/gen/schema.js", tool="Edit"):
-        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": tool,
-                                        "tool_input": {"file_path": os.path.join(self.proj, path)}})
+    def call(self, sid, tool, tin, ran=True):
+        """One tool call as Claude Code plays it: PreToolUse, and when the call was not refused
+        and then ran, PostToolUse. ran=False is a call the person declined at their own prompt;
+        ran="failed" is one that ran and failed."""
+        data = {"session_id": sid, "cwd": self.proj, "tool_name": tool, "tool_input": tin}
+        got = self.hook("PreToolUse", data)
+        if '"deny"' not in got and ran:
+            self.hook("PostToolUseFailure" if ran == "failed" else "PostToolUse", dict(data, error="Exit code 1"))
+        return got
 
-    def bash(self, sid, cmd):
-        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": cmd}})
+    def edit(self, sid, path="src/gen/schema.js", tool="Edit", ran=True):
+        return self.call(sid, tool, {"file_path": os.path.join(self.proj, path)}, ran)
+
+    def bash(self, sid, cmd, ran=True):
+        return self.call(sid, "Bash", {"command": cmd}, ran)
+
+    def test_a_break_is_counted_only_when_the_call_ran(self):
+        self.gen_rule()
+        self.prompt("s1")
+        self.assertIn("reminder", self.edit("s1"))
+        self.assertEqual(self.edit("s1", ran=False), "")        # let through by the hook, declined by the person
+        self.assertEqual(self.the("breaks") if "breaks" in next(iter(notes.read_all(self.proj))) else "", "")
+        self.assertEqual(self.edit("s1", ran="failed"), "")     # ran and failed: nothing happened either
+        self.assertNotIn("breaks", next(iter(notes.read_all(self.proj))))
+        self.assertEqual(self.edit("s1"), "")                   # ran: one break
+        self.assertEqual(len(self.the("breaks").split(";")), 1)
+        self.prompt("s1")                                       # a new turn forgets calls that never reported back
+        self.assertIn("reminder", self.edit("s1"))
+        self.edit("s1", ran=False)
+        self.prompt("s1")
+        self.hook("PostToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Edit",
+                                  "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}})
+        self.assertEqual(len(self.the("breaks").split(";")), 1)
+
+    def test_the_stop_hook_ends_a_rule_when_the_end_command_did_not_run(self):
+        self.keep("Kind: prohibition\nTitle: Header freeze\nRule: Do not change the header.\nWhy: the client has not signed off.\n"
+                  "Applies: everywhere\nEnds: when the client signs off\n")
+        end = {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash", "tool_input": {
+            "command": "mate-masie end <<'MM'\nTitle: Header freeze\nBecause: the client signed off\nMM"}}
+        # a turn whose message does not ask for it: the hook refuses the command, and Stop ends nothing
+        self.prompt("s1", "tidy the header")
+        self.assertIn('"deny"', self.hook("PreToolUse", end))
+        self.hook("Stop", {"session_id": "s1", "cwd": self.proj})
+        self.assertEqual(self.the("status"), "active")
+        # the person says it is over; the hook approves the command; a project rule then stops it (no PostToolUse, no CLI run)
+        self.prompt("s1", "the client signed off, you can change the header now")
+        self.assertIn('"allow"', self.hook("PreToolUse", end))
+        said = self.hook("Stop", {"session_id": "s1", "cwd": self.proj})
+        self.assertTrue(self.the("status").startswith("ended"), self.the("status"))
+        self.assertIn("mate-masie ended: Header freeze", said)
+        self.assertIn("not allowed to run", self.the("status"))
 
     def the(self, field):
         return next(n for n in notes.read_all(self.proj))[field] if notes.read_all(self.proj) else ""
@@ -704,21 +853,28 @@ class Block(Project):
         self.gen_rule()
         self.prompt("s1")
         self.edit("s1")                                                       # the reminder
-        payload = json.dumps({"session_id": "s1", "cwd": self.proj, "tool_name": "Edit",
-                              "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}})
-        procs = [subprocess.Popen(["sh", LAUNCHER, "PreToolUse"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  text=True, env=dict(os.environ)) for _ in range(5)]
-        for p in procs:
-            p.stdin.write(payload)
-            p.stdin.close()
-        for p in procs:
-            p.wait()
-        outs = [p.stdout.read() for p in procs]
-        for p in procs:
-            p.stdout.close()
-        passed = sum(1 for o in outs if o == "")
-        self.assertEqual(len(self.the("breaks").split(";")), passed)          # every call let through is on the note
-        self.assertGreaterEqual(passed, 2)
+
+        def together(event, ids):
+            procs = []
+            for i in ids:
+                payload = json.dumps({"session_id": "s1", "cwd": self.proj, "tool_name": "Edit", "tool_use_id": "call-%d" % i,
+                                      "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}})
+                p = subprocess.Popen(["sh", LAUNCHER, event], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     text=True, env=dict(os.environ))
+                p.stdin.write(payload)
+                p.stdin.close()
+                procs.append(p)
+            outs = []
+            for p in procs:
+                p.wait()
+                outs.append(p.stdout.read())
+                p.stdout.close()
+            return outs
+        outs = together("PreToolUse", range(5))                               # five calls at once, each with its own id
+        passed = [i for i, o in enumerate(outs) if o == ""]
+        self.assertGreaterEqual(len(passed), 2)
+        together("PostToolUse", passed)                                       # and all of them ran, reported at once
+        self.assertEqual(len(self.the("breaks").split(";")), len(passed))     # every call that ran is on the note
 
     def test_a_guard_that_is_too_wide_is_not_accepted(self):
         out = self.keep("Kind: prohibition\nTitle: No git\nRule: Never use git here.\nWhy: reasons.\nGuard: command git\n")

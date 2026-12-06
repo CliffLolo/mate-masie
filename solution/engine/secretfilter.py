@@ -2,7 +2,8 @@
 
 Two checks on the outgoing text:
   1. the exact-value list: values read, in memory only, from the project's
-     env-style files. The list is never written anywhere;
+     env-style files, its credential-style JSON files and the environment.
+     The list is never written anywhere;
   2. shape patterns for tokens, keys and credentials.
 
 On a hit the caller drops the text. Nothing here ever returns, prints or
@@ -101,12 +102,130 @@ def env_pairs(proj):
     return pairs
 
 
+# ---- credential-style JSON files (a service-account file, a credentials.json)
+
+JSON_NAME = re.compile(r"(?i)(service[-_]?account|credential|secret|token|keyfile|[-_.]key\b|^key)")
+JSON_FIELD = re.compile(r"(?i)^(private_?key(_id)?|client_?secret|api_?key|access_?token|refresh_?token|token|password|passwd|secret)$")
+NEVER_JSON = re.compile(r"(?i)^(package(-lock)?\.json|tsconfig.*\.json|jsconfig\.json|composer\.(json|lock)|.*\.lock\.json|"
+                        r"\.eslintrc.*|\.prettierrc.*|manifest\.json|plugin\.json|marketplace\.json|settings(\.local)?\.json)$")
+JSON_LIMIT = 256 * 1024
+
+
+def _json_strings(node, name=""):
+    if isinstance(node, dict):
+        for key, value in node.items():
+            for pair in _json_strings(value, str(key)):
+                yield pair
+    elif isinstance(node, list):
+        for value in node:
+            for pair in _json_strings(value, name):
+                yield pair
+    elif isinstance(node, str):
+        yield name, node
+
+
+def json_pairs(proj):
+    """(field name, value) for every string in the project's credential-style JSON files:
+    a JSON file up to three folders deep whose name looks like a credential file, or that
+    holds a field such as private_key or client_secret, or says it is a service account.
+    A private key is listed whole and line by line."""
+    import json
+    pairs = []
+    for folder, dirs, files in os.walk(proj):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        depth = 0 if folder == proj else os.path.relpath(folder, proj).count(os.sep) + 1
+        if depth >= 3:
+            dirs[:] = []
+        if os.path.relpath(folder, proj).replace(os.sep, "/").startswith(".claude/memory"):
+            continue
+        for name in files:
+            if not name.lower().endswith(".json") or NEVER_JSON.match(name):
+                continue
+            full = os.path.join(folder, name)
+            try:
+                if os.path.getsize(full) > JSON_LIMIT:
+                    continue
+                with open(full, encoding="utf-8", errors="replace") as f:
+                    data = json.load(f)
+            except (OSError, ValueError):
+                continue
+            found = list(_json_strings(data))
+            by_content = any(JSON_FIELD.match(k) for k, _v in found) or \
+                any(k == "type" and v == "service_account" for k, v in found)
+            if not (JSON_NAME.search(name) or by_content):
+                continue
+            for key, value in found:
+                if "\n" in value.strip():
+                    for line in value.splitlines():
+                        if len(line.strip()) >= LONG and not line.startswith("-----"):
+                            pairs.append((key or "private_key", line.strip()))
+                    continue
+                # a setting's name is kept by its length rule; under a credential-like field any length counts
+                if len(value.strip()) >= LONG or CREDENTIAL_NAME.search(key) or JSON_FIELD.match(key):
+                    pairs.append((key, value.strip()))
+    return pairs
+
+
+# ---- environment variables
+
+SYSTEM_VARS = frozenset("""
+PATH HOME USER LOGNAME SHELL PWD OLDPWD LANG LANGUAGE TERM TERM_PROGRAM TERM_PROGRAM_VERSION TERM_SESSION_ID COLORTERM
+TMPDIR TEMP TMP EDITOR VISUAL PAGER HOSTNAME HOST SHLVL DISPLAY TZ MAIL MANPATH INFOPATH COLUMNS LINES SSH_AUTH_SOCK
+SSH_CLIENT SSH_CONNECTION SSH_TTY XPC_FLAGS XPC_SERVICE_NAME COMMAND_MODE ORIGINAL_XDG_CURRENT_DESKTOP DBUS_SESSION_BUS_ADDRESS
+PYTHONPATH PYTHONHOME PYTHONIOENCODING PYTHONUNBUFFERED PYTHONDONTWRITEBYTECODE VIRTUAL_ENV NODE_ENV NODE_OPTIONS NODE_PATH
+JAVA_HOME GOPATH GOROOT CARGO_HOME RUSTUP_HOME NVM_DIR NVM_BIN NVM_INC PNPM_HOME BUN_INSTALL DENO_DIR GEM_HOME GEM_PATH
+HOMEBREW_PREFIX HOMEBREW_CELLAR HOMEBREW_REPOSITORY DOCKER_HOST COREPACK_ENABLE_AUTO_PIN CI DEBIAN_FRONTEND GPG_TTY LESS LS_COLORS
+LSCOLORS ZSH ZDOTDIR STARSHIP_SHELL STARSHIP_SESSION_KEY MallocNanoZone USERNAME USERPROFILE OSTYPE MACHTYPE HOSTTYPE
+GIT_EDITOR GIT_PAGER GIT_ASKPASS GIT_AUTHOR_NAME GIT_COMMITTER_NAME FORCE_COLOR NO_COLOR CLICOLOR ENTRYPOINT
+""".split())
+SYSTEM_PREFIX = ("CLAUDE", "MATE_MASIE", "npm_", "NPM_CONFIG", "XDG_", "LC_", "VSCODE", "ITERM", "KITTY", "WEZTERM", "TMUX", "_",
+                 "__", "BASH_", "ZSH_", "FISH_", "COREPACK", "CONDA", "PYENV", "RBENV", "ASDF", "MISE", "DIRENV", "HOMEBREW",
+                 "ELECTRON", "CHROME", "APPLE", "SECURITYSESSION", "OTEL_", "MCP_", "ENABLE_", "DISABLE_", "USE_", "GHOSTTY", "P9K", "LESS")
+
+
+def environ_pairs(environ=None):
+    """(name, value) for the environment variables whose values must never be written:
+    every variable outside the well-known system names whose value is eight characters
+    or more and is not a path on this machine or a list of them; and any variable with
+    a credential-like name, whatever its length. (Proxify's own secrets test plants a
+    value in an environment variable.) The engine never prints or stores this list."""
+    pairs = []
+    for name, value in (os.environ if environ is None else environ).items():
+        v = value.strip()
+        if not v:
+            continue
+        # A path is never a secret here, whatever the variable is called: PWD and OLDPWD contain
+        # "pwd", and an ASKPASS variable names a helper program.
+        if v.startswith(("/", "~", "./")) or os.path.exists(v) or name in ("PWD", "OLDPWD", "AI_AGENT") or "ASKPASS" in name:
+            continue
+        credential_like = CREDENTIAL_NAME.search(name) is not None
+        if name in SYSTEM_VARS or name.startswith(SYSTEM_PREFIX):
+            if not (credential_like and not name.startswith(("CLAUDE", "MATE_MASIE", "_"))):
+                continue
+        if credential_like:
+            if len(v) >= SHORTEST:
+                pairs.append((name, v))
+            continue
+        if len(v) < LONG:
+            continue
+        if ":" in v and all(part.startswith(("/", "~", ".")) or not part for part in v.split(":")):
+            continue                      # a list of folders
+        pairs.append((name, v))
+    return pairs
+
+
+def secret_pairs(proj):
+    return env_pairs(proj) + json_pairs(proj) + environ_pairs()
+
+
 def refuse_list(proj, exempt=None):
     """The values that must never be written, read fresh at each use. In memory only.
-    `exempt`, when given, says whether a value was found harmless at session start
-    (see `exempt_values`); without it nothing is exempt beyond the fixed lists."""
+    Built from three places: the project's env-style files, its credential-style JSON
+    files, and the environment. `exempt`, when given, says whether a value was found
+    harmless at session start (see `exempt_values`); without it nothing is exempt
+    beyond the fixed lists."""
     values = set()
-    for name, value in env_pairs(proj):
+    for name, value in secret_pairs(proj):
         v = value.strip()
         if not v or (len(v) < SHORTEST and not CREDENTIAL_NAME.search(name)):
             continue
@@ -160,7 +279,7 @@ def exempt_values(proj):
 
     This is computed once, at session start, and remembered for the session, so a
     value the agent writes into a file during the session cannot exempt itself."""
-    pairs = env_pairs(proj)
+    pairs = secret_pairs(proj)
     under_credential = {v.strip().lower() for n, v in pairs if CREDENTIAL_NAME.search(n)}
     wanted = {v.strip().lower() for n, v in pairs if not CREDENTIAL_NAME.search(n)}
     wanted = {v for v in wanted if _WORDLIKE.fullmatch(v) and v not in under_credential}
@@ -220,7 +339,7 @@ def find(text, proj=None, values=None):
     low = text.lower()
     for value in values or ():
         if _has_value(low, value):
-            return "a value from one of the project's env files"
+            return "a value from one of the project's env or credential files, or from the environment"
     for kind, rx in SHAPES:
         if rx.search(text):
             return kind

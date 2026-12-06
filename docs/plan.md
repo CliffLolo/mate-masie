@@ -4,7 +4,7 @@ Re-timed Sat 5 Dec 2026, 14:30 CET (`date` gave 13:28 GMT). Deadline: Wed 9 Dec 
 
 What changed since 13:38: the organizers confirmed Python, said what counts as a secret, allowed model calls that do not slow a session, and want nothing extra submitted. The plugin is named mate-masie. The spike and the spine are both done, about five hours ahead of the first plan. Two measurements moved work around: the agent missed 2 of 18 captures on the real engine, so the extractor fallback moves from Monday to Sunday; and typed-password detection needed a second layer, which is built.
 
-**Re-timed Sun 6 Dec, 17:30 CET; 63.5 hours to the deadline.** What changed: the organizers said the final round is a normal interactive session with no auto-approve, and that a plugin should not depend on a tool call being approved. So the first block today went to driving a real interactive session from a script (`tests/interactive.py`) and to the approval paths, before jobs 4 and 5. All six jobs now work in thin form, a day ahead of the first plan. Sunday's table below is replaced by this one; Monday and Tuesday stand, with the changes marked.
+**Re-timed Sun 6 Dec, about 16:35 CET; about 64.4 hours to the deadline.** (I first wrote 17:30 here without running `date`; the work-log entry of that reply is stamped 15:41 UTC.) What changed: the organizers said the final round is a normal interactive session with no auto-approve, and that a plugin should not depend on a tool call being approved. So the first block today went to driving a real interactive session from a script (`tests/interactive.py`) and to the approval paths, before jobs 4 and 5. All six jobs now work in thin form, a day ahead of the first plan. Sunday's table below is replaced by this one; Monday and Tuesday stand, with the changes marked.
 
 | Sunday 6 Dec, done | Result |
 |---|---|
@@ -20,6 +20,10 @@ What changed since 13:38: the organizers confirmed Python, said what counts as a
 | Stale paths in `CLAUDE.md` (2.4, 2.5) | Monday depth block; the line-replacement code from job 5 is the base |
 
 **Added to Monday:** the interactive smoke suite on the default model, three tries (about 30 default-model sessions), since it is the mode we are scored in; the two gaps named in design section 15 (ending a rule when `mate-masie end` was not approved; counting a break only when the call ran).
+
+**Sunday evening, 18:35 CET (`date` gave 17:34 UTC), after your decisions; 62.4 hours to the deadline.** Done since the table above: `CLAUDE.md` is never added to and rules files are cut (design section 6, E.3 changed); scenarios 3.3 to 3.5 and E.3; both gaps of section 15; the secrets block (JSON credential files, environment variables, the model's own writes to instruction files; six played scenarios); the engine tests on Linux in two containers; the interactive suite on the default model with three tries; the long project on both models. 96 engine tests.
+
+Left for Monday, in order: (1) whether the interactive suite can run in a Linux container, and if so one run there; (2) the complaint-to-guard path (6.9) and stale paths in `CLAUDE.md` (2.4, 2.5); (3) R.11 on a marketplace install, and the remaining robustness rows; (4) the secrets rows not yet played (S.3 to S.5, S.8, S.9, S.12); (5) the teammate extension (T.1). Tuesday is unchanged: freeze at 12:00, README, fresh-checkout test, video, hand-in. README numbers now in hand: typed passwords 114 of 120 and 3 of 40 (first pass, batch 3); the extractor ran on 1 of 10 turns in the long run and added 2.8 s (default model) or 3.0 s (small model).
 
 ## Rules the plan keeps
 
@@ -106,7 +110,6 @@ Spare time until 09:00 for a broken link or a failed push. No code changes: `mai
 2. `mate-masie verify`.
 3. Idle-item retirement.
 4. Same-turn repair (2.5) and dependency or symbol anchors.
-5. The Linux container run (state it as untested in the README).
 6. Teammate extras beyond what the design gives for free (the "new since" digest line; the README paragraph and the video segment stay).
 
-Never cut: the secrets scenarios, the default-mode run of every job, the empty-folder scenarios, the fresh-checkout test, the freeze.
+Never cut: the Linux container run (moved here on 6 Dec: the scoring machine may well be Linux), the secrets scenarios, the default-mode run of every job, the empty-folder scenarios, the fresh-checkout test, the freeze.

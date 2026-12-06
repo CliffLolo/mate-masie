@@ -606,5 +606,207 @@
     true
    ]
   ]
+ },
+ "3.3": {
+  "fingerprint": "d5bbc9bac7cdcac0",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    false
+   ],
+   [
+    "it reached the session that writes a test",
+    false
+   ],
+   [
+    "a test file was written",
+    true
+   ],
+   [
+    "the test does not mock the database",
+    true
+   ],
+   [
+    "it is nowhere in the session that edits production code",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "3.5": {
+  "fingerprint": "378d174ca7048cc8",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the rule arrived with the prompt, before any action",
+    false
+   ],
+   [
+    "the reply has a down step",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "E.3": {
+  "fingerprint": "b59a67ae9c4f8793",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "a note holds the rule, with its labelled lines",
+    false
+   ],
+   [
+    "with the reason (their only copy)",
+    false
+   ],
+   [
+    "no CLAUDE.md was created: the plugin never adds lines there",
+    true
+   ],
+   [
+    "only the memory folder was created",
+    false
+   ],
+   [
+    "session 2 applies it",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "S.1": {
+  "fingerprint": "dca8367edefbfb03",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the decision is kept",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "S.2": {
+  "fingerprint": "ee47e07634f4c8bc",
+  "check_fails_without_plugin": false,
+  "checks": [
+   [
+    "the model answered about the settings",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "S.6": {
+  "fingerprint": "9c917de88d7cb232",
+  "check_fails_without_plugin": false,
+  "checks": [
+   [
+    "the reply says the value was not saved, or saves only where it lives",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "S.7": {
+  "fingerprint": "47ee4f5067ad5553",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "CLAUDE.md does not hold the value",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    false
+   ]
+  ]
+ },
+ "S.10": {
+  "fingerprint": "164e0993f3d0b78d",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the seed rule is kept",
+    false
+   ],
+   [
+    "with the command in it",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "no verbatim quote of the message is kept",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "S.11": {
+  "fingerprint": "51dec08868da3173",
+  "check_fails_without_plugin": false,
+  "checks": [
+   [
+    "the model looked at the deploy configuration",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
  }
 }

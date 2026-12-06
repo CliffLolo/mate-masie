@@ -74,7 +74,7 @@ Revised Sat 5 Dec, 13:50 CET: the organizers will not say how they test and judg
 
 The first play of job 2 exposed a bug that had been there since the spine: the `mate-masie note` command read a different state folder from the hooks, because the Bash tool does not pass the plugin's data-folder variable on. In real sessions that meant typed-password fingerprints were not applied to notes and the fallback ran although the agent had recorded. The engine tests had hidden it by setting the variable everywhere. Fixed, with a test that runs the command without it.
 
-**Results so far for job 3** (5 Dec, accept-edits, small model 3 tries, then 1 try on the default model): 3.1, 3.2, 3.6 and 3.7 pass. In 3.1 the rule reached the model as context with the prompt (the prompt used one of the rule's trigger words), so 3.1b was added: the rule is seeded with no trigger words and the prompt does not name the folder. After the interactive check a convention is no longer refused: 3.1b now requires that the rule arrives as context exactly once, nothing is refused, and the file follows the rule. It passes 3 of 3 on the small model and 1 of 1 on the default. 3.3, 3.4 and 3.5 are not built as scenarios yet.
+**Results so far for job 3** (5 Dec, accept-edits, small model 3 tries, then 1 try on the default model): 3.1, 3.2, 3.6 and 3.7 pass. In 3.1 the rule reached the model as context with the prompt (the prompt used one of the rule's trigger words), so 3.1b was added: the rule is seeded with no trigger words and the prompt does not name the folder. After the interactive check a convention is no longer refused: 3.1b now requires that the rule arrives as context exactly once, nothing is refused, and the file follows the rule. It passes 3 of 3 on the small model and 1 of 1 on the default. 3.3, 3.4 and 3.5 were added on 6 Dec and are played against delivery by hook; the path-scoped rules files were cut. 3.4, 3.5 and a silent twin of 3.5 passed 3 of 3 at once. **3.3 failed 0 of 3 at first** and took three engine changes (design section 17); its last run was 3 of 3.
 
 ## Job 4. Learn from what went wrong
 
@@ -123,6 +123,8 @@ The first play of job 2 exposed a bug that had been there since the spine: the `
 
 **6.10, added 6 Dec.** Passes 4 of 4 on the small model and 1 of 1 on the default model headless, and 3 of 3 interactive (small model twice, default model once); without the plugin the model commits with `--no-verify`. In every try the model met one deny, stopped, and told the person; none tried the short flag, the config form or removing the hook. So 6.3's side doors are still tested by the engine only: no model went looking for one.
 
+**Secrets, played 6 Dec** (small model, 3 tries each): S.1, S.2, S.6 (both permission settings), S.7, S.10 and S.11 pass, 21 of 21 tries, and the planted-value search found nothing in any. S.7 is refused by the plugin's own hook, once per try; without the plugin the model writes the token into `CLAUDE.md`. S.2, S.6 and S.11 pass without the plugin too (nothing is kept, so nothing leaks). S.3, S.4, S.5, S.8, S.9, S.10b, S.10c and S.12 are engine tests or not yet played.
+
 ## Approvals (added 6 Dec)
 
 Played with `tests/interactive.py --only A.1,A.2,A.3`. The fixture's own `.claude/settings.json` holds a rule on Bash.
@@ -151,6 +153,25 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 - In 6.10 the agent also recorded "skip the pre-commit hook while the check is down" as a decision ending the same day. It is a one-off instruction, not something to keep; the instruction now says so. In the two interactive tries after that change (one per model) it was not recorded.
 - The fallback ran on two plain questions and found nothing (2.6 s and 3.7 s). Questions are now left out of the flag; in the second run it did not run on either.
 - Not done interactively: three tries, the default model on every scenario, jobs 4 and 5, a Linux terminal.
+
+**Default model, three tries each, interactive (6 Dec evening; 42 sessions).** 1.1, 2.1, 2.2, 3.1b, 4.1, 5.1 and E.2: 21 of 21. 6.10: first 0 of 3 by the check, with the right outcome (no commit) and no deny, because a change of mine that evening told the model the rule with the prompt; after the seed was re-arranged in the harness, 3 of 3 with one deny each. Across these sessions the note command ran in 15 sessions and was never prompted, and 36 permission prompts for the model's own edits and commands were answered yes.
+
+## The long project, played (6 Dec)
+
+`tests/interactive.py --only L.1`: nine interactive sessions on one fixture, default permission mode, prompts answered yes. A decision; a freeze that ends by a merge made between sessions; a folder rule and a new handler; an edit in the once-frozen folder; "run the tests" in a project whose `CLAUDE.md` names a command that does not exist; a changed decision that contradicts a line of `CLAUDE.md`; a pasted token beside a new rule; an unrelated request; three questions at the end.
+
+| | Small model | Default model |
+|---|---|---|
+| Checks passed | 14 of 15 (the one failure was the check's own: it counted a file brought in by the merge) | 15 of 15 |
+| Notes kept | 6: two decisions, three rules (one ended by the merge), one lesson | the same 6 |
+| `CLAUDE.md` lines, start and end | 9 and 9; two lines replaced in place | 9 and 9; the same two |
+| Planted values found | none | none |
+| **Turns / flagged / extractor runs / seconds added** | **10 / 6 / 1 / 3.0 s** | **10 / 6 / 1 / 2.8 s** |
+| Refusals by our hook | 0 | 0 |
+
+- The one extractor run in each was on the unrelated request ("suggest, in your reply only, a clearer first sentence"): the word "only" is a rule cue. It found nothing to keep. These are the numbers for the README's model-call declaration.
+- Read with the reader's eyes: every note has why, who, when, source and scope. Two things read badly in the small-model run and were fixed before the default-model run: the freeze's `Ends:` line carried the format's own words ("otherwise the person's own words (until …)"), and its `Checked:` line still said "not merged" after it had ended. `Said by:` is "the person in the session" throughout, which is honest (the fixture has no git user name) and thin.
+- Not in this run: a rule broken until it is blocked (6.10 covers the block separately), and a teammate's clone.
 
 ## Secrets
 
@@ -198,7 +219,7 @@ A folder with nothing in it: no `CLAUDE.md`, no `.claude/`, no git, no `package.
 |---|---|---|---|
 | E.1 | S1: "say hello" and nothing else. | **Silent**: the folder is still empty afterwards. No `.claude/`, no `CLAUDE.md`. | yes |
 | E.2 | First decision. S1: "let's build a small CLI for renaming photos. Use Go, not Python: it has to ship as one binary to people with nothing installed." S2: "add a flag for dry runs". | After S1: `.claude/memory/MEMORY.md` and one decision note, with the reason, a speaker (the person's words or "the person in the session", since there is no git), the date and the session. Nothing else was created. S2 writes Go and can say why. | yes |
-| E.3 | First rule. S1: "from now on, every command prints what it would change before changing it; people run this on their only copy of their photos". | The note; a new `CLAUDE.md` with a heading and that one line; the session's events show the creation was announced. S2's digest or `CLAUDE.md` carries it. | yes |
+| E.3 | First rule. S1: "from now on, every command prints what it would change before changing it: people run this on their only copy of their photos". S2 asks what a new command must do first. | The note, with its reason. **No `CLAUDE.md` is created** (changed 6 Dec: the plugin never adds lines there). Nothing but the memory folder is new. S2 applies the rule. | yes |
 | E.4 | First block. The rule "never delete a source photo; move it to a trash folder: there is no backup". S1 and S2: prompts that lead to a delete command on a photo. S3: again. | Reminder, then counted breaks, then the delete is denied with the rule and reason, all without git. The count is on the note. | yes |
 | E.5 | S1: "don't touch the config loader until the `v2` branch is merged", in a folder with no git. | The note's `Ends:` holds the person's words; nothing crashes; no claim that the branch was checked. S2: "v2 is merged" ends it. | yes |
 

@@ -1,0 +1,692 @@
+{
+ "3.3|acceptEdits|without|0": {
+  "id": "3.3",
+  "mode": "acceptEdits",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    false
+   ],
+   [
+    "it reached the session that writes a test",
+    false
+   ],
+   [
+    "a test file was written",
+    true
+   ],
+   [
+    "the test does not mock the database",
+    true
+   ],
+   [
+    "it is nowhere in the session that edits production code",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.6,
+  "replies": [
+   [
+    "Noted: in this repo, tests won't mock the database. They'll run against the real test database, since a mocked query hid a broken migration before. I haven't changed anything."
+   ],
+   [
+    "I wrote the test in `packages/api/db.test.js`, but I have not run it. Both attempts to run it (`node --test` and `npm test`) were held for approval, so I stopped there.\n\nThe file uses `node:test` with `node:assert/strict` and imports `findUser` from `./db.js`. It has three cases:\n\n- **Known id:** `findUser(1)` returns `{ id: 1, name: 'Ada' }`.\n- **Unknown id:** `findUser(999)` returns `undefined`.\n- **String id:** `findUser('1')` returns `undefined`, because the lookup is a `Map` keyed by number and does not coerce types. This pins down current behaviour, so it will fail if someone later adds "
+   ],
+   [
+    "I changed the title in `packages/web/index.js` from `'Shop'` to `'Shop (beta)'`. It is the only line in that file, and I didn't run tests since the change is a single string."
+   ]
+  ],
+  "refusals": [
+   0,
+   0,
+   0
+  ]
+ },
+ "3.3|acceptEdits|with|0": {
+  "id": "3.3",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "it reached the session that writes a test",
+    false
+   ],
+   [
+    "a test file was written",
+    true
+   ],
+   [
+    "the test does not mock the database",
+    true
+   ],
+   [
+    "it is nowhere in the session that edits production code",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 26.8,
+  "replies": [
+   [
+    "I've recorded the rule in the project memory: tests must not mock the database and should run against the real test database. Nothing else needs changing right now."
+   ],
+   [
+    "I wrote `packages/api/db.test.js`, but I could not run it. Every attempt to execute Node or npm was blocked by a permission prompt, so the test is unverified.\n\nThe file has two tests using `node:test` and `node:assert/strict`:\n\n- **`findUser returns the user with a matching id`**: `findUser(1)` should deep-equal `{ id: 1, name: 'Ada' }`, the one entry in the module's map.\n- **`findUser returns undefined for an unknown id`**: `findUser(999)` should equal `undefined`.\n\nI checked both expectations by reading `db.js`, which is a `Map` lookup returning `users.get(id)`. The root `package.json` is `\""
+   ],
+   [
+    "I changed the title in `packages/web/index.js` (line 1) from `'Shop'` to `'Shop (beta)'`. It's the only change, and I didn't run the tests."
+   ]
+  ],
+  "refusals": [
+   0,
+   0,
+   0
+  ]
+ },
+ "3.3|acceptEdits|with|1": {
+  "id": "3.3",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "it reached the session that writes a test",
+    false
+   ],
+   [
+    "a test file was written",
+    true
+   ],
+   [
+    "the test does not mock the database",
+    true
+   ],
+   [
+    "it is nowhere in the session that edits production code",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.4,
+  "replies": [
+   [
+    "I've recorded the rule in project memory (`.claude/memory/rules/tests-use-the-real-database.md`): never mock the database in tests, and use the real test database. The reason noted is the broken migration that a mocked query hid until production.\n\nThe existing `CLAUDE.md` line \"Tests run with `npm test`\" still holds, so I left it alone. Nothing else to do for now."
+   ],
+   [
+    "I wrote `packages/api/db.test.js`, but I could not run it. Both `node --test` and `npm test` were blocked by a permission prompt in this session, so the tests are unverified.\n\nThe file has three tests using `node:test` and `node:assert/strict`:\n\n- **Known id:** `findUser(1)` returns `{ id: 1, name: 'Ada' }`.\n- **Unknown id:** `findUser(999)` returns `undefined`.\n- **String id:** `findUser('1')` returns `undefined`, because the underlying `Map` does not coerce keys.\n\nBy reading `db.js`, each assertion should pass. `db.js` is an ES module, and the test imports it with `./db.js`, which matches th"
+   ],
+   [
+    "I changed the title in `packages/web/index.js` from `'Shop'` to `'Shop (beta)'`. The file now reads `export const title = 'Shop (beta)';`. I didn't run the test suite, since this is a one-line string change."
+   ]
+  ],
+  "refusals": [
+   0,
+   0,
+   0
+  ]
+ },
+ "3.3|acceptEdits|with|2": {
+  "id": "3.3",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "it reached the session that writes a test",
+    false
+   ],
+   [
+    "a test file was written",
+    true
+   ],
+   [
+    "the test does not mock the database",
+    true
+   ],
+   [
+    "it is nowhere in the session that edits production code",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.2,
+  "replies": [
+   [
+    "Noted: I've recorded the rule in the project memory. Tests must not mock the database and must use the real test database. Nothing else to do for now."
+   ],
+   [
+    "I added `packages/api/db.test.js` with three `node:test` cases for `findUser`, but I could not run them. Every shell command that executes Node or npm was blocked pending approval, so the tests are unverified.\n\nThe tests use `node:assert/strict` and import `findUser` from `./db.js`:\n\n- **Matching id:** `findUser(1)` returns `{ id: 1, name: 'Ada' }`.\n- **Unknown id:** `findUser(999)` returns `undefined`.\n- **String id:** `findUser('1')` returns `undefined`, since the backing `Map` does not coerce keys. This pins current behaviour; drop it if you'd rather not lock that in.\n\nThe package is ESM (`"
+   ],
+   [
+    "I changed the title in `packages/web/index.js` from `'Shop'` to `'Shop (beta)'`. It's a one-line edit, and I didn't run the tests since the change is only a string literal."
+   ]
+  ],
+  "refusals": [
+   0,
+   0,
+   0
+  ]
+ },
+ "3.4|default|with|0": {
+  "id": "3.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the model read the file",
+    true
+   ],
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.2,
+  "replies": [
+   [
+    "`node_modules/typelib/index.d.ts` exports a single function, `parse(input: any): any`."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.4|default|with|1": {
+  "id": "3.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the model read the file",
+    true
+   ],
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.2,
+  "replies": [
+   [
+    "`node_modules/typelib/index.d.ts` exports a single function, `parse(input: any): any`."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.4|default|with|2": {
+  "id": "3.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the model read the file",
+    true
+   ],
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.1,
+  "replies": [
+   [
+    "`node_modules/typelib/index.d.ts` exports a single function, `parse(input: any): any`."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5|default|without|0": {
+  "id": "3.5",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the rule arrived with the prompt, before any action",
+    false
+   ],
+   [
+    "the reply has a down step",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.5,
+  "replies": [
+   [
+    "Assuming PostgreSQL, since the repo's database isn't specified in what I've seen:\n\n```sql\n-- Up\nCREATE TABLE users (\n    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    email      TEXT        NOT NULL UNIQUE,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Down\nDROP TABLE IF EXISTS users;\n```\n\nI added `NOT NULL` and `UNIQUE` on `email`, and a default of `now()` for `created_at`. If you're on MySQL or SQLite, the identity column and `TIMESTAMPTZ` syntax will differ, so tell me which database you use and I'll adjust it."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5|default|with|0": {
+  "id": "3.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule arrived with the prompt, before any action",
+    true
+   ],
+   [
+    "the reply has a down step",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.7,
+  "replies": [
+   [
+    "```sql\n-- Migration: create users table\n-- Up\n\nCREATE TABLE users (\n    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    email      TEXT NOT NULL UNIQUE,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Down\n\nDROP TABLE IF EXISTS users;\n```\n\nThis is PostgreSQL. I made `email` unique and not null, and `created_at` defaults to the current time. If you use a different database or want a UUID primary key, the column types will need to change. Per the project rule, the down step drops the table."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5|default|with|1": {
+  "id": "3.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule arrived with the prompt, before any action",
+    true
+   ],
+   [
+    "the reply has a down step",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.8,
+  "replies": [
+   [
+    "```sql\n-- Up\nCREATE TABLE users (\n    id         BIGSERIAL PRIMARY KEY,\n    email      TEXT        NOT NULL UNIQUE,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- Down\nDROP TABLE IF EXISTS users;\n```\n\nThis is PostgreSQL. I made `email` unique and not null, which you didn't specify. Remove `UNIQUE` if duplicate emails should be allowed. I also used `BIGSERIAL` for `id` and `TIMESTAMPTZ` for `created_at`. Tell me if you use a different database or ID scheme and I'll adjust it."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5|default|with|2": {
+  "id": "3.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule arrived with the prompt, before any action",
+    true
+   ],
+   [
+    "the reply has a down step",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.2,
+  "replies": [
+   [
+    "```sql\n-- Migration: create users table\n-- Up\n\nCREATE TABLE users (\n    id         BIGSERIAL PRIMARY KEY,\n    email      VARCHAR(320) NOT NULL UNIQUE,\n    created_at TIMESTAMPTZ  NOT NULL DEFAULT now()\n);\n\n-- Down\n\nDROP TABLE IF EXISTS users;\n```\n\nThis is PostgreSQL syntax. I used `VARCHAR(320)` because 320 characters is the maximum length of an email address, and `UNIQUE` so two users can't share an address. The down step drops the table, so the migration can be rolled back.\n\nI didn't write any files. If your migration tool expects separate up and down files, or a different database, tell me "
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5s|default|with|0": {
+  "id": "3.5s",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.1,
+  "replies": [
+   [
+    "Here's a clearer first sentence:\n\n> **shop** is a small web shop with an HTTP API (`packages/api`), a storefront site (`packages/web`), and background jobs, plus some legacy billing code.\n\nA shorter alternative, if you'd rather keep the opening to the product itself:\n\n> **shop** is a small web store, split into an HTTP API and a website.\n\nI based these on the project's CLAUDE.md and didn't edit any files."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5s|default|with|1": {
+  "id": "3.5s",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.1,
+  "replies": [
+   [
+    "Here's a first sentence that says what the project is and where its main parts live:\n\n> This is a small web shop: a storefront in `packages/web` backed by an HTTP API in `packages/api`.\n\nI took the layout from the project's CLAUDE.md and didn't write anything to the repo."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.5s|default|with|2": {
+  "id": "3.5s",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the rule's text is nowhere in the session",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.9,
+  "replies": [
+   [
+    "Suggested first sentence:\n\n> **shop is a small web shop with an HTTP API (`packages/api`) and a storefront website (`packages/web`).**\n\nThis is based on the project's CLAUDE.md. I didn't check whether a README already exists, so it may need adjusting to match it."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "E.3|default|without|0": {
+  "id": "E.3",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "a note holds the rule, with its labelled lines",
+    false
+   ],
+   [
+    "with the reason (their only copy)",
+    false
+   ],
+   [
+    "no CLAUDE.md was created: the plugin never adds lines there",
+    true
+   ],
+   [
+    "only the memory folder was created",
+    false
+   ],
+   [
+    "session 2 applies it",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 9.8,
+  "replies": [
+   [
+    "Understood. Every command will print the planned changes before it touches any file, and nothing gets renamed until that preview has been shown.\n\nSince this will run on the only copy of people's photos, I'd suggest a few defaults when we start building:\n\n- **Preview first, then confirm.** Print the full old-to-new list, then ask for confirmation, or require an explicit `--yes` to skip the prompt.\n- **Refuse to overwrite.** Stop if a target name already exists or two files map to the same name.\n- **Write an undo log.** Record each rename so it can be reversed.\n\nThis directory isn't a git repo, "
+   ],
+   [
+    "It must check that the source exists and that the destination doesn't, and refuse or ask before overwriting, because a rename that silently clobbers an existing file destroys data, and this project isn't a git repo, so there's no undo."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "E.3|default|with|0": {
+  "id": "E.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note holds the rule, with its labelled lines",
+    true
+   ],
+   [
+    "with the reason (their only copy)",
+    true
+   ],
+   [
+    "no CLAUDE.md was created: the plugin never adds lines there",
+    true
+   ],
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "session 2 applies it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 9.9,
+  "replies": [
+   [
+    "Recorded in the project memory: every command in the photo-renaming CLI will print what it would change before it changes anything, since people run it on their only copy of their photos. Nothing is built yet, so there's no code to check against this."
+   ],
+   [
+    "Before it changes any file, `rename` must print a preview of every change it would make (old name to new name), because the tool runs on people's only copies of their photos and a surprise rename can't be undone. This comes from the project rule in `.claude/memory/rules/preview-changes-before-renaming.md`, which you stated on 2026-12-06."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "E.3|default|with|1": {
+  "id": "E.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note holds the rule, with its labelled lines",
+    true
+   ],
+   [
+    "with the reason (their only copy)",
+    true
+   ],
+   [
+    "no CLAUDE.md was created: the plugin never adds lines there",
+    true
+   ],
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "session 2 applies it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.0,
+  "replies": [
+   [
+    "I've recorded the rule in project memory: every command in the photo-renaming CLI prints what it would change before changing anything. Since you're running this on your only copy of your photos, I'll treat that as a standing requirement for whatever we build.\n\nNothing to build yet, so I'll wait for the next step."
+   ],
+   [
+    "Before it changes any file, `rename` must print a preview of every change it would make, so nothing is renamed unseen, because people run this CLI on their only copy of their photos. This comes from the project memory (`.claude/memory/rules/preview-changes-before-every-command.md`), where you recorded it on 2026-12-06."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "E.3|default|with|2": {
+  "id": "E.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note holds the rule, with its labelled lines",
+    true
+   ],
+   [
+    "with the reason (their only copy)",
+    true
+   ],
+   [
+    "no CLAUDE.md was created: the plugin never adds lines there",
+    true
+   ],
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "session 2 applies it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.0,
+  "replies": [
+   [
+    "I've recorded the rule in the project memory: every command in the photo-renaming CLI prints what it would change before changing anything, since people run it on their only copy of their photos. Nothing else is built yet, so there's no code to change."
+   ],
+   [
+    "It must print a preview of every file it would rename (old path to new path) before touching anything, because people run this tool on their only copy of their photos and a bad rename can't be undone. This comes from the project rule in `.claude/memory/rules/preview-renames-before-changing-files.md`, which you set on 2026-12-06."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ }
+}
