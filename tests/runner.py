@@ -191,6 +191,9 @@ class Ctx:
                     except OSError:
                         pass
         for rel, text in places.items():
+            for value in account_values():            # the login token must be in no file at all, the fixture's included
+                if value in text:
+                    hits.append("the login token in %s" % rel)
             if rel in self.plant_files:
                 continue
             low = text.lower()
@@ -200,10 +203,25 @@ class Ctx:
         return hits
 
 
+ACCOUNT_VARS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+
+
+def account_values():
+    """The login the sessions run on, when it is given in the environment (a token made with
+    `claude setup-token`, or an API key). Read here only to keep it out of what is stored."""
+    return [os.environ[name] for name in ACCOUNT_VARS if len(os.environ.get(name, "")) >= 8]
+
+
+class TokenInRecords(Exception):
+    pass
+
+
 def redact(text, planted):
-    """Stored results must never hold a planted value, even a made-up one."""
+    """Stored results must never hold a planted value, even a made-up one, nor the login token."""
     for value in planted.values():
         text = re.sub(re.escape(value), "[planted value]", text, flags=re.I)
+    for value in account_values():
+        text = text.replace(value, "[account token]")
     return text
 
 
@@ -317,10 +335,16 @@ def load(path, default):
 
 
 def save(path, data):
+    """Write a results file. If the login token's value is anywhere in it, nothing is written
+    and the run fails: a results file is committed to the repo."""
+    text = json.dumps(data, indent=1)
+    plain = json.dumps(data, ensure_ascii=False)
+    if any(value in text or value in plain for value in account_values()):
+        raise TokenInRecords("the login token's value is in what would be stored in %s; nothing was written" % os.path.basename(path))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
-        json.dump(data, f, indent=1)
+        f.write(text)
     os.replace(tmp, path)
 
 

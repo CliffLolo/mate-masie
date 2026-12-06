@@ -31,6 +31,8 @@ Blocked on you (design section 19): any model session with the **installed** plu
 
 Monday, in order: (1) whichever of those you allow; (2) the remaining robustness rows (R.1 to R.9, R.12 as played or engine tests, stating which); (3) the secrets rows not yet played (S.3 to S.5, S.8, S.9, S.12); (4) the teammate extension and T.1; (5) the README draft, a day early, since the facts for it are now in hand.
 
+**Sunday, 20:47 CET (`date`).** Done since the last note: the "all tests" reading fixed; MIT licence and owner name; the login-token guard in the engine and the runners; a first README (so `./check` shows no FAIL for the first time); robustness rows as engine tests. Waiting on the token for R.10's model half, R.11 and Linux model sessions. Then: the secrets rows not yet played, T.1, a three-try default-model run of everything, the video.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

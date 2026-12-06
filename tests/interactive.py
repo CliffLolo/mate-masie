@@ -50,7 +50,7 @@ def clean_env():
     the editor's open file and loads connectors the try-plugin setup leaves out)."""
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("CLAUDE", "VSCODE", "MCP_", "ANTHROPIC_")) and k not in ("TERM_PROGRAM", "TERM_PROGRAM_VERSION")}
-    for keep in ("ANTHROPIC_API_KEY", "CLAUDE_CONFIG_DIR"):
+    for keep in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CONFIG_DIR"):
         if keep in os.environ:
             env[keep] = os.environ[keep]
     env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", ENABLE_CLAUDEAI_MCP_SERVERS="false")

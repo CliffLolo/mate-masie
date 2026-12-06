@@ -183,6 +183,11 @@ SYSTEM_PREFIX = ("CLAUDE", "MATE_MASIE", "npm_", "NPM_CONFIG", "XDG_", "LC_", "V
                  "ELECTRON", "CHROME", "APPLE", "SECURITYSESSION", "OTEL_", "MCP_", "ENABLE_", "DISABLE_", "USE_", "GHOSTTY", "P9K", "LESS")
 
 
+# The variables Claude Code itself may be logged in through. Their names start with a prefix
+# that is otherwise skipped as "the tool's own settings", so they are named here.
+ACCOUNT_VARS = frozenset(["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"])
+
+
 def environ_pairs(environ=None):
     """(name, value) for the environment variables whose values must never be written:
     every variable outside the well-known system names whose value is eight characters
@@ -199,6 +204,9 @@ def environ_pairs(environ=None):
         if v.startswith(("/", "~", "./")) or os.path.exists(v) or name in ("PWD", "OLDPWD", "AI_AGENT") or "ASKPASS" in name:
             continue
         credential_like = CREDENTIAL_NAME.search(name) is not None
+        if name in ACCOUNT_VARS:
+            pairs.append((name, v))       # the login this session itself runs on: never to be written anywhere
+            continue
         if name in SYSTEM_VARS or name.startswith(SYSTEM_PREFIX):
             if not (credential_like and not name.startswith(("CLAUDE", "MATE_MASIE", "_"))):
                 continue

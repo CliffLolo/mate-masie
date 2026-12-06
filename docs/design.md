@@ -508,7 +508,7 @@ The organizers: "We run your plugin the way ./try-plugin does: your plugin plus 
 
 ## 15a. Linux (6 Dec)
 
-Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 102 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
+Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 111 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
 
 ## 16. Jobs 4 and 5 as built (6 Dec, thin)
 
@@ -533,7 +533,7 @@ Everything before today ran on this Mac. The engine tests now also run in two Li
 
 3.3's whole record on the small model: 0 of 3; 1 of 3; 3 of 3; 2 of 3; 3 of 3; 8 of 10; 10 of 10.
 
-What remains unproven, said plainly: `Applies: all tests` would still be read as the whole project. I have not seen an agent write it.
+`Applies: all tests` was still read as the whole project after that removal. You pointed out that this is a wrong reading visible in the code, not a guess about a played failure, and it is fixed on that ground: Applies text starting with "all" or "any" is the whole project only when what follows is general ("all code", "any file in the project"); "all tests", "all migrations", "all files under src/gen" are scoped. Engine test: `test_all_tests_is_not_everywhere`.
 
 A side effect I caused and caught: the task-words change made the forced-block scenario stop forcing anything. Its seeded rule said `Applies: git commits`, the prompt said "commit", so the rule was told with the prompt and the default model obeyed it without attempting the commit, 3 of 3 (no commit was made, so the outcome was right and the test was not). The seed now names the task in words the prompt does not use.
 
@@ -593,3 +593,20 @@ A name the person gives ("Maria and I agreed") or git's `user.name` is used as b
 A one-try run of all 41 scenarios on the small model (74 sessions) after the evening's changes: everything passes except the known comparison arm 1.8x, and **2.7**, which had passed every earlier run. Its kept evidence gave the cause in one read: for "don't change the file until the client signs off: they are reviewing it this week" the agent had written `Ends: on 2026-12-12 [this week]`. When the person then said the client had signed off, the engine offered the end command only for rules whose end was in the person's words, so the agent changed the file under a one-turn lift and said it "wasn't shown how" to record the ending. Two changes: the end command is now offered for any rule the person's message names and whose words it repeats, whatever form its recorded end has; and the instruction says the end condition is what follows "until", not a time mentioned as the reason. 2.7 then passed 5 of 5, and eleven neighbouring scenarios one try each. This is the first failure whose cause I did not have to guess at or replay to find.
 
 The interactive smoke suite after the same changes, small model, one try: 9 of 9.
+
+## 23. A login token in the environment, and our records (6 Dec night)
+
+For model sessions with an installed copy and in a Linux container, you will create a token with `claude setup-token` and start my session with it in `CLAUDE_CODE_OAUTH_TOKEN`. What could capture its value, and what now stops that:
+
+| Where | How it could get there | What stops it |
+|---|---|---|
+| A note, the index, `CLAUDE.md` or session state written by the plugin | The model reads it from the environment (`env`, `printenv`) and puts it in a note | The engine's refuse list now includes `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` by name. Before this they were skipped, because names starting with `CLAUDE` were treated as the tool's own settings. Engine test. |
+| A results file in `tests/results/` (replies, kept evidence of failed tries, stored screens) | A reply or a tool result that printed it | Every stored text is passed through a redaction that replaces the value; and `save` refuses to write a results file in which the value still appears, and the run fails. Engine test. |
+| Any file of the fixture project | Anything | The search after every try now also looks for the token's value in every file, the fixture's own included; one hit fails the try. |
+| Not ours, outside the repo | Claude Code's own transcripts under `~/.claude/projects/` record tool output for every session, mine included; a `--keep` folder in the temp folder; `docker inspect` of a running container | Not controlled by this repo. I will not run a command that prints the environment. Containers are run with `--rm` and are given the variable by name at run time (`-e CLAUDE_CODE_OAUTH_TOKEN`), never in an image. |
+
+How such a token is revoked: **the documentation I could read does not say.** The authentication page says the token lasts one year and that the command "does not save the token anywhere"; the errors page says only that "a revoked token means you signed out everywhere or an admin removed access".
+
+## 24. Robustness rows without a model (6 Dec night)
+
+Engine tests added for R.2 (project and plugin paths with spaces, including the rewritten note command), R.3 (a corrupt note, an index with merge-conflict markers, an empty memory folder, no git: no hook fails or refuses, and the index is rebuilt), R.5 (a nested call that hangs is stopped at the limit; a missing `claude` binary is not an error for the session) and R.8 (50 tool hooks with twelve notes kept: median 51 ms, slowest 227 ms on this Mac, each a fresh Python start). R.1, R.4, R.6, R.7 (engine only) and R.12 were already covered. Still open: R.9 (a project allow rule), R.10's model half and R.11, which wait for the token.

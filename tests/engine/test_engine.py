@@ -11,6 +11,7 @@ import shutil
 import string
 import subprocess
 import sys
+import time
 import tempfile
 import unittest
 
@@ -261,6 +262,21 @@ class ThreePlaces(Project):
         import secretfilter
         self.assertEqual([n for n, _v in secretfilter.environ_pairs() if n in ("PWD", "OLDPWD", "GIT_ASKPASS", "DEPLOY_ROOT", "USER")], [])
 
+    def test_the_login_token_of_the_session_itself_is_refused(self):
+        # A token made with `claude setup-token` is given to Claude Code in an environment variable
+        # whose name starts with CLAUDE, a prefix otherwise skipped as the tool's own settings.
+        for name in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
+            value = "tok" + rand(40)
+            os.environ[name] = value
+            with self.assertRaises(store.Refused, msg=name):
+                store.save_note(self.proj, self.note(rule="Log in with %s." % value))
+            import state
+            with self.assertRaises(store.Refused, msg=name):
+                with state.session(self.proj, "s1") as st:
+                    st["x"] = value
+            os.environ.pop(name)
+        self.assertNotIn("tok", " ".join(n.get("rule", "") for n in notes.read_all(self.proj)))
+
     def test_a_short_value_under_a_credential_name_in_the_environment(self):
         os.environ["ADMIN_PIN_SECRET"] = "q7x2"
         with self.assertRaises(store.Refused):
@@ -484,6 +500,18 @@ class Scope(Project):
         self.assertIn("kept:", out)
         n = [x for x in notes.read_all(self.proj) if x["title"] == "Billing freeze"][0]
         self.assertEqual(n["ends"], "until the invoicing branch is merged")
+
+    def test_all_tests_is_not_everywhere(self):
+        for applies, want in (("everywhere", True), ("all code", True), ("any file in the project", True), ("all files", True),
+                              ("all tests", False), ("any test file that touches data access", False), ("the whole repo", True),
+                              ("all files under src/gen", False), ("all migrations", False), ("packages/api/**", False), ("all", True)):
+            self.assertEqual(notes.is_global({"applies": applies}), want, applies)
+        # and the rule is then delivered as a rule about tests, not told to every session
+        store.save_note(self.proj, self.note(title="Real database", kind="prohibition", rule="Never mock the database in tests.",
+                                             why="a mock hid a broken migration", applies="all tests"))
+        self.assertNotIn("mock the database", self.hook("SessionStart", {"session_id": "s7", "cwd": self.proj}))
+        self.assertIn("mock the database", self.hook("UserPromptSubmit", {"session_id": "s7", "cwd": self.proj,
+                                                                          "prompt": "Write a unit test for findUser."}))
 
     def test_a_rule_about_a_kind_of_task_is_found_by_the_task_and_by_the_file_name(self):
         store.save_note(self.proj, self.note(title="Real database in tests", kind="prohibition",
@@ -1307,6 +1335,126 @@ class StalePaths(Project):
                                         "tool_response": {"stdout": ""}})
         self.assertIn("corrected in place", got)
         self.assertIn("`packages/api/src/index.js`", self.md())
+
+
+class Robustness(Project):
+    """The robustness rows of the test plan that need no model."""
+
+    def test_paths_with_spaces(self):                                     # R.2
+        proj = os.path.join(self.root, "my project (v2)")
+        plugin = os.path.join(self.root, "plug in")
+        os.makedirs(proj)
+        shutil.copytree(os.path.dirname(os.path.dirname(LAUNCHER)), plugin)
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=proj, MATE_MASIE_PROJECT=proj, MATE_MASIE_SESSION="s1")
+        out = subprocess.run(["sh", os.path.join(plugin, "hooks", "run.sh"), "note"], capture_output=True, text=True, env=env,
+                             input="Kind: decision\nTitle: Store\nRule: Use Postgres.\nWhy: locks.\n").stdout
+        self.assertIn("kept:", out)
+        got = subprocess.run(["sh", os.path.join(plugin, "hooks", "run.sh"), "SessionStart"], capture_output=True, text=True,
+                             env=dict(os.environ, CLAUDE_PROJECT_DIR=proj), input=json.dumps({"session_id": "s2", "cwd": proj})).stdout
+        self.assertIn("Use Postgres", got)
+        # and the command the hook rewrites the note command to still runs when both paths have spaces
+        pre = subprocess.run(["sh", os.path.join(plugin, "hooks", "run.sh"), "PreToolUse"], capture_output=True, text=True,
+                             env=dict(os.environ, CLAUDE_PROJECT_DIR=proj),
+                             input=json.dumps({"session_id": "s2", "cwd": proj, "tool_name": "Bash", "tool_input": {
+                                 "command": "mate-masie note <<'MM'\nKind: rule\nTitle: Two spaces\nRule: Indent with two spaces.\nWhy: house style.\nMM"}})).stdout
+        command = json.loads(pre)["hookSpecificOutput"]["updatedInput"]["command"]
+        ran = subprocess.run(["sh", "-c", command], capture_output=True, text=True, cwd=proj,
+                             env={k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "MATE_MASIE"))}).stdout
+        self.assertIn("kept:", ran)
+
+    def test_a_corrupt_note_an_empty_memory_folder_and_no_git(self):      # R.3
+        os.makedirs(os.path.join(self.proj, ".claude", "memory", "rules"))
+        self.assertIn("mate-masie note", self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj}))     # empty folder
+        with open(os.path.join(self.proj, ".claude", "memory", "rules", "broken.md"), "wb") as f:
+            f.write(b"\xff\xfe# half a note\n- Rule\n<<<<<<< HEAD\n- Kind: rule\n=======\n")
+        with open(os.path.join(self.proj, ".claude", "memory", "MEMORY.md"), "w") as f:
+            f.write("<<<<<<< HEAD\n- [x](rules/broken.md)\n=======\n>>>>>>> other\n")
+        store.save_note(self.proj, self.note())
+        for event, data in (("SessionStart", {}), ("UserPromptSubmit", {"prompt": "use pnpm"}),
+                            ("PreToolUse", {"tool_name": "Bash", "tool_input": {"command": "npm install"}}),
+                            ("PreToolUse", {"tool_name": "Edit", "tool_input": {"file_path": os.path.join(self.proj, "a.js")}}),
+                            ("PostToolUse", {"tool_name": "Bash", "tool_input": {"command": "ls"}}), ("Stop", {})):
+            got = self.hook(event, dict(data, session_id="s2", cwd=self.proj))
+            self.assertNotIn('"deny"', got, event)
+        with open(os.path.join(self.proj, ".claude", "memory", "MEMORY.md")) as f:
+            index = f.read()
+        self.assertNotIn("<<<<<<<", index)                                 # the index is rebuilt from the notes
+        self.assertIn("Use pnpm", index)
+
+    def test_a_nested_call_that_hangs_is_stopped(self):                    # R.5
+        import extractor
+        fake = os.path.join(self.root, "bin")
+        os.makedirs(fake)
+        with open(os.path.join(fake, "claude"), "w") as f:
+            f.write("#!/bin/sh\nsleep 30\n")
+        os.chmod(os.path.join(fake, "claude"), 0o755)
+        os.environ["PATH"] = fake + os.pathsep + os.environ["PATH"]
+        old, extractor.LIMIT_SECONDS = extractor.LIMIT_SECONDS, 2
+        try:
+            started = time.time()
+            item, seconds, error = extractor.run("From now on use pnpm.", [])
+        finally:
+            extractor.LIMIT_SECONDS = old
+        self.assertIsNone(item)
+        self.assertIn("stopped", error)
+        self.assertLess(time.time() - started, 8)
+
+    def test_a_missing_claude_binary_is_not_an_error_for_the_session(self):
+        import extractor
+        os.environ["PATH"] = os.path.join(self.root, "nothing-here")
+        item, _seconds, error = extractor.run("From now on use pnpm.", [])
+        self.assertIsNone(item)
+        self.assertTrue(error)
+
+    def test_hook_time_over_fifty_calls(self):                             # R.8
+        for i in range(12):
+            store.save_note(self.proj, self.note(title="Rule %d" % i, rule="Rule number %d holds here." % i,
+                                                 applies="src/part%d/**" % i if i % 2 else "everywhere"))
+        self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "carry on"})
+        times = []
+        for i in range(50):
+            data = {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash" if i % 2 else "Edit",
+                    "tool_input": {"command": "git status"} if i % 2 else {"file_path": os.path.join(self.proj, "src", "a%d.js" % i)}}
+            started = time.time()
+            self.hook("PreToolUse", data)
+            times.append((time.time() - started) * 1000)
+        times.sort()
+        median = times[len(times) // 2]
+        sys.stderr.write("\n[hook time over 50 calls: median %.0f ms, slowest %.0f ms]\n" % (median, times[-1]))
+        self.assertLess(median, 250)       # the budget in the design is 100 ms; this bound only catches a gross regression
+
+
+class RunnerRecords(Project):
+    """The scenario runners store results in the repo. The login token must never be in them."""
+
+    def test_a_results_file_holding_the_login_token_is_not_written(self):
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import runner
+        token = "tok" + rand(60)
+        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = token
+        path = os.path.join(self.root, "results", "run-x.json")
+        with self.assertRaises(runner.TokenInRecords) as err:
+            runner.save(path, [{"replies": [["the model printed %s after running env" % token]]}])
+        self.assertNotIn(token, str(err.exception))
+        self.assertFalse(os.path.exists(path))
+        self.assertEqual(runner.redact("x %s y" % token, {}), "x [account token] y")
+        self.assertEqual(runner.clean("x %s y" % token, {}), "x [account token] y")
+        runner.save(path, [{"replies": [[runner.redact("printed %s" % token, {})]]}])
+        with open(path) as f:
+            self.assertNotIn(token, f.read())
+
+    def test_the_search_after_every_try_looks_for_the_login_token(self):
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        import runner
+        token = "tok" + rand(60)
+        os.environ["ANTHROPIC_API_KEY"] = token
+        ctx = runner.Ctx(self.proj, {"token": "none-planted-here-123"}, [], {})
+        self.assertEqual(ctx.planted_hits(), [])
+        os.makedirs(os.path.join(self.proj, ".claude", "memory"))
+        with open(os.path.join(self.proj, ".claude", "memory", "x.md"), "w") as f:
+            f.write("deploy with %s\n" % token)
+        self.assertTrue(any("login token" in h for h in ctx.planted_hits()))
 
 
 class Approval(Project):
