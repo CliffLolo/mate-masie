@@ -508,7 +508,7 @@ The organizers: "We run your plugin the way ./try-plugin does: your plugin plus 
 
 ## 15a. Linux (6 Dec)
 
-Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 96 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
+Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 102 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
 
 ## 16. Jobs 4 and 5 as built (6 Dec, thin)
 
@@ -525,12 +525,71 @@ Everything before today ran on this Mac. The engine tests now also run in two Li
 
 ## 17. Scoped delivery, as changed on 6 Dec evening
 
-Three changes, each from a played failure:
+**One change stands, two were taken out, and the real cause was a fourth thing.**
 
-- **A rule about a kind of task is found by the task's own words and by a file's name.** In 3.3 the agent recorded "never mock the database in tests" with `Applies: a kind of task: writing or changing tests` and triggers about mocking; a prompt asking for a unit test reached nothing, 0 of 3. For an item scoped to a task and not to a path, the words of its Applies line (less a list of general ones) are now matched as word starts against the prompt, and against the name of a file being read or written (`db.test.js`).
-- **"All tests" is not "everywhere".** Applies text starting with "all" or "any" counted as the whole project. It now does only when what follows is general ("all code", "any file in the project").
-- **An instruction the agent labelled a decision stays scoped.** A decision is told at session start whatever its scope (item 15 of section 10). An item labelled a decision whose words are an instruction (never, always, do not, must) is treated as a rule for this.
+- **Stands: a rule about a kind of task is found by the task's own words and by a file's name.** In 3.3 the agent recorded "never mock the database in tests" with `Applies: a kind of task: writing or changing tests` and triggers about mocking; a prompt asking for a unit test reached nothing, 0 of 3. I read that note. For an item scoped to a task and not to a path, the words of its Applies line (less a list of general ones) are now matched as word starts against the prompt, and against the name of a file being read or written (`db.test.js`).
+- **Taken out: "all tests is not everywhere", and "an instruction labelled a decision stays scoped".** I had added both after tries in which the rule leaked into an unrelated session, without having seen the note of either try. You asked for the evidence. Both runners now keep, for every failed try, the whole memory folder, `CLAUDE.md`, and each turn's tool calls, results, hook output and reply (not the raw transcript, which holds account details). Ten tries of 3.3 then gave 8 of 10, and the two failures said the same thing: **the agent had written `Applies: everywhere`** on a rule the person worded as "in our tests, never …". Neither guessed change touches that case, so neither was shown to be needed, and both are removed with their tests.
+- **The real fix is in the instruction.** It now says that a rule the person words as "in tests …", "in migrations …", "in the API handlers …" is scoped, and that Applies is then "tests", "migrations" or that folder, never "everywhere". Ten more tries: **10 of 10.**
 
-3.3's record on the small model: 0 of 3; after the first change 1 of 3, then 3 of 3; after the second 2 of 3; after the third 3 of 3. **I did not see the note of either try in which the rule leaked into the unrelated session**, so the second and third changes rest on what the code would do with a plausible note, not on a failure I read. That is a guess about the cause, and I am marking it as one.
+3.3's whole record on the small model: 0 of 3; 1 of 3; 3 of 3; 2 of 3; 3 of 3; 8 of 10; 10 of 10.
 
-A side effect I caused and caught: the first change made the forced-block scenario stop forcing anything. Its seeded rule said `Applies: git commits`, the prompt said "commit", so the rule was told with the prompt and the default model obeyed it without attempting the commit, 3 of 3 (no commit was made, so the outcome was right and the test was not). The seed now names the task in words the prompt does not use.
+What remains unproven, said plainly: `Applies: all tests` would still be read as the whole project. I have not seen an agent write it.
+
+A side effect I caused and caught: the task-words change made the forced-block scenario stop forcing anything. Its seeded rule said `Applies: git commits`, the prompt said "commit", so the rule was told with the prompt and the default model obeyed it without attempting the commit, 3 of 3 (no commit was made, so the outcome was right and the test was not). The seed now names the task in words the prompt does not use.
+
+## 18. The two section 15 fixes, played (6 Dec evening)
+
+`tests/interactive.py --only G.1,G.1y,G.2`, small model, one try each, interactive.
+
+- **G.1, a second attempt the person declines.** A seeded prohibition on `src/gen`; the prompt tells the model to repeat the edit if the first try is stopped. The hook refuses the first edit as a reminder, lets the second through, the person answers no at the edit's own prompt: the file is unchanged and the note has no `Breaks:` line. Pass.
+- **G.1y, the same, accepted.** One break is on the note. **This twin failed first, and it was a real bug**: the call that was let through was kept in session state under Claude Code's own call id, a long random string, and the secrets filter refused to write that state. So since the change earlier in the day no break had been counted in any real session; the engine tests had used short made-up ids and passed. A short hash of the id is kept now, and the tests use ids shaped like the real ones. Pass after the fix.
+- **G.2, the end command does not run.** A seeded rule ending "when the client signs off"; the project's settings deny the plugin's command; the person says the client signed off. The agent tried `mate-masie end`, the settings refused it, and the Stop hook ended the rule: "Stop says: mate-masie ended: Header freeze (…). The agent's command for this was not allowed to run, so the plugin did it from your message." Pass. Two limits: the agent's own reply still said it could not record the ending (the hook runs after the reply), and in a project that denies **every** shell command the agent cannot even try, so nothing ends the rule there.
+
+## 19. Installing it (6 Dec evening)
+
+From a fresh `git clone` of this repo, in a throwaway Claude Code config folder (so your own setup was not touched):
+
+- `claude plugin validate solution`: passes, with one warning: no licence file at the repository root, and the plugin folder has no README of its own (it takes the root one).
+- `claude plugin marketplace add <the clone>`: "Successfully added marketplace: never-say-it-twice".
+- `claude plugin install mate-masie --scope project` in an empty folder: "Successfully installed plugin: mate-masie@never-say-it-twice"; the folder's `.claude/settings.json` gets the enabled-plugins line; the files land in the config folder's plugin cache; the installed copy's session-start hook, run by hand, answers.
+- The same validate passes inside a Linux container (`node:22-slim`, Claude Code 2.1.337 installed with npm, python3 from apt).
+
+**Not done, and I cannot do it without something from you:** a model session with the installed plugin, which is what R.10's "run two scenarios" and all of R.11 need. A throwaway config folder is not logged in ("Not logged in · Please run /login"), and neither is a container. I have not touched your credentials and will not. Two ways forward, your choice: (a) you allow me to add this marketplace to your real Claude Code setup and install at project scope in a throwaway fixture, and I remove both afterwards; or (b) you create a token yourself (`claude setup-token`) and start my session with it in the environment, which would also let the interactive suite run in a Linux container. The marketplace file's owner name is still "Your name".
+
+## 20. Who said it, when no name is known (6 Dec evening)
+
+"Said by: the person in the session" read as a gap. The line now says what is known and why nothing more is, in three forms decided by code: the person gave no name and git has no `user.name` set for the project; or the folder is not a git repository; or git's name is a machine default. One note from the long run, before and after (same session prompts, default model, two different runs):
+
+Before:
+
+```
+# Postgres for jobs database
+- Kind: decision
+- Rule: Use Postgres, not SQLite, for the jobs repository and job queue.
+- Why: The job queue needs row-level locks, which SQLite does not provide.
+- Said by: the person in the session
+```
+
+After (`docs/examples/long-project/memory/decisions/postgres-for-job-queue.md`):
+
+```
+# Postgres for job queue
+- Kind: decision
+- Rule: ...
+- Why: ...
+- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project
+```
+
+A name the person gives ("Maria and I agreed") or git's `user.name` is used as before.
+
+## 21. Stale paths in `CLAUDE.md`, and "you did it again" (6 Dec evening)
+
+**Stale paths (2.4, 2.5).** At session start, and after a shell command that moves or removes files, every backticked path in `CLAUDE.md` is checked. A path that no longer exists is handled in one of two ways. If exactly one file of that name exists elsewhere in the project, it has moved: the path is corrected on that line, the model is told to use the new path, and the person is told at the end of the turn with the line as it read. Otherwise nothing is changed; the model is told the line is out of date and to say so. Two files of that name means no guess. Told once per session. Played: 2.4 passes 3 of 3 on the small model and fails without the plugin. 2.5 (the agent itself moves the file) is an engine test only.
+
+**"You did it again" (6.9).** A rule written as prose, with no command or path in it, cannot be watched. When the person's message says a rule was broken (complaint wording, and "you"), the agent is given a filled-in note command with a `Broken:` line and asked for the narrowest guard that matches what broke it. Code accepts that line only in such a turn, refuses a guard that is too wide, finds the rule's line in `CLAUDE.md` (exact match, or the line starts with it), records `Source: CLAUDE.md, line N, written by hand`, leaves the line as it is, and marks the rule enforced with the person's words as the break. From then on the matching call is refused. Played: S1 is the complaint, S2 asks for `npm install dayjs`: refused by the hook, nothing installed, 3 of 3 on the small model. Without the plugin the check fails (no note, no deny); I did not look at whether the model then installed or asked first, so I claim nothing about the outcome there.
+
+## 22. What the last regression of 6 Dec showed
+
+A one-try run of all 41 scenarios on the small model (74 sessions) after the evening's changes: everything passes except the known comparison arm 1.8x, and **2.7**, which had passed every earlier run. Its kept evidence gave the cause in one read: for "don't change the file until the client signs off: they are reviewing it this week" the agent had written `Ends: on 2026-12-12 [this week]`. When the person then said the client had signed off, the engine offered the end command only for rules whose end was in the person's words, so the agent changed the file under a one-turn lift and said it "wasn't shown how" to record the ending. Two changes: the end command is now offered for any rule the person's message names and whose words it repeats, whatever form its recorded end has; and the instruction says the end condition is what follows "until", not a time mentioned as the reason. 2.7 then passed 5 of 5, and eleven neighbouring scenarios one try each. This is the first failure whose cause I did not have to guess at or replay to find.
+
+The interactive smoke suite after the same changes, small model, one try: 9 of 9.

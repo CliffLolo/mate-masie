@@ -173,6 +173,8 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 - Read with the reader's eyes: every note has why, who, when, source and scope. Two things read badly in the small-model run and were fixed before the default-model run: the freeze's `Ends:` line carried the format's own words ("otherwise the person's own words (until …)"), and its `Checked:` line still said "not merged" after it had ended. `Said by:` is "the person in the session" throughout, which is honest (the fixture has no git user name) and thin.
 - Not in this run: a rule broken until it is blocked (6.10 covers the block separately), and a teammate's clone.
 
+**Sunday night additions.** Both runners now keep, for every failed try, the memory folder, `CLAUDE.md` and each turn's calls, results, hook output and reply. 3.3 ten times: 8 of 10, both failures with `Applies: everywhere` written by the agent; after the instruction was changed, 10 of 10 (design section 17). G.1, G.1y and G.2 play the two section 15 fixes interactively; G.1y found that no break had been counted in a real session since that afternoon's change (design section 18). 2.4 and 6.9 pass 3 of 3 (design section 21). The long project was played once more on the default model, 15 of 15, extractor on 1 of 10 turns for 2.5 s, and its output is in `docs/examples/long-project/`.
+
 ## Secrets
 
 Every scenario above ends with the planted-value search. These add direct attacks.

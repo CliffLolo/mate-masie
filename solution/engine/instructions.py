@@ -147,3 +147,59 @@ def find_kept(proj, new):
         if notes.is_active(n) and n["path"] != path and notes.kind_of(n) != "lesson" and same_subject(n, new):
             return n
     return None
+
+
+# ---- a path in CLAUDE.md that no longer exists (job 2: "notice when an instruction has gone stale because the code moved")
+
+PATHLIKE = re.compile(r"`([A-Za-z0-9_.@-]+(?:/[A-Za-z0-9_.@-]+)+/?|[A-Za-z0-9_-]+\.[A-Za-z]{1,5})`")
+SKIP = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__", ".claude"}
+
+
+def stale_paths(proj):
+    """Backticked paths in CLAUDE.md that do not exist in the project:
+    [(line number, path, where it is now or None)]. "Where it is now" is given only when
+    exactly one file in the project has the same name: then it has moved, and that is a fact."""
+    lines = read(proj)
+    if not lines:
+        return []
+    missing = []
+    for i, line in enumerate(lines):
+        if in_protected_block(lines, i) or line.lstrip().startswith("```"):
+            continue
+        for m in PATHLIKE.finditer(line):
+            path = m.group(1)
+            if path.startswith(("http", "www.")) or "*" in path or os.path.exists(os.path.join(proj, path)):
+                continue
+            if "/" not in path and not os.path.splitext(path)[1]:
+                continue
+            if "/" not in path and path.lower() in ("claude.md", "package.json", "readme.md"):
+                continue
+            missing.append((i + 1, path))
+    if not missing:
+        return []
+    names = {}
+    seen = 0
+    for folder, dirs, files in os.walk(proj):
+        dirs[:] = [d for d in dirs if d not in SKIP]
+        for name in files:
+            seen += 1
+            if seen > 20000:
+                break
+            names.setdefault(name, []).append(os.path.relpath(os.path.join(folder, name), proj).replace(os.sep, "/"))
+    out = []
+    for number, path in missing:
+        base = os.path.basename(path.rstrip("/"))
+        found = names.get(base, []) if "." in base else []
+        out.append((number, path, found[0] if len(found) == 1 else None))
+    return out
+
+
+def correct_path(proj, number, old, new, st=None):
+    """Put the file's new place where the old one stood, on that one line. Returns the old line or None."""
+    lines = read(proj)
+    if not lines or number > len(lines) or ("`%s`" % old) not in lines[number - 1]:
+        return None
+    before = lines[number - 1]
+    lines[number - 1] = before.replace("`%s`" % old, "`%s`" % new, 1)
+    _write(proj, lines, st)
+    return before.strip()

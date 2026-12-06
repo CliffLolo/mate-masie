@@ -25,6 +25,12 @@ What changed since 13:38: the organizers confirmed Python, said what counts as a
 
 Left for Monday, in order: (1) whether the interactive suite can run in a Linux container, and if so one run there; (2) the complaint-to-guard path (6.9) and stale paths in `CLAUDE.md` (2.4, 2.5); (3) R.11 on a marketplace install, and the remaining robustness rows; (4) the secrets rows not yet played (S.3 to S.5, S.8, S.9, S.12); (5) the teammate extension (T.1). Tuesday is unchanged: freeze at 12:00, README, fresh-checkout test, video, hand-in. README numbers now in hand: typed passwords 114 of 120 and 3 of 40 (first pass, batch 3); the extractor ran on 1 of 10 turns in the long run and added 2.8 s (default model) or 3.0 s (small model).
 
+**Sunday, 19:42 CET (`date`), after your five additions; 61.3 hours to the deadline.** Done ahead of Monday: evidence kept from failed tries and 3.3 settled; both section 15 fixes played; the install from a fresh clone in a throwaway config folder; the long run's output in `docs/examples/long-project/`; the `Said by` line; stale paths (2.4, 2.5) and the complaint path (6.9).
+
+Blocked on you (design section 19): any model session with the **installed** plugin (the second half of R.10, all of R.11) and any model session on Linux need a login I do not have in a throwaway config folder or a container. Either allow a temporary install into your real setup, or start my session with a token you create.
+
+Monday, in order: (1) whichever of those you allow; (2) the remaining robustness rows (R.1 to R.9, R.12 as played or engine tests, stating which); (3) the secrets rows not yet played (S.3 to S.5, S.8, S.9, S.12); (4) the teammate extension and T.1; (5) the README draft, a day early, since the facts for it are now in hand.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

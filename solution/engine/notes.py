@@ -113,12 +113,6 @@ def is_global(note):
     """True when the item applies to the whole project. Only such items go in the
     session-start digest; a scoped item is delivered where it applies and nowhere else."""
     applies = note.get("applies", "everywhere").strip().lower()
-    if re.match(r"(?:all|any)\s", applies):
-        # "all code", "any file" is the whole project; "all tests", "any test file" is a kind of thing
-        return re.match(r"(?:all|any)\s+(?:of\s+)?(?:the\s+|this\s+)?(?:files?|code|work|sessions?|tasks?|places|folders|"
-                        r"directories|changes|project|repo|repository|codebase|source)\b"
-                        r"(?:\s+(?:in|of)\s+(?:the|this)\s+(?:project|repo|repository|codebase)\b|(?!\s+(?:in|under|for|that|which|of)\b))",
-                        applies) is not None
     return not applies or applies.startswith(GLOBAL) or applies in ("all", "any")
 
 

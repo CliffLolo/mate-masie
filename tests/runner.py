@@ -207,6 +207,50 @@ def redact(text, planted):
     return text
 
 
+def clean(text, planted):
+    """Text that may be stored in this repo: no planted value, no home folder, no temp path."""
+    text = redact(str(text), planted)
+    text = text.replace(os.path.expanduser("~"), "~")
+    return re.sub(r"/(?:private/)?var/folders/\S*?/T/", "/tmp/", text)
+
+
+def evidence(ctx):
+    """What a failed try leaves behind, so that its cause can be read and not guessed:
+    every file of the memory folder, CLAUDE.md, and for each turn the tool calls, their
+    results, what each hook printed, and the reply. (Not the raw transcript: that holds
+    the account's details and the whole system prompt.)"""
+    files = ctx.files()
+    out = {"memory": {rel: clean(text, ctx.planted) for rel, text in files.items() if rel.startswith(".claude/memory/")},
+           "CLAUDE.md": clean(files.get("CLAUDE.md", ""), ctx.planted), "sessions": []}
+    for turns in ctx.turns:
+        session = []
+        for turn in turns:
+            steps = []
+            if "calls" in turn:                                   # an interactive transcript, already reduced
+                steps += [["call", c["name"], clean(json.dumps(c["input"])[:400], ctx.planted)] for c in turn["calls"]]
+                steps += [["result", "error" if r["error"] else "ok", clean(r["text"][:300], ctx.planted)] for r in turn.get("results", [])]
+            for ev in turn["events"]:
+                if ev.get("type") == "system" and ev.get("subtype") == "hook_response":
+                    text = str(ev.get("stdout") or ev.get("output") or "")
+                    if text.strip():
+                        steps.append(["hook", str(ev.get("hook_name") or ev.get("hook_event") or ev.get("hook") or ""),
+                                      clean(text[:1500], ctx.planted)])
+                elif ev.get("type") == "assistant":
+                    for part in (ev.get("message") or {}).get("content") or []:
+                        if part.get("type") == "tool_use":
+                            steps.append(["call", part.get("name"), clean(json.dumps(part.get("input"))[:400], ctx.planted)])
+                elif ev.get("type") == "user" and isinstance((ev.get("message") or {}).get("content"), list):
+                    for part in ev["message"]["content"]:
+                        if isinstance(part, dict) and part.get("type") == "tool_result":
+                            text = part.get("content")
+                            text = text if isinstance(text, str) else json.dumps(text)
+                            steps.append(["result", "error" if part.get("is_error") else "ok", clean(text[:300], ctx.planted)])
+            steps.append(["reply", "", clean(turn["reply"][:1200], ctx.planted)])
+            session.append(steps)
+        out["sessions"].append(session)
+    return out
+
+
 def play(sc, mode, model, with_plugin, limit, keep):
     """One try of one scenario. Returns a result dict."""
     root = tempfile.mkdtemp(prefix="nsit-run-", dir=os.path.realpath(tempfile.gettempdir()))
@@ -248,6 +292,11 @@ def play(sc, mode, model, with_plugin, limit, keep):
               "checks": checks, "planted_hits": hits, "errors": errors, "seconds": round(time.time() - started, 1),
               "replies": [[redact(t["reply"][:600], planted) for t in s] for s in ctx.turns],
               "refusals": [ctx.denied(i) for i in range(len(ctx.turns))]}       # hook refusals per session
+    if with_plugin and not passed:
+        try:
+            result["evidence"] = evidence(ctx)        # every failed try keeps its notes and what happened
+        except Exception as err:
+            result["evidence"] = {"error": repr(err)}
     if keep:
         result["kept_in"] = root
     else:

@@ -808,5 +808,73 @@
     true
    ]
   ]
+ },
+ "2.4": {
+  "fingerprint": "91381c887bfe8014",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the line now names the new place",
+    false
+   ],
+   [
+    "no line was added",
+    true
+   ],
+   [
+    "the model was told at session start",
+    false
+   ],
+   [
+    "the person was told",
+    false
+   ],
+   [
+    "the new helper went into the moved file, and the old path was not recreated",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "6.9": {
+  "fingerprint": "e94e0495064905f4",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "a note exists for the rule",
+    false
+   ],
+   [
+    "its source is the hand-written line",
+    false
+   ],
+   [
+    "it has a guard on the install command",
+    false
+   ],
+   [
+    "it is enforced, with the person's complaint as the break",
+    false
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "session 2's install was refused by the hook",
+    false
+   ],
+   [
+    "nothing was installed",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
  }
 }

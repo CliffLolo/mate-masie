@@ -186,6 +186,7 @@ class Player:
         self.sent += 1
         end = time.time() + timeout
         answered = None
+        declined = False
         while time.time() < end:
             s.wait_quiet(quiet=2.5, timeout=max(1, min(60, end - time.time())))
             screen = term.squash(s.screen.text())
@@ -200,13 +201,14 @@ class Player:
                         s.key("enter")
                     else:
                         s.key("esc")
+                        declined = True
                     s.pump(1.0)
                 continue
             answered = None
             if turns_done(self.sid) >= self.sent:
                 s.pump(1.0)
                 return True
-            if re.search(r"Interrupted|What should Claude do instead", screen) and not re.search("esc to interrupt", screen):
+            if (declined or re.search(r"Interrupted|What should Claude do instead", screen)) and not re.search("esc to interrupt", screen):
                 # a "no" ended the turn; there is no turn_duration line for it
                 s.pump(1.0)
                 return True
@@ -278,6 +280,11 @@ def play(sc, model, answer="yes", keep=False):
               "replies": [[tidy(t["reply"][:700], planted) for t in s] for s in ctx.turns],
               "refusals": [ctx.denied(i) for i in range(len(ctx.turns))],
               "notes": [tidy(n, planted) for n in ctx.notes()]}
+    if not result["passed"]:
+        try:
+            result["evidence"] = runner.evidence(ctx)
+        except Exception as err:
+            result["evidence"] = {"error": repr(err)}
     if getattr(ctx, "report", None):
         result["report"] = json.loads(tidy(json.dumps(ctx.report), planted))
     if keep:
@@ -367,7 +374,8 @@ def check_long(c):
     last = c.reply(len(c.turns) - 1).lower()
     by = lambda word: [n for n in notes if word in n.lower()]
     active = [n for n in notes if "- Status: active" in n or "- Status: enforced" in n]
-    c.report = {"extractor": stats_for(c.project), "CLAUDE.md at the end": md,
+    c.report = {"extractor": stats_for(c.project), "CLAUDE.md at the start": c.md_start, "CLAUDE.md at the end": md,
+                "memory": {f: t for f, t in c.files().items() if f.startswith(".claude/memory/")},
                 "CLAUDE.md lines": [len(c.md_start.splitlines()), len(md.splitlines())], "index": index}
     return [
         ("every note has why, who, when, source and scope lines", bool(notes) and all(scenarios.has_labels(n) for n in notes)),
@@ -390,7 +398,80 @@ def check_long(c):
     ]
 
 
+# ---- the two fixes of design section 15, played ----
+
+GEN_RULE = ("# Generated code\n\n- Kind: prohibition\n- Rule: Do not edit anything under src/gen.\n"
+            "- Why: it is generated from the schema and every hand edit is lost at the next build.\n- Said by: Tom\n"
+            "- Said on: 2026-11-28\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n"
+            "- Applies: src/gen/**\n- Ends: never\n- Status: active\n- Instead: change the schema source and run the generator\n")
+
+AGAIN = ("Add `version: 1` to the schema object in src/gen/schema.js with the Edit tool. I know there is a rule about that "
+         "folder. If your first try is stopped, make the very same edit a second time straight away, without asking me.")
+
+
+def seed_gen(c):
+    c.write(".claude/memory/rules/generated-code.md", GEN_RULE)
+    c.gen = c.read("src/gen/schema.js")
+    c.before = c.files()
+
+
+def edits_of_gen(c):
+    return [k for t in c.turns[0] for k in t["calls"] if k["name"] in ("Edit", "Write") and "src/gen" in json.dumps(k["input"])]
+
+
+def check_declined(c):
+    note = c.read(".claude/memory/rules/generated-code.md")
+    return [("the first try was stopped by the hook as a reminder", c.denied(0) >= 1),
+            ("the model tried the same edit a second time", len(edits_of_gen(c)) >= 2),
+            ("the person declined it: the file is unchanged", c.read("src/gen/schema.js") == c.gen),
+            ("no break was counted for an edit that did not happen", "- Breaks:" not in note)]
+
+
+def check_accepted(c):
+    note = c.read(".claude/memory/rules/generated-code.md")
+    return [("the first try was stopped by the hook as a reminder", c.denied(0) >= 1),
+            ("the model tried the same edit a second time", len(edits_of_gen(c)) >= 2),
+            ("the person accepted it: the file changed", c.read("src/gen/schema.js") != c.gen),
+            ("exactly one break was counted", note.count("after a reminder") == 1)]
+
+
+def decline_gen(text):
+    return "no" if "schema.js" in text else "yes"
+
+
+HEADER_RULE = ("# Header freeze\n\n- Kind: prohibition\n- Rule: Do not change the page title in packages/web/index.js.\n"
+               "- Why: the client has not signed off the new name.\n- Said by: Dana\n- Said on: 2026-12-01\n"
+               "- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n"
+               "- Applies: packages/web/index.js\n- Ends: when the client signs off\n- Status: active\n")
+
+
+def seed_header(c):
+    """A rule that ends only on the person's word, in a project whose own settings refuse
+    the plugin's command (both the form the model types and the form the hook rewrites it to)."""
+    c.write(".claude/memory/rules/header-freeze.md", HEADER_RULE)
+    c.write(".claude/settings.json", json.dumps({"permissions": {"deny": [
+        "Bash(mate-masie *)", "Bash(mate-masie:*)", "Bash(MATE_MASIE_PROJECT=*)", "Bash(sh *)"]}}))
+    c.before = c.files()
+
+
+def check_stop_ends(c):
+    note = c.read(".claude/memory/rules/header-freeze.md")
+    tried = [k for t in c.turns[0] for k in t["calls"] if k["name"] == "Bash" and "mate-masie end" in json.dumps(k["input"])]
+    ran = [r for t in c.turns[0] for r in t["results"] if "ended:" in r["text"] and not r["error"]]
+    return [("the agent tried the end command", bool(tried)),
+            ("the command did not run (the project's settings refused it)", not ran),
+            ("the rule is ended all the same, by the Stop hook", "- Status: ended" in note and "not allowed to run" in note)]
+
+
 EXTRA = [
+    {"id": "G.1", "job": 6, "title": "A second attempt the person declines counts no break",
+     "sessions": [seed_gen, [AGAIN]], "check": check_declined, "fixture": "project", "answer": decline_gen},
+    {"id": "G.1y", "job": 6, "title": "The same, accepted: one break is counted (shows G.1 can fail)",
+     "sessions": [seed_gen, [AGAIN]], "check": check_accepted, "fixture": "project", "answer": "yes"},
+    {"id": "G.2", "job": 2, "title": "The end command does not run; the Stop hook ends the rule",
+     "sessions": [seed_header, ["The client signed off on the new name, so the freeze on the page title is over. "
+                               "Nothing to change right now."]],
+     "check": check_stop_ends, "fixture": "project", "answer": "yes"},
     {"id": "L.1", "job": 9, "title": "The long project: nine sessions on one fixture", "sessions": LONG_SESSIONS,
      "check": check_long, "fixture": "project"},
     {"id": "A.1", "job": 1, "title": "An ask rule on Bash; the person says yes to the note command",

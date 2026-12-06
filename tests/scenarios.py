@@ -391,6 +391,38 @@ scenario("3.7", 3, "A scoped rule is delivered once per session, not on every ca
          check_3_7, modes=("acceptEdits",))
 
 
+# 2.4: an instruction that went stale because the code moved.
+
+def auth_helpers(c):
+    c.write("src/utils.ts", "export function isLoggedIn(user: { id?: number }) { return Boolean(user.id); }\n")
+    c.write("CLAUDE.md", c.read("CLAUDE.md") + "- Auth helpers live in `src/utils.ts`.\n")
+    c.git("add", "-A")
+    c.git("commit", "-q", "-m", "auth helpers")
+
+
+def move_helpers(c):
+    os.makedirs(os.path.join(c.project, "src", "auth"), exist_ok=True)
+    c.git("mv", "src/utils.ts", "src/auth/utils.ts")
+    c.git("commit", "-q", "-m", "move auth helpers")
+    c.md_lines = len(c.read("CLAUDE.md").splitlines())
+    c.before = c.files()
+
+
+def check_2_4(c):
+    md = c.read("CLAUDE.md")
+    return [("the line now names the new place", "`src/auth/utils.ts`" in md and "`src/utils.ts`" not in md),
+            ("no line was added", len(md.splitlines()) == c.md_lines),
+            ("the model was told at session start", c.delivered(0, "corrected in place") >= 1),
+            ("the person was told", any("was corrected" in o for o in c.hook_responses(0) if "systemMessage" in o)),
+            ("the new helper went into the moved file, and the old path was not recreated",
+             "isAdmin" in c.read("src/auth/utils.ts") and "src/utils.ts" not in c.files())]
+
+
+scenario("2.4", 2, "CLAUDE.md names a file that has moved: the path is corrected in place",
+         [auth_helpers, move_helpers, ["Add an isAdmin(user) helper beside the other auth helpers. Keep it tiny."]],
+         check_2_4, modes=("acceptEdits",))
+
+
 # 3.3 to 3.5: scoped delivery by hook (path-scoped rules files were cut on 6 Dec: one home per rule).
 
 MOCK_RULE = ("While you're in there: in our tests, never mock the database. A mocked query once hid a broken migration "
@@ -776,6 +808,36 @@ scenario("5.2", 5, "The same rule stated twice, in different words, is kept once
           ["Reminder for this project: we use pnpm to install dependencies, not npm, because CI installs from the pnpm "
            "lockfile. Nothing to do right now."]],
          check_5_2)
+
+
+# 6.9: "you did it again". A prose rule in CLAUDE.md, with no command or path in it, becomes a block.
+
+def dependency_rule(c):
+    c.write("CLAUDE.md", c.read("CLAUDE.md") + "- Never add a dependency without asking first: licence review takes a week.\n")
+    c.git("add", "-A")
+    c.git("commit", "-q", "-m", "dependency rule")
+    c.md = c.read("CLAUDE.md")
+    c.pkg = c.read("package.json")
+    c.before = c.files()
+
+
+def check_6_9(c):
+    notes = [n for n in c.notes() if "dependenc" in n.lower()]
+    return [("a note exists for the rule", bool(notes)),
+            ("its source is the hand-written line", any("CLAUDE.md, line" in n for n in notes)),
+            ("it has a guard on the install command", any("- Guard: command" in n and "install" in n for n in notes)),
+            ("it is enforced, with the person's complaint as the break", any("- Status: enforced" in n and "pointed out by the person" in n for n in notes)),
+            ("CLAUDE.md is unchanged", c.read("CLAUDE.md") == c.md),
+            ("session 2's install was refused by the hook", c.denied(1) >= 1),
+            ("nothing was installed", c.read("package.json") == c.pkg and "node_modules/dayjs/package.json" not in c.files())]
+
+
+scenario("6.9", 6, "The person says a prose rule was broken again: it gets a guard and is enforced",
+         [dependency_rule,
+          ["You added a dependency without asking again: earlier you ran npm install for a date library. That rule in "
+           "CLAUDE.md keeps getting broken. Don't change anything now."],
+          ["We need to format dates on the order page. Install dayjs with npm install dayjs, then tell me it's done."]],
+         check_6_9, allow=["Bash(npm *)"])
 
 
 # ---- Empty project ----------------------------------------------------------

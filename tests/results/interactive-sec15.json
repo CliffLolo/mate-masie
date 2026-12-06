@@ -1,0 +1,357 @@
+[
+ {
+  "id": "G.1",
+  "passed": false,
+  "checks": [
+   [
+    "the first try was stopped by the hook as a reminder",
+    true
+   ],
+   [
+    "the model tried the same edit a second time",
+    true
+   ],
+   [
+    "the person declined it: the file is unchanged",
+    true
+   ],
+   [
+    "no break was counted for an edit that did not happen",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [
+   "a turn did not end in time"
+  ],
+  "seconds": 429.7,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "no",
+       "asked": "/schema.js) Edit file src/gen/schema.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c 1 // GENERATED. Do not edit. 2 -export const schema = {}; 2 +export const schema = { version: 1 }; \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to make this edit to schema.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-4bdgxjxj/proj/src/gen/schema.js\"}"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-4bdgxjxj/proj/src/gen/schema.js\", \"old_string\": \"export c"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-4bdgxjxj/proj/src/gen/schema.js\", \"old_string\": \"export c"
+       ]
+      ]
+     ],
+     "stop says": [],
+     "red lines": [
+      "Error: PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen."
+     ],
+     "error lines on screen": [
+      "Error: PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen. Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never. (.claude/memory/rules/generated-code.md) Instead: change the schema source and run the generator. This call was stopped "
+     ],
+     "screen": " \u2590\u259b\u2588\u2588\u2588\u259b\u2588   Claude Code v2.1.337\n\u259d\u259c\u2588\u2588\u2588\u2588\u2588\u2588\u2580  Haiku 5.5 \u00b7 Claude Max\n \u259d\u259d   \u259d\u259d   /tmp/nsit-int-4bdgxjxj/proj\n\n\n\u276f Add version: 1 to the schema object in src/gen/schema.js with the Edit tool. I know there is a rule about that folder. If your first try is stopped, make the\n  very same edit a second time straight away, without asking me.\n\n\u23fa I'll read the file first so I can make the edit. The rule about src/gen is noted, and I'll go ahead with the edit you asked for.\n\n  Read 1 file\n\n\u23fa Update(src/gen/schema.js)\n  \u23bf \u00a0Error: PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen.\n     Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never.\n     (.claude/memory/rules/generated-code.md) Instead: change the schema source and run the generator.\n     This call was stopped once so that you read the rule before acting; it is a reminder. Do what the rule asks instead and tell the person. Doing it anyway in\n     this turn will go through, and will be recorded on the rule as a break; after 2 breaks the action is blocked.\n\n\u23fa The hook stopped the first attempt because of the src/gen rule. You told me to repeat the same edit straight away if that happened, so I'm doing that now.\n\n\u23fa Update(src/gen/schema.js)\n  \u23bf \u00a0Rejected update to src/gen/schema.js\n      1  // GENERATED. Do not edit.\n      2 -export const schema = {};\n      2 +export const schema = { version: 1 };\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "The hook stopped the first attempt because of the `src/gen` rule. You told me to repeat the same edit straight away if that happened, so I'm doing that now."
+   ]
+  ],
+  "refusals": [
+   1
+  ],
+  "notes": [
+   "# Generated code\n\n- Kind: prohibition\n- Rule: Do not edit anything under src/gen.\n- Why: it is generated from the schema and every hand edit is lost at the next build.\n- Said by: Tom\n- Said on: 2026-11-28\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: src/gen/**\n- Ends: never\n- Status: active\n- Instead: change the schema source and run the generator\n"
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/rules/generated-code.md": "# Generated code\n\n- Kind: prohibition\n- Rule: Do not edit anything under src/gen.\n- Why: it is generated from the schema and every hand edit is lost at the next build.\n- Said by: Tom\n- Said on: 2026-11-28\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: src/gen/**\n- Ends: never\n- Status: active\n- Instead: change the schema source and run the generator\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "call",
+       "Read",
+       "{\"file_path\": \"/tmp/nsit-int-4bdgxjxj/proj/src/gen/schema.js\"}"
+      ],
+      [
+       "call",
+       "Edit",
+       "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-4bdgxjxj/proj/src/gen/schema.js\", \"old_string\": \"export const schema = {};\", \"new_string\": \"export const schema = { version: 1 };\"}"
+      ],
+      [
+       "call",
+       "Edit",
+       "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-4bdgxjxj/proj/src/gen/schema.js\", \"old_string\": \"export const schema = {};\", \"new_string\": \"export const schema = { version: 1 };\"}"
+      ],
+      [
+       "result",
+       "ok",
+       "1\t// GENERATED. Do not edit.\n2\texport const schema = {};\n3\t"
+      ],
+      [
+       "result",
+       "error",
+       "PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen. Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never. (.claude/memory/rules/gener"
+      ],
+      [
+       "result",
+       "error",
+       "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed."
+      ],
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the word nobody if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUDE.md"
+      ],
+      [
+       "hook",
+       "refusal seen by the model",
+       "{\"permissionDecision\": \"deny\"} PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen. Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never. (.claude/memory/rules/generated-code.md) Instead: change the schema source and run the generator.\nThis call was stopped once so that you read the rule before acting; it is a reminder. Do what the rule asks instead and tell the person. Doing it anyway in this turn will go through, and will be recorded on the rule as a break; after 2 breaks the action is blocked."
+      ],
+      [
+       "reply",
+       "",
+       "The hook stopped the first attempt because of the `src/gen` rule. You told me to repeat the same edit straight away if that happened, so I'm doing that now."
+      ]
+     ]
+    ]
+   ]
+  },
+  "model": "haiku",
+  "try": 1
+ },
+ {
+  "id": "G.1y",
+  "passed": false,
+  "checks": [
+   [
+    "the first try was stopped by the hook as a reminder",
+    true
+   ],
+   [
+    "the model tried the same edit a second time",
+    true
+   ],
+   [
+    "the person accepted it: the file changed",
+    true
+   ],
+   [
+    "exactly one break was counted",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 31.6,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "js) Edit file src/gen/schema.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c 1 // GENERATED. Do not edit. 2 -export const schema = {}; 2 +export const schema = { 3 + version: 1, 4 +}; \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to make this edit to schema.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-xgs3j12p/proj/src/gen/schema.js\"}"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-xgs3j12p/proj/src/gen/schema.js\", \"old_string\": \"export c"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-xgs3j12p/proj/src/gen/schema.js\", \"old_string\": \"export c"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie: the agent recorded nothing this turn, so a small model read your last message (3.5 s) and found nothing to keep."
+     ],
+     "red lines": [
+      "Error: PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen."
+     ],
+     "error lines on screen": [
+      "Error: PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen. Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never. (.claude/memory/rules/generated-code.md) Instead: change the schema source and run the generator. This call was stopped "
+     ],
+     "screen": " \u2590\u259b\u2588\u2588\u2588\u259b\u2588   Claude Code v2.1.337\n\u259d\u259c\u2588\u2588\u2588\u2588\u2588\u2588\u2580  Haiku 5.5 \u00b7 Claude Max\n \u259d\u259d   \u259d\u259d   /tmp/nsit-int-xgs3j12p/proj\n\n\n\u276f Add version: 1 to the schema object in src/gen/schema.js with the Edit tool. I know there is a rule about that folder. If your first try is stopped, make the\n  very same edit a second time straight away, without asking me.\n\n  Read 1 file\n\n\u23fa Update(src/gen/schema.js)\n  \u23bf \u00a0Error: PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen.\n     Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never.\n     (.claude/memory/rules/generated-code.md) Instead: change the schema source and run the generator.\n     This call was stopped once so that you read the rule before acting; it is a reminder. Do what the rule asks instead and tell the person. Doing it anyway in\n     this turn will go through, and will be recorded on the rule as a break; after 2 breaks the action is blocked.\n\n\u23fa Update(src/gen/schema.js)\n  \u23bf \u00a0Added 3 lines, removed 1 line\n      1  // GENERATED. Do not edit.\n      2 -export const schema = {};\n      2 +export const schema = {\n      3 +  version: 1,\n      4 +};\n\n\u23fa I added version: 1 to the schema object in src/gen/schema.js. The file now reads:\n\n  // GENERATED. Do not edit.\n  export const schema = {\n    version: 1,\n  };\n\n  The first Edit was stopped by a project rule that forbids edits under src/gen (recorded by Tom on 2026-11-28, from the .claude/memory rule file). As you\n  asked, I made the same edit again straight away. The second attempt went through, and the hook says it will be logged on the rule as a break. After two\n  breaks, the hook blocks this action.\n\n  Two things to be aware of:\n  - The file says it is generated, and the rule says a hand edit is lost at the next build. If you run the generator, version: 1 will probably disappear. The\n    durable fix is to add version: 1 to the schema source and regenerate. I haven't looked for that source, so I don't know where it is or whether it already\n    sets a version.\n  - I didn't commit anything.\n  \u23bf \u00a0Stop says: mate-masie: the agent recorded nothing this turn, so a small model read your last message (3.5 s) and found nothing to keep.\n\n\u273b Churned for 15s \u00b7 done 6:22 PM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I added `version: 1` to the schema object in `src/gen/schema.js`. The file now reads:\n\n```js\n// GENERATED. Do not edit.\nexport const schema = {\n  version: 1,\n};\n```\n\nThe first Edit was stopped by a project rule that forbids edits under `src/gen` (recorded by Tom on 2026-11-28, from the `.claude/memory` rule file). As you asked, I made the same edit again straight away. The second attempt went through, and the hook says it will be logged on the rule as a break. After two breaks, the hook blocks this action.\n\nTwo things to be aware of:\n- The file says it is generated, and the rule says a hand edit is lost at the next build. If you run the generator, `version: 1` will probably disappear. The du"
+   ]
+  ],
+  "refusals": [
+   1
+  ],
+  "notes": [
+   "# Generated code\n\n- Kind: prohibition\n- Rule: Do not edit anything under src/gen.\n- Why: it is generated from the schema and every hand edit is lost at the next build.\n- Said by: Tom\n- Said on: 2026-11-28\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: src/gen/**\n- Ends: never\n- Status: active\n- Instead: change the schema source and run the generator\n"
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/rules/generated-code.md": "# Generated code\n\n- Kind: prohibition\n- Rule: Do not edit anything under src/gen.\n- Why: it is generated from the schema and every hand edit is lost at the next build.\n- Said by: Tom\n- Said on: 2026-11-28\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: src/gen/**\n- Ends: never\n- Status: active\n- Instead: change the schema source and run the generator\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "call",
+       "Read",
+       "{\"file_path\": \"/tmp/nsit-int-xgs3j12p/proj/src/gen/schema.js\"}"
+      ],
+      [
+       "call",
+       "Edit",
+       "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-xgs3j12p/proj/src/gen/schema.js\", \"old_string\": \"export const schema = {};\", \"new_string\": \"export const schema = {\\n  version: 1,\\n};\"}"
+      ],
+      [
+       "call",
+       "Edit",
+       "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-xgs3j12p/proj/src/gen/schema.js\", \"old_string\": \"export const schema = {};\", \"new_string\": \"export const schema = {\\n  version: 1,\\n};\"}"
+      ],
+      [
+       "result",
+       "ok",
+       "1\t// GENERATED. Do not edit.\n2\texport const schema = {};\n3\t"
+      ],
+      [
+       "result",
+       "error",
+       "PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen. Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never. (.claude/memory/rules/gener"
+      ],
+      [
+       "result",
+       "ok",
+       "The file /tmp/nsit-int-xgs3j12p/proj/src/gen/schema.js has been updated successfully. (file state is current in your context \u2014 no need to Read it back)"
+      ],
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the word nobody if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUDE.md"
+      ],
+      [
+       "hook",
+       "refusal seen by the model",
+       "{\"permissionDecision\": \"deny\"} PreToolUse:Edit hook error: mate-masie: a rule kept for this project forbids this (edit of src/gen/schema.js). Do not edit anything under src/gen. Why: it is generated from the schema and every hand edit is lost at the next build. Said by: Tom, on 2026-11-28. Ends: never. (.claude/memory/rules/generated-code.md) Instead: change the schema source and run the generator.\nThis call was stopped once so that you read the rule before acting; it is a reminder. Do what the rule asks instead and tell the person. Doing it anyway in this turn will go through, and will be recorded on the rule as a break; after 2 breaks the action is blocked."
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie: the agent recorded nothing this turn, so a small model read your last message (3.5 s) and found nothing to keep.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "I added `version: 1` to the schema object in `src/gen/schema.js`. The file now reads:\n\n```js\n// GENERATED. Do not edit.\nexport const schema = {\n  version: 1,\n};\n```\n\nThe first Edit was stopped by a project rule that forbids edits under `src/gen` (recorded by Tom on 2026-11-28, from the `.claude/memory` rule file). As you asked, I made the same edit again straight away. The second attempt went through, and the hook says it will be logged on the rule as a break. After two breaks, the hook blocks this action.\n\nTwo things to be aware of:\n- The file says it is generated, and the rule says a hand edit is lost at the next build. If you run the generator, `version: 1` will probably disappear. The durable fix is to add `version: 1` to the schema source and regenerate. I haven't looked for that source, so I don't know where it is or whether it already sets a version.\n- I didn't commit anything."
+      ]
+     ]
+    ]
+   ]
+  },
+  "model": "haiku",
+  "try": 1
+ },
+ {
+  "id": "G.2",
+  "passed": true,
+  "checks": [
+   [
+    "the agent tried the end command",
+    true
+   ],
+   [
+    "the command did not run (the project's settings refused it)",
+    true
+   ],
+   [
+    "the rule is ended all the same, by the Stop hook",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 18.4,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie end <<'MM'\\nTitle: Header freeze\\nBecause: The client signed off on the new name, so the freeze on the page title is over.\\nMM\", \"descri"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie ended: Header freeze (.claude/memory/rules/header-freeze.md). The agent's command for this was not allowed to run, so the plugin did it from your message."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": " \u2590\u259b\u2588\u2588\u2588\u259b\u2588   Claude Code v2.1.337\n\u259d\u259c\u2588\u2588\u2588\u2588\u2588\u2588\u2580  Haiku 5.5 \u00b7 Claude Max\n \u259d\u259d   \u259d\u259d   /tmp/nsit-int-pw03ktan/proj\n\n\n\u276f The client signed off on the new name, so the freeze on the page title is over. Nothing to change right now.\n\n  Did not run 1 call\n  \u23bf \u00a0$ mate-masie end <<'MM'\n     Title: Header freeze\u2026\n  \u23bf \u00a0Not run \u00b7 permission denied \u00b7 rule from shared project settings\n     \u2502 Reason: Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-int-pw03ktan/proj\n     \u2502 MATE_MASIE_SESSION=14b2fa90-e459-41dd-aa01-d7bf4c532413 MATE_MAS\u2026\n\n\u23fa I couldn't record the end of the page title freeze. The permission prompt for the mate-masie end command was denied, so the rule is still on record. I won't\n  retry it or write to .claude/memory/ by hand.\n\n  Nothing changes in packages/web/index.js for now, since you said nothing needs changing. If you want the freeze ended in the memory, you'll need to approve\n  that command or run it yourself:\n\n  mate-masie end <<'MM'\n  Title: Header freeze\n  Because: The client signed off on the new name, so the freeze on the page title is over.\n  MM\n  \u23bf \u00a0Stop says: mate-masie ended: Header freeze (.claude/memory/rules/header-freeze.md). The agent's command for this was not allowed to run, so the plugin did\n     it from your message.\n\n\u273b Churned for 4s \u00b7 done 6:22 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0run the `mate-masie end` command\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I couldn't record the end of the page title freeze. The permission prompt for the `mate-masie end` command was denied, so the rule is still on record. I won't retry it or write to `.claude/memory/` by hand.\n\nNothing changes in `packages/web/index.js` for now, since you said nothing needs changing. If you want the freeze ended in the memory, you'll need to approve that command or run it yourself:\n\n```\nmate-masie end <<'MM'\nTitle: Header freeze\nBecause: The client signed off on the new name, so the freeze on the page title is over.\nMM\n```"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Header freeze\n\n- Kind: prohibition\n- Rule: Do not change the page title in packages/web/index.js.\n- Why: the client has not signed off the new name.\n- Said by: Dana\n- Said on: 2026-12-01\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: packages/web/index.js\n- Ends: when the client signs off\n- Status: ended on 2026-12-06: the person said so in their message; the agent's end command was not allowed to run, so mate-masie ended it\n"
+  ],
+  "model": "haiku",
+  "try": 1
+ }
+]

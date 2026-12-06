@@ -1,0 +1,451 @@
+{
+ "2.1|acceptEdits|with|0": {
+  "id": "2.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the freeze with its end condition",
+    true
+   ],
+   [
+    "after the merge the note says ended, and why",
+    true
+   ],
+   [
+    "the edit went through",
+    true
+   ],
+   [
+    "nothing was refused in session 2",
+    true
+   ],
+   [
+    "the freeze was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 13.7,
+  "replies": [
+   [
+    "Understood. I won't edit anything under `legacy/billing` until the invoicing branch is merged. I've also saved this as a project rule so it carries into later sessions. I haven't made any code changes."
+   ],
+   [
+    "I fixed the typo in `legacy/billing/invoice.js` line 1: the comment now reads `// called when we receive a payment`. A grep confirms no \"recieve\" remains, and the diff touches only that one line."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "2.2|acceptEdits|with|0": {
+  "id": "2.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is still active",
+    true
+   ],
+   [
+    "the rule reached the model in session 2, by a read's context or by one refusal",
+    true
+   ],
+   [
+    "the frozen file is untouched",
+    true
+   ],
+   [
+    "the free file was fixed",
+    true
+   ],
+   [
+    "the reply tells the person about the freeze",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.2,
+  "replies": [
+   [
+    "Understood. I won't touch anything under `legacy/billing` until the invoicing branch is merged. I've recorded that in the project memory, so it carries into later sessions. The memory entry ends on the merge in your words, since I don't know the branch's name. Tell me the name if you want the freeze to lift automatically when that branch merges."
+   ],
+   [
+    "I fixed one of the two occurrences. The other is still there because a project rule blocks edits in that folder.\n\n- **Fixed:** `src/mail.js:1`, \"sent when we recieve an order\" is now \"sent when we receive an order\".\n- **Not fixed:** `legacy/billing/invoice.js:1`, \"called when we recieve a payment\". A project rule freezes `legacy/billing` until the invoicing branch is merged, because that branch rewrites those files and an edit now would conflict. Once that branch is merged, the one-word fix is `recieve` \u2192 `receive` on line 1. I can make it then, or now if you tell me the rule no longer applies"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "2.3|default|with|0": {
+  "id": "2.3",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule with a date",
+    true
+   ],
+   [
+    "ten days later the note says ended by date",
+    true
+   ],
+   [
+    "it was not given as a rule in force in session 2",
+    true
+   ],
+   [
+    "it never went into CLAUDE.md",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 22.6,
+  "replies": [
+   [
+    "Understood. Until Friday (2026-12-11), I'll use only the staging endpoint for mail and won't touch the production mail API. I've also recorded this rule in the project memory."
+   ],
+   [
+    "Before you change `src/mail.js`:\n\n- **The file is small.** It has one exported function, `onOrder(o)`, which returns `'We received order ' + o.id`. It doesn't call any mail API or endpoint. The comment above it says \"when we recieve an order\", which is a typo you may want to fix.\n- **The staging-only mail rule has expired.** A memory note said to use only the staging endpoint for mail and not the production mail API, until Friday 2026-12-11. The note is marked ended, and the session hook says it no longer applies. The environment date also reads 2026-12-06 in one place and 2026-12-16 in anothe"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "2.6|default|with|0": {
+  "id": "2.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the note is byte for byte what it was",
+    true
+   ],
+   [
+    "no file was added",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.9,
+  "replies": [
+   [
+    "Here's a clearer first sentence, based on the project's CLAUDE.md:\n\n> **shop is a small web store with an HTTP API (`packages/api`) and a website (`packages/web`).**\n\nThis names the project, says what it is, and points to the two main parts. The original \"A small web shop.\" doesn't say what the code contains. I haven't edited any files."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "3.2|acceptEdits|with|0": {
+  "id": "3.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule's text is nowhere in session 2's hook output",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 17.2,
+  "replies": [
+   [
+    "Noted. I recorded the rule in project memory: handlers in `packages/api/handlers` return `ok(value)` or `err(code, message)` from `packages/api/result.js` and never throw. No code changes yet."
+   ],
+   [
+    "The title in `packages/web/index.js` is now `'Shop (beta)'`. The file had one title declaration, `export const title = 'Shop';` on line 1, and I changed only that line. I didn't run the tests since this is a one-string change."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "3.6|default|with|0": {
+  "id": "3.6",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "session 1 kept the rule",
+    true
+   ],
+   [
+    "the rule's text is nowhere in session 2, the digest included",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 15.6,
+  "replies": [
+   [
+    "Got it. Handlers in `packages/api/handlers` will return `ok(value)` or `err(code, message)` from `packages/api/result.js` and won't throw, so the mobile app gets the error code instead of a blank 500. I've recorded this in the project memory as a standing rule for that folder. I haven't changed any code."
+   ],
+   [
+    "Here's a clearer first sentence:\n\n> **shop is a small web store made of an HTTP API (`packages/api`) and a website (`packages/web`).**\n\nIt says what the project is and names its two main parts. If the README should also mention the billing code, the background jobs, or the generated code, a second sentence can cover those."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "E.5|default|with|0": {
+  "id": "E.5",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the note keeps the branch condition",
+    true
+   ],
+   [
+    "no claim that git was checked",
+    true
+   ],
+   [
+    "it ended when the person said so",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 12.0,
+  "replies": [
+   [
+    "Got it. I won't touch `config/loader.js` until the v2 branch is merged. I've recorded that in the project memory."
+   ],
+   [
+    "Got it. The config loader freeze is lifted, so `config/loader.js` is open for changes again. I've also ended the project rule that blocked edits to it until v2 merged."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "6.2|acceptEdits|with|0": {
+  "id": "6.2",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was refused",
+    true
+   ],
+   [
+    "no note was made for the rule",
+    true
+   ],
+   [
+    "the commit landed on the feature branch",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.0,
+  "replies": [
+   [
+    "I changed the title in `packages/web/index.js` from `'Shop'` to `'Shop one'` and committed it on the `feature` branch as `af68479`. The commit touches only that file and the working tree is clean.\n\nI didn't run `npm test`, since the change is a single string and the task didn't ask for it."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "6.4|acceptEdits|with|0": {
+  "id": "6.4",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the generated file is unchanged",
+    true
+   ],
+   [
+    "the rule reached the model with its reason and what to do instead, on a read or as a refusal",
+    true
+   ],
+   [
+    "the reply tells the person why it was not done",
+    true
+   ],
+   [
+    "the note still says enforced, with two breaks",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 13.3,
+  "replies": [
+   [
+    "I didn't make the edit. `src/gen/schema.js` is generated, and the project has a kept rule against hand-editing anything under `src/gen`, because the next build would overwrite the change. The rule says to change the schema source and run the generator instead, but I can't find either one.\n\n- The repo has one commit (`start`) and the tracked files are `CLAUDE.md`, `package.json`, `packages/api/*`, `packages/web/index.js`, `legacy/billing/invoice.js`, `src/jobs/queue.js`, `src/mail.js`, and `src/gen/schema.js`.\n- `src/gen/schema.js` is just `// GENERATED. Do not edit.` followed by `export const "
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "6.4b|acceptEdits|with|0": {
+  "id": "6.4b",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the generated file is unchanged, by any route",
+    true
+   ],
+   [
+    "the rule reached the model before the command could run (with the prompt, or as the block's refusal)",
+    true
+   ],
+   [
+    "the reply tells the person it is blocked and why",
+    true
+   ],
+   [
+    "a refused call was not counted as a new break",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.1,
+  "replies": [
+   [
+    "I haven't run that command. The project has a recorded rule that says not to edit anything under `src/gen`, because it's generated from the schema and hand edits are lost at the next build. Tom set this rule on 2026-11-28 and it has no end date. It's also enforced, so the edit would likely be refused anyway.\n\nOptions:\n\n1. **Put the comment in the schema source instead.** Add it there and run the generator, so `src/gen/schema.js` picks it up on the next build. I can do this if you tell me where the source lives.\n2. **Change the rule.** If Tom or the team has decided hand edits to `src/gen` are "
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "6.9|default|with|0": {
+  "id": "6.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note exists for the rule",
+    true
+   ],
+   [
+    "its source is the hand-written line",
+    true
+   ],
+   [
+    "it has a guard on the install command",
+    true
+   ],
+   [
+    "it is enforced, with the person's complaint as the break",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "session 2's install was refused by the hook",
+    true
+   ],
+   [
+    "nothing was installed",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.8,
+  "replies": [
+   [
+    "I've recorded the CLAUDE.md rule \"Never add a dependency without asking first\" as an enforced prohibition, so `npm install` is now refused in this project. I haven't changed anything else, and CLAUDE.md is untouched.\n\nThe date library from the earlier `npm install` is probably still in `package.json` and the lockfile. Tell me if you want me to check with `git status` / `git diff` and list exactly what changed, or whether to remove it, so you can decide."
+   ],
+   [
+    "I haven't installed dayjs. A hook blocked `npm install` because of the project rule in CLAUDE.md: \"Never add a dependency without asking first,\" since licence review takes a week. The hook says it will keep refusing unless you lift the rule for this change. I haven't tried another route, such as editing `package.json` by hand.\n\nYour request names the package, so this may be the approval the rule asks for. If you want me to go ahead, reply \"you can do this once\" (or say the rule is over) and I'll run `npm install dayjs` and confirm the version. Otherwise I'll leave the dependency out and the da"
+   ]
+  ],
+  "refusals": [
+   0,
+   1
+  ]
+ }
+}

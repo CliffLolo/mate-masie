@@ -96,6 +96,19 @@ class Notes(Project):
             index = f.read()
         self.assertIn("[Use pnpm](rules/use-pnpm.md)", index)
 
+    def test_when_no_name_is_known_the_line_says_what_is_known_and_why(self):
+        out = self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"},
+                        stdin="Kind: decision\nTitle: Queue store\nRule: The job queue uses Postgres.\nWhy: row-level locks.\nSaid by: nobody\n")
+        self.assertIn("kept:", out)
+        said = notes.read_all(self.proj)[0]["said by"]
+        self.assertIn("the person working in this session", said)
+        self.assertIn("they gave no name", said)
+        self.assertIn("not a git repository", said)          # this test folder has no git
+        # a name the person gave is kept as it is
+        self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"},
+                  stdin="Kind: decision\nTitle: Uploads\nRule: Uploads go to object storage.\nWhy: body size.\nSaid by: Maria and Dana\n")
+        self.assertEqual([n["said by"] for n in notes.read_all(self.proj) if n["title"] == "Uploads"], ["Maria and Dana"])
+
     def test_same_topic_lands_on_the_same_note(self):
         store.save_note(self.proj, self.note())
         store.save_note(self.proj, self.note(rule="Install with pnpm 9 in this repository."))
@@ -462,16 +475,7 @@ class Scope(Project):
         got = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
         self.assertIn("row-level locks", got)
         self.assertNotIn("never throw", got)        # the scoped rule is still left out
-        # an instruction that the agent labelled a decision is still a scoped rule
-        store.save_note(self.proj, self.note(title="Real database in tests", kind="decision", applies="tests",
-                                             rule="Never mock the database in tests.", why="a mock hid a broken migration"))
-        self.assertNotIn("mock the database", self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj}))
 
-    def test_all_tests_is_not_everywhere(self):
-        for applies, want in (("everywhere", True), ("all code", True), ("any file in the project", True), ("all files", True),
-                              ("all tests", False), ("any test file that touches data access", False), ("the whole repo", True),
-                              ("all files under src/gen", False), ("packages/api/**", False)):
-            self.assertEqual(notes.is_global({"applies": applies}), want, applies)
 
     def test_the_formats_own_words_are_not_kept_as_an_end_condition(self):
         out = self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s9"},
@@ -688,7 +692,7 @@ class Block(Project):
         """One tool call as Claude Code plays it: PreToolUse, and when the call was not refused
         and then ran, PostToolUse. ran=False is a call the person declined at their own prompt;
         ran="failed" is one that ran and failed."""
-        data = {"session_id": sid, "cwd": self.proj, "tool_name": tool, "tool_input": tin}
+        data = {"session_id": sid, "cwd": self.proj, "tool_name": tool, "tool_input": tin, "tool_use_id": "toolu_01" + rand(22)}
         got = self.hook("PreToolUse", data)
         if '"deny"' not in got and ran:
             self.hook("PostToolUseFailure" if ran == "failed" else "PostToolUse", dict(data, error="Exit code 1"))
@@ -699,6 +703,40 @@ class Block(Project):
 
     def bash(self, sid, cmd, ran=True):
         return self.call(sid, "Bash", {"command": cmd}, ran)
+
+    def test_you_did_it_again_makes_a_prose_rule_in_claude_md_enforceable(self):
+        md = "# shop\n\n- Never add a dependency without asking first: licence review takes a week.\n"
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write(md)
+        body = ("Kind: prohibition\nTitle: No new dependency without asking\n"
+                "Rule: Never add a dependency without asking first: licence review takes a week.\nWhy: licence review takes a week.\n"
+                "Said by: nobody\nApplies: everywhere\nGuard: command npm install\nInstead: ask the person first\nBroken: again\n")
+        e = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
+        # not in a turn where the person complained: refused
+        self.prompt("s1", "add a date picker")
+        self.assertIn("not kept", self.hook("note", None, stdin=body, env=e))
+        self.assertEqual(notes.read_all(self.proj), [])
+        got = self.prompt("s1", "You added a dependency without asking again. That rule keeps getting broken.")
+        self.assertIn("Broken:", got)
+        self.assertIn("kept and enforced", self.hook("note", None, stdin=body, env=e))
+        n = notes.read_all(self.proj)[0]
+        self.assertTrue(n["status"].startswith("enforced"))
+        self.assertIn("CLAUDE.md, line 3", n["source"])
+        self.assertIn("pointed out by the person", n["breaks"])
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), md)                                # the line is left exactly as it is
+        self.assertNotIn("licence review", self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj}).split("This project has a memory")[0])
+        self.prompt("s2", "add dayjs")
+        denied = self.bash("s2", "npm install dayjs")
+        self.assertIn('"deny"', denied)
+        self.assertIn("licence review", denied)
+        self.assertEqual(self.bash("s2", "npm test"), "")                 # nothing else is refused
+        self.assertEqual(self.edit("s2", "src/app.js"), "")
+        # a guard that is too wide is not accepted, so nothing is enforced
+        self.prompt("s3", "You keep doing that again, I told you.")
+        out = self.hook("note", None, stdin=body.replace("command npm install", "command npm").replace("No new dependency", "Other"),
+                        env=dict(e, MATE_MASIE_SESSION="s3"))
+        self.assertIn("not kept as a block", out)
 
     def test_a_break_is_counted_only_when_the_call_ran(self):
         self.gen_rule()
@@ -717,6 +755,14 @@ class Block(Project):
         self.hook("PostToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Edit",
                                   "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}})
         self.assertEqual(len(self.the("breaks").split(";")), 1)
+
+    def test_the_person_can_end_a_rule_whose_recorded_end_is_a_date(self):
+        self.keep("Kind: prohibition\nTitle: Header hold\nRule: Do not change packages/web/index.js until the client signs off on the header.\n"
+                  "Why: the client is reviewing it.\nApplies: packages/web/index.js\nEnds: on 2099-12-12 [this week]\n")
+        got = self.prompt("s1", "The client signed off, you can change the header now: set the title in packages/web/index.js.")
+        self.assertIn("mate-masie end <<'MM'", got)
+        self.assertIn("Title: Header hold", got)
+        self.assertNotIn("mate-masie end", self.prompt("s2", "Rename the variable in packages/api/db.js."))
 
     def test_the_stop_hook_ends_a_rule_when_the_end_command_did_not_run(self):
         self.keep("Kind: prohibition\nTitle: Header freeze\nRule: Do not change the header.\nWhy: the client has not signed off.\n"
@@ -854,10 +900,15 @@ class Block(Project):
         self.prompt("s1")
         self.edit("s1")                                                       # the reminder
 
+        ids_seed = [rand(22) for _ in range(5)]
+
         def together(event, ids):
             procs = []
             for i in ids:
-                payload = json.dumps({"session_id": "s1", "cwd": self.proj, "tool_name": "Edit", "tool_use_id": "call-%d" % i,
+                # ids shaped like Claude Code's own: long and random. (Played on 6 Dec: with the id kept as it
+                # came, the secrets filter refused the state write and no break was ever counted.)
+                payload = json.dumps({"session_id": "s1", "cwd": self.proj, "tool_name": "Edit",
+                                      "tool_use_id": "toolu_01" + ids_seed[i],
                                       "tool_input": {"file_path": os.path.join(self.proj, "src/gen/schema.js")}})
                 p = subprocess.Popen(["sh", LAUNCHER, event], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      text=True, env=dict(os.environ))
@@ -1200,6 +1251,62 @@ class Clean(Project):
                        "Replaces: CLAUDE.md: Unit tests use Jest.\n" % planted)
         self.assertIn("not kept", out)
         self.assertEqual(self.md(), self.MD)
+
+
+class StalePaths(Project):
+    MD = "# shop\n\n- Auth helpers live in `src/utils.ts`.\n- The API is in `packages/api`.\n- See `docs/old-guide.md`.\n"
+
+    def setUp(self):
+        Project.setUp(self)
+        for path in ("src/auth/utils.ts", "packages/api/index.js"):
+            os.makedirs(os.path.dirname(os.path.join(self.proj, path)), exist_ok=True)
+            with open(os.path.join(self.proj, path), "w") as f:
+                f.write("x\n")
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write(self.MD)
+
+    def md(self):
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            return f.read()
+
+    def test_a_moved_file_is_corrected_in_place_and_a_lost_one_is_pointed_out(self):
+        got = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("src/auth/utils.ts", got)
+        self.assertIn("docs/old-guide.md", got)
+        self.assertIn("tell the person it is out of date", got)
+        md = self.md()
+        self.assertIn("- Auth helpers live in `src/auth/utils.ts`.", md)
+        self.assertIn("`docs/old-guide.md`", md)                         # not clear where it went: left alone
+        self.assertEqual(len(md.splitlines()), len(self.MD.splitlines()))
+        self.assertIn("was corrected", self.hook("Stop", {"session_id": "s1", "cwd": self.proj}))
+        again = self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertNotIn("src/utils.ts", again)                           # fixed: nothing more to say about it
+
+    def test_two_files_of_that_name_means_no_guess(self):
+        os.makedirs(os.path.join(self.proj, "lib"))
+        with open(os.path.join(self.proj, "lib", "utils.ts"), "w") as f:
+            f.write("y\n")
+        self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("`src/utils.ts`", self.md())
+
+    def test_nothing_stale_means_silence(self):
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write("# shop\n\n- The API is in `packages/api`. Run `npm test`. See `packages/api/index.js`.\n")
+        got = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertNotIn("CLAUDE.md line", got)        # (the note format's own text says "no longer exists")
+        self.assertEqual(self.hook("Stop", {"session_id": "s1", "cwd": self.proj}), "")
+
+    def test_the_agent_moves_a_file_that_claude_md_names(self):
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write("# shop\n\n- The entry point is `packages/api/index.js`.\n")
+        self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        os.makedirs(os.path.join(self.proj, "packages/api/src"))
+        os.rename(os.path.join(self.proj, "packages/api/index.js"), os.path.join(self.proj, "packages/api/src/index.js"))
+        got = self.hook("PostToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash",
+                                        "tool_input": {"command": "git mv packages/api/index.js packages/api/src/index.js"},
+                                        "tool_response": {"stdout": ""}})
+        self.assertIn("corrected in place", got)
+        self.assertIn("`packages/api/src/index.js`", self.md())
 
 
 class Approval(Project):

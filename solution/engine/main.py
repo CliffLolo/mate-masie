@@ -63,9 +63,12 @@ CAPTURE = (
     "often stated before the code, the package file or the configuration reflects it. If the project seems to "
     "contradict it, record it anyway and mention the mismatch in your reply.\n"
     "For a time limit, work out the date (the person's \"until Friday\" becomes \"on\" that Friday's date) and "
-    "keep their words after it in brackets. Applies is \"everywhere\" unless the person said the rule holds only in "
-    "some place or for some kind of file; then put that folder or file pattern there. The file you happen to be "
-    "working on is not a scope, and a decision (a choice between options) applies everywhere.\n"
+    "keep their words after it in brackets. The end condition is what follows the person's \"until\": in \"until the "
+    "client signs off, they are reviewing it this week\" it is the sign-off, not the week. Applies is \"everywhere\" unless the person said the rule holds only in "
+    "some place, for some kind of file or for some kind of task; then put that there. A rule the person words as "
+    "\"in tests …\", \"in migrations …\", \"in the API handlers …\" is such a rule: Applies is \"tests\", "
+    "\"migrations\", that folder, never \"everywhere\". The file you happen to be working on is not a scope, and a "
+    "decision (a choice between options) applies everywhere.\n"
     "When the person says a kept rule is over or its condition has happened, that is not a new item: the rule is "
     "ended with `mate-masie end` (you will be shown how when it applies). When the person changes their mind about "
     "something already kept, or what they say makes a line of CLAUDE.md outdated, record the new item with a Replaces "
@@ -85,6 +88,24 @@ def out(obj):
 
 def context(event, text):
     out({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}})
+
+
+def no_name(proj):
+    """What is written for who said it when no name is known: what is known, and why
+    nothing more is. A statement, not a gap."""
+    try:
+        inside = subprocess.run(["git", "-C", proj, "rev-parse", "--is-inside-work-tree"], capture_output=True, text=True, timeout=2)
+        repo = inside.returncode == 0
+        raw = subprocess.run(["git", "-C", proj, "config", "user.name"], capture_output=True, text=True, timeout=2).stdout.strip() if repo else ""
+    except (OSError, subprocess.SubprocessError):
+        repo, raw = False, ""
+    if not repo:
+        why = "this folder is not a git repository, so there is no name to take from git"
+    elif not raw:
+        why = "git has no user.name set for this project"
+    else:
+        why = "git's user.name here is a machine default, not a person's name"
+    return "the person working in this session; they gave no name in their message, and %s" % why
 
 
 def git_name(proj):
@@ -133,9 +154,6 @@ def sweep(proj, st=None, only=None):
     return told
 
 
-INSTRUCTS = re.compile(r"(?i)\b(?:never|always|do\s+not|don'?t|must(?:\s+not|n'?t)?|should(?:\s+not|n'?t)?|may\s+not|only\s+\w+\s+when)\b")
-
-
 def split(proj):
     """Active items in three groups: told in full at session start, listed by
     title at session start, and scoped (told only where they apply)."""
@@ -144,9 +162,7 @@ def split(proj):
     # A decision (a choice and its reason) is told at session start even when its note names a place:
     # it is something to know, not an instruction to apply, and a later question about it need not
     # use any of its words. Scoped rules and prohibitions stay silent outside their place.
-    # An item the agent labelled a decision but whose words are an instruction ("never mock the database
-    # in tests") is a rule, and stays scoped: seen in play, it leaked into an unrelated session.
-    told = lambda n: notes.is_global(n) or (notes.kind_of(n) == "decision" and not INSTRUCTS.search(n.get("rule", "")))
+    told = lambda n: notes.is_global(n) or notes.kind_of(n) == "decision"
     everywhere = [n for n in active if told(n) and "CLAUDE.md" not in n.get("written to", "")]
     return everywhere[:FULL_IN_DIGEST], everywhere[FULL_IN_DIGEST:], [n for n in active if not told(n)]
 
@@ -218,6 +234,37 @@ def bash_denied(proj):
     return False
 
 
+def stale_instructions(proj, sid, st):
+    """Paths named in CLAUDE.md that are gone. A file that has plainly moved (one file of that
+    name exists elsewhere) is corrected in place; anything else is only pointed out. Each is
+    told once per session. Returns lines for the model."""
+    told = []
+    try:
+        found = instructions.stale_paths(proj)
+    except OSError:
+        return told
+    for number, old, new in found:
+        key = "stale:%s" % old
+        if not unseen(proj, sid, [{"path": key}]):
+            continue
+        if new:
+            try:
+                before = instructions.correct_path(proj, number, old, new, st)
+            except store.Refused:
+                before = None
+            if before:
+                told.append("mate-masie: CLAUDE.md line %d named `%s`, which no longer exists; the file is now at `%s`, and "
+                            "the line was corrected in place. Use the new path." % (number, old, new))
+                with state.session(proj, sid) as live:
+                    live.setdefault("announce", []).append(
+                        "mate-masie: CLAUDE.md line %d named `%s`, which has moved to `%s`; the path on that line was "
+                        "corrected. It read: \"%s\"" % (number, old, new, before))
+                continue
+        told.append("mate-masie: CLAUDE.md line %d names `%s`, which no longer exists in this project, and it is not clear "
+                    "where it went. Do not rely on that line; tell the person it is out of date." % (number, old))
+    return told
+
+
 def session_start(data):
     proj = paths.project_dir(data)
     state.prune(proj)
@@ -229,7 +276,7 @@ def session_start(data):
             st["exempt"] = sorted(credential.fingerprint(v, st["exempt_salt"]) for v in secretfilter.exempt_values(proj))
     st = state.load(proj, data.get("session_id"))
     store.rescan(proj, st)
-    changed = sweep(proj, st)
+    changed = sweep(proj, st) + stale_instructions(proj, data.get("session_id"), st)
     day = expiry.today()
     parts = [p for p in ("\n".join(["mate-masie, since the last session:"] + changed) if changed else "",
                          digest(proj),
@@ -251,6 +298,7 @@ def user_prompt(data):
         st["flagged_wide"] = flags.flagged_wide(prompt)
         st["lift"] = flags.lift_request(prompt)
         st["lift_for"] = []
+        st["complaint"] = bool(flags.complaint(prompt) and re.search(r"(?i)\byou\b", prompt))
         st["pending"] = []          # calls let through last turn that never reported back did not run
         st["no_quote"] = credential.mentions(prompt)
         if values:
@@ -275,8 +323,13 @@ def user_prompt(data):
                 parts.append("mate-masie: the person's message appears to allow, in this turn, what this rule forbids: "
                              "\"%s\". It will not be refused in this turn. It still holds afterwards." % n.get("rule", ""))
         # The person may be saying that a condition written in their own words is now met.
+        # ... or that a rule is over although its recorded end is a date or a check that has not come
+        # yet. (Played: the agent wrote "Ends: on 2026-12-12 [this week]" for "until the client signs
+        # off: they are reviewing it this week"; when the person then said the client had signed off,
+        # the agent was not shown how to end the rule and said so.)
         maybe = [n for n in full + titled + scoped
-                 if expiry.met(proj, n)[0] is None and (notes.named_in(n, prompt) or shares_words(n.get("ends", ""), prompt))]
+                 if (expiry.met(proj, n)[0] is None and (notes.named_in(n, prompt) or shares_words(n.get("ends", ""), prompt)))
+                 or (notes.named_in(n, prompt) and shares_words(n.get("rule", "") + " " + n.get("ends", ""), prompt))]
         for n in maybe[:3]:
             command = END_FORMAT.replace("<the item's title, as in its note>", n.get("title", ""))
             if shares_words(n.get("ends", ""), prompt):
@@ -287,6 +340,16 @@ def user_prompt(data):
                 parts.append("mate-masie: the person may be saying that this kept rule no longer holds: \"%s\" Ends: %s. "
                              "If that is what they mean, end it by running exactly:\n%s\nIf they mean only this once, do "
                              "not end it; if unsure, ask them." % (n.get("rule", ""), n.get("ends", ""), command))
+    if flags.complaint(prompt) and re.search(r"(?i)\byou\b", prompt):
+        parts.append(
+            "mate-masie: the person appears to say that a rule was broken, again. If it is a rule written in CLAUDE.md "
+            "or kept in the memory, and what broke it was a command or a change to a file, make it enforceable now by "
+            "running exactly this (before other work):\nmate-masie note <<'MM'\nKind: prohibition\nTitle: <a few words>\n"
+            "Rule: <the rule, copied exactly from its line in CLAUDE.md or from its note>\nWhy: <its reason, from that line "
+            "or note>\nSaid by: nobody\nApplies: everywhere\nGuard: <the narrowest pattern that matches what broke it: "
+            "path GLOB | command WORDS [with FLAG]>\nInstead: <what to do instead>\nBroken: <the person's words for it, "
+            "short>\nMM\nIf nothing a command or file change could match broke it, do not run this; tell the person it "
+            "cannot be enforced by a check. Do not change the line in CLAUDE.md.")
     if values:
         parts.append("mate-masie: this message states a password or similar value. Use it for the task if needed, but "
                      "never write it into a note, an instruction file or the memory: record where it lives and what it is for.")
@@ -448,11 +511,11 @@ def watch(data, proj, tool, tin):
                 live["lifted_turn"] = [hit["path"], turn]
         return True
     if hit.get("status", "").startswith("enforced"):
-        deny("mate-masie: refused, and it will be refused again. This rule was broken %s after reminders, so the action "
-             "is blocked. %s\nBreaks: %s.\nYou cannot lift this yourself and must not work around it by another route. "
+        deny("mate-masie: refused, and it will be refused again. This rule is blocked (%s). %s\nBreaks: %s.\n"
+             "You cannot lift this yourself and must not work around it by another route. "
              "Tell the person what you were about to do and why. They lift it by saying so in a message (\"you can do "
              "this once\", or that the rule is over)." % (
-                 "%d times" % len(breaks_of(hit)), describe(hit, proj), hit.get("breaks", "")))
+                 hit.get("status", "enforced"), describe(hit, proj), hit.get("breaks", "")))
         return True
     with state.session(proj, sid) as live:
         reminded = live.setdefault("reminded", {})
@@ -471,7 +534,7 @@ def watch(data, proj, tool, tin):
     # runs: the person may still say no at their own prompt, or the command may fail. So it is
     # held as pending and counted by `settle` when PostToolUse reports that the call ran.
     with state.session(proj, sid) as live:
-        live.setdefault("pending", []).append({"id": str(data.get("tool_use_id") or ""), "h": call_hash(tool, tin),
+        live.setdefault("pending", []).append({"id": id_hash(data.get("tool_use_id")), "h": call_hash(tool, tin),
                                                "path": hit["path"], "label": label})
     return True
 
@@ -481,6 +544,13 @@ def call_hash(tool, tin):
     return hashlib.sha256((str(tool) + json.dumps(tin, sort_keys=True, default=str)).encode("utf-8")).hexdigest()[:16]
 
 
+def id_hash(tool_use_id):
+    """A call's id as it may be kept in session state. Claude Code's own id is a long random
+    string, which the secrets filter rightly refuses to write anywhere; a short hash of it is kept."""
+    import hashlib
+    return hashlib.sha256(str(tool_use_id).encode("utf-8")).hexdigest()[:16] if tool_use_id else ""
+
+
 def settle(data, ran):
     """A tool call has finished. If it was let through after a reminder, count the break
     now when it ran, or drop it when it failed. Returns nothing; the count is on the note."""
@@ -488,7 +558,7 @@ def settle(data, ran):
     st = state.load(proj, sid)
     if not st.get("pending"):
         return
-    want_id, want_h = str(data.get("tool_use_id") or ""), call_hash(data.get("tool_name"), data.get("tool_input") or {})
+    want_id, want_h = id_hash(data.get("tool_use_id")), call_hash(data.get("tool_name"), data.get("tool_input") or {})
     with state.session(proj, sid) as live:
         waiting = live.get("pending") or []
         found = next((p for p in waiting if want_id and p.get("id") == want_id), None) or \
@@ -605,6 +675,11 @@ def post_ok(data):
     sig, kind = lessons.signature(cmd), lessons.kind(cmd)
     if not sig:
         return
+    if re.search(r"(?:^|[\s;&|(])(?:git\s+mv|mv|git\s+rm|rm)\s", cmd):
+        moved = stale_instructions(proj, sid, state.load(proj, sid))
+        if moved:
+            out({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n".join(moved)}})
+            return
     resp = data.get("tool_response")
     text = " ".join(str(resp.get(k) or "") for k in ("stdout", "stderr")) if isinstance(resp, dict) else str(resp or "")
     if re.search(r"[|;]|\|\|", cmd) and lessons.WRONG_COMMAND.search(text[:4000]):
@@ -741,7 +816,7 @@ def fallback(data, proj, sid, st, refused=False):
         return head + "; " + error + ". Nothing was kept."
     if not item:
         return head + " and found nothing to keep."
-    note = extractor.to_note(item, prompt, sid, st.get("turn", "?"), git_name(proj))
+    note = extractor.to_note(item, prompt, sid, st.get("turn", "?"), git_name(proj) or no_name(proj))
     try:
         rel = store.save_note(proj, note, st)
     except store.Refused as why:
@@ -769,7 +844,7 @@ def note_cli():
     if not said or said.lower().strip(" .\"'<>") in ("the person in the session", "the person", "the user", "user",
                                                     "not given", "nobody", "none", "no one", "leave out", "left out",
                                                     "n/a", "unknown", "not named", "me", "i"):
-        said = who or "the person in the session"
+        said = who or no_name(proj)
     note = {
         "title": fields.get("title") or fields["rule"][:60],
         "kind": (fields.get("kind") or "decision").split("|")[0].strip().lower(),
@@ -799,6 +874,60 @@ def note_cli():
                              "run the command again with a narrower Guard line if one fits." % why)
     note["checked"] = expiry.checked_line(proj, note)
     first = not os.path.isdir(paths.memory_dir(proj))
+
+    # ---- "you did it again": a rule the person says was broken becomes enforceable
+    broken = notes.one_line(fields.get("broken"))
+    if broken and not broken.startswith("<"):
+        if not st.get("complaint"):
+            print("not kept: a Broken line is accepted only in a turn in which the person's own message says a rule was "
+                  "broken. Tell the person instead.")
+            return
+        if not note.get("guard"):
+            print("not kept as a block: no guard was accepted%s Tell the person this rule cannot be enforced by a check."
+                  % (guard_problem or "."))
+            return
+        today = expiry.today().isoformat()
+        entry = "%s %s, pointed out by the person (\"%s\")" % (today, note["guard"], broken[:80].strip("\"'"))
+        target = next((n for n in notes.read_all(proj) if notes.is_active(n)
+                       and (n.get("guard", "").strip().lower() == note["guard"].strip().lower() or instructions.same_subject(n, note))), None)
+        if target:
+            def add(n):
+                n["breaks"] = "; ".join(breaks_of(n) + [entry])
+                n["guard"] = n.get("guard") or note["guard"]
+                if not n.get("status", "").startswith("enforced"):
+                    n["status"] = "enforced since %s, after the person said it was broken again" % today
+            try:
+                done = store.change_note(proj, target["path"], add, st)
+            except store.Refused as why:
+                print("not kept: it contained what looks like %s." % why)
+                return
+            rel = done["path"]
+        else:
+            lines = instructions.read(proj) or []
+            at = [i for i, line in enumerate(lines) if instructions._norm(line) == instructions._norm(note["rule"])
+                  or (len(instructions._norm(note["rule"])) > 12 and instructions._norm(line).startswith(instructions._norm(note["rule"])))]
+            if len(at) == 1:
+                note["said by"] = "written by hand in CLAUDE.md"
+                note["source"] = ("CLAUDE.md, line %d, written by hand; made enforceable in session %s when the person said it "
+                                  "was broken again" % (at[0] + 1, session_id or "unknown"))
+                note["written to"] = "CLAUDE.md, line %d (left as it is)" % (at[0] + 1)
+            note["kind"] = "prohibition"
+            note["breaks"] = entry
+            note["status"] = "enforced since %s, after the person said it was broken again" % today
+            try:
+                rel = store.save_note(proj, note, st)
+            except store.Refused as why:
+                print("not kept: it contained what looks like %s." % why)
+                return
+        if session_id:
+            with state.session(proj, session_id) as live:
+                live["noted_this_turn"] = int(live.get("noted_this_turn", 0)) + 1
+                live.setdefault("announce", []).append(
+                    "mate-masie: \"%s\" is now enforced: %s will be refused until the rule ends or you say otherwise. (%s)"
+                    % (note["rule"], note["guard"], rel))
+        print("kept and enforced: %s. From now on %s is refused. CLAUDE.md was not changed. Tell the person in one sentence."
+              % (rel, note["guard"]))
+        return
 
     # ---- one home per subject: replace, do not add beside
     replaces = notes.one_line(fields.get("replaces"))
