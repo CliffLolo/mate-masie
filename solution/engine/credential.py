@@ -235,7 +235,8 @@ def states_value(text):
 
 
 def mentions(prompt):
-    """True when the prompt talks about a credential at all. No verbatim quote is kept from such a turn."""
+    """True when the prompt talks about a credential at all. (The person's own words are never
+    kept verbatim, in this or any other turn: a note holds the agent's restatement only.)"""
     return MENTION.search(prompt) is not None
 
 

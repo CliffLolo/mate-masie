@@ -61,7 +61,7 @@ A kept secret is the one thing that must not happen, so there is one write funct
 
 The plugin makes **one kind of model call and no other network call**: when a turn looked like a decision and Claude recorded nothing, or its note command was not allowed to run, the Stop hook asks a small model (`claude -p --model haiku`, no tools, hooks off) to read your last message. It runs at most once per turn, never on a tool call, with a 20-second limit, and says so on screen each time.
 
-Measured on the nine-session project: **it ran on 1 of 10 turns and added 2.5 to 3.0 seconds**, on an unrelated request, and kept nothing. Switch it off with `MATE_MASIE_EXTRACTOR=off` or `{"extractor": false}` in `.claude/mate-masie.json`.
+Measured on the nine-session project: **it ran on 1 of 10 turns and added 2.3 to 3.0 seconds** (four runs), on an unrelated request, and kept nothing. Switch it off with `MATE_MASIE_EXTRACTOR=off` or `{"extractor": false}` in `.claude/mate-masie.json`.
 
 ## With a teammate
 
@@ -69,19 +69,20 @@ Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with i
 
 ## Known limits
 
-- **No model session has been run on Linux or with a marketplace-installed copy.** The engine's 114 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash); every played scenario ran on macOS with `--plugin-dir`.
+- **No model session has been run on Linux or with a marketplace-installed copy.** The engine's 116 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash); every played scenario ran on macOS with `--plugin-dir`.
 - A project whose default password is its own name (`POSTGRES_PASSWORD=ledger` in a project called ledger) cannot have that word in a note.
 - In a project whose settings **deny every shell command**, Claude cannot record, so the small model reads each message that looks like a decision; and a rule that ends only on your word ("until the client signs off") **cannot be ended** there except by editing the note.
 - When the end command is refused by project settings and the plugin ends the rule itself, **Claude's reply may still say it could not record the ending**; the line under the reply ("Stop says: mate-masie ended …") is the true one.
 - A refusal is shown in red as a hook error, whatever its text says.
-- A rule is only blocked if a command or path pattern can match it. A rule about tone or design is kept and told, never enforced.
+- A rule is only blocked if a command or path pattern can match it. A rule about tone or design, or "never deploy on a Friday", is kept and told, never enforced; its note says so on an `Enforcement:` line.
+- The person's own words are not kept: a note holds Claude's restatement of the rule and the reason, so a reader cannot compare it with what was typed.
 - Missed by the typed-password check: a plain dictionary word outside the usual phrasings, a credential named in another language, one split across two messages.
 - A rule recorded with the wrong scope is delivered in the wrong places. In ten tries of one scenario the agent scoped a rule "everywhere" twice before the instruction was changed, and ten of ten after.
 - Lessons are learned from shell commands only, and only when the failure says the command itself is wrong here; for a real failure Claude is asked to judge.
 
 ## Tests
 
-- `python3 tests/engine/test_engine.py`: 114 tests, no model.
+- `python3 tests/engine/test_engine.py`: 116 tests, no model.
 - `./tests/run`: 50 scenarios played headless as real sessions in a fresh fixture, each checked by code, each ending with a search for planted secret values, and each shown to fail without the plugin (or marked where it does not).
 - `./tests/interactive.py`: the same scenarios in a real interactive session through a pseudo-terminal, default permission mode, permission prompts answered. This is how the final round runs.
 

@@ -142,6 +142,28 @@ def guard_for(sig):
     return text if not any(w.startswith("-") for w in sig.split()[1:]) else ""
 
 
+# The words a lesson is recalled by: the task, said the ways a person says it, and the two
+# commands whole. Never the single words of a command: "node", "npm" and "test" are in a
+# large share of the prompts of any Node project, and the lesson would be told on all of them.
+TASK_WORDS = {
+    "running the tests": ["run the tests", "running the tests", "run tests", "test suite", "tests pass", "tests fail"],
+    "installing dependencies": ["install dependencies", "installing dependencies", "install the packages", "add a dependency"],
+    "building": ["build the project", "run the build", "building the project"],
+    "linting or formatting": ["run the linter", "lint the code", "format the code", "type check"],
+    "running migrations": ["run the migrations", "run a migration", "migrate the database"],
+    "starting the app": ["start the app", "start the server", "run the app", "dev server"],
+}
+
+
+def triggers_for(fail, works):
+    out = list(TASK_WORDS.get(fail.get("kind", ""), []))
+    for command in (fail.get("sig", ""), works):
+        command = command.strip()
+        if " " in command and command not in out:        # a whole command, never one bare word of it
+            out.append(command)
+    return out
+
+
 def make(fail, works, today, session_id, why=None):
     """The lesson as a note, written by code from the two facts."""
     title = "%s: %s fails here" % (fail["kind"].capitalize(), fail["sig"])
@@ -154,7 +176,7 @@ def make(fail, works, today, session_id, why=None):
             "said on": today,
             "source": "session %s; a command result showed it: `%s` failed and `%s` then succeeded; recorded by mate-masie, "
                       "no output text kept" % (session_id or "unknown", fail["sig"], works),
-            "applies": "everywhere", "triggers": ", ".join(sorted(set(fail["sig"].split() + works.split()[:2]))),
+            "applies": "everywhere", "triggers": ", ".join(triggers_for(fail, works)),
             "ends": "when `%s` works again (it is retried once per session; a success retires this lesson)" % fail["sig"],
             "status": "active", "instead": "run `%s`" % works}
     g = guard_for(fail["sig"])

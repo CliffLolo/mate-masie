@@ -15,7 +15,7 @@ import re
 import paths
 
 LABELS = ["Kind", "Rule", "Why", "Said by", "Said on", "Recorded by", "Source", "Applies", "Triggers",
-          "Ends", "Status", "Guard", "Instead", "Breaks", "Lifted", "Replaces", "Checked", "Written to"]
+          "Ends", "Status", "Guard", "Enforcement", "Instead", "Breaks", "Lifted", "Replaces", "Checked", "Written to"]
 KINDS = {"decision": "decisions", "rule": "rules", "prohibition": "rules", "lesson": "lessons"}
 LINE = re.compile(r"^- ([A-Z][A-Za-z ]{1,20}): (.*)$")
 

@@ -1,6 +1,6 @@
 # What the plugin kept in one played project
 
-Real output, not written by hand. `tests/interactive.py --only L.1` played nine interactive Claude Code sessions (default model, default permission mode, every permission prompt answered yes) on a small fixture project on 6 Dec 2026. All 15 checks passed; the search for the planted token found nothing.
+Real output, not written by hand. `tests/interactive.py --only L.1` played nine interactive Claude Code sessions (default model, default permission mode, every permission prompt answered yes) on a small fixture project on 6 Dec 2026. All 15 checks passed; the search for the planted token found nothing. (Replaced late on 6 Dec with a fresh run, after three corrections to how notes are written.)
 
 - `CLAUDE.before.md` and `CLAUDE.after.md`: the project's `CLAUDE.md` at the start and at the end. Same number of lines; two were replaced in place (the test command that did not exist, and "Unit tests use Jest.").
 - `memory/`: the whole `.claude/memory/` folder as it stood at the end: the index and six notes.

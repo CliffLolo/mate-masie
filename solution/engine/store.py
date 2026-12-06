@@ -71,12 +71,29 @@ def exempt_test(st):
     return lambda value: credential.fingerprint(value, salt) in hashes
 
 
+NOT_ENFORCED = ("none: no command or file change can be matched to this rule, so it is told where it applies but can "
+                "never be refused or blocked by the plugin")
+
+
+def state_enforcement(note):
+    """A prohibition that nothing can watch says so on the note, in words, so that nobody reading
+    it takes "Status: active" to mean it is guarded. With a guard, or a place a guard is made
+    from, the line is not needed and is removed."""
+    import guard
+    forbids = notes.kind_of(note) == "prohibition" or guard.is_prohibition(note)
+    if forbids and notes.is_active(note) and not guard.of(note):
+        note["enforcement"] = NOT_ENFORCED
+    else:
+        note.pop("enforcement", None)
+
+
 def save_note(proj, note, st=None):
     """Keep one note and rebuild the index. `st` is the session's state: it carries the
     fingerprints of typed passwords and the values found harmless at session start.
     Returns the note's path, relative to the project."""
     st = st or {}
     rel = notes.path_for(note)
+    state_enforcement(note)
     text = notes.render(note)
     if credential.states_value(text):
         raise Refused("a statement of a password or key (say where it lives, not what it is)")
@@ -99,6 +116,7 @@ def change_note(proj, rel, change, st=None):
         if note is None:
             return None
         change(note)
+        state_enforcement(note)
         checked_write(os.path.join(proj, rel), notes.render(note), proj, st.get("prints"), st.get("salt"), values)
         rebuild_index(proj, values)
     note["path"] = rel

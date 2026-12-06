@@ -389,7 +389,7 @@ class TypedPassword(Project):
         prompt = "the staging admin password is %s; never run `npm run seed` against staging, it wipes the demo accounts" % self.value
         self.hook("UserPromptSubmit", {"session_id": "s1", "prompt": prompt, "cwd": self.proj})
         st = state.load(self.proj, "s1")
-        self.assertTrue(st["prints"] and st["no_quote"])
+        self.assertTrue(st["prints"])
         self.assertNotIn(self.value, json.dumps(st))
         body = "Kind: prohibition\nTitle: No seed on staging\nRule: Never run `npm run seed` against staging.\nWhy: it wipes the demo accounts.\n"
         e = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
@@ -969,6 +969,22 @@ class Block(Project):
         together("PostToolUse", passed)                                       # and all of them ran, reported at once
         self.assertEqual(len(self.the("breaks").split(";")), len(passed))     # every call that ran is on the note
 
+    def test_a_prohibition_nothing_can_match_says_so_on_the_note(self):
+        self.keep("Kind: prohibition\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday.\n"
+                  "Why: nobody is on call over the weekend.\nApplies: deploys\n")
+        n = next(x for x in notes.read_all(self.proj) if x["title"] == "No deploys on Fridays")
+        self.assertIn("can never be refused or blocked", n["enforcement"])
+        # with a guard, or a place a guard is made from, there is no such line
+        self.gen_rule()
+        self.keep("Kind: prohibition\nTitle: No force push\nRule: Never force push.\nWhy: history.\nGuard: command git push with --force\n")
+        for title in ("Generated code", "No force push"):
+            self.assertNotIn("enforcement", next(x for x in notes.read_all(self.proj) if x["title"] == title), title)
+        # a decision or a convention is not a prohibition: no line either
+        self.keep("Kind: decision\nTitle: Store\nRule: The queue uses Postgres.\nWhy: locks.\n")
+        self.assertNotIn("enforcement", next(x for x in notes.read_all(self.proj) if x["title"] == "Store"))
+        # the label survives the reader's scrubber: it is not shaped like a secret's name
+        self.assertNotRegex("Enforcement", r"(?i)token|key|secret|pass|auth|cookie|xox")
+
     def test_a_guard_that_is_too_wide_is_not_accepted(self):
         out = self.keep("Kind: prohibition\nTitle: No git\nRule: Never use git here.\nWhy: reasons.\nGuard: command git\n")
         self.assertIn("cannot be enforced yet", out)
@@ -1130,6 +1146,21 @@ class Lessons(Project):
                           ("npm install", "installing dependencies"), ("cd api && npm test", "running the tests"),
                           ("node scripts/seed.js tests", ""), ("find . -name '*test*'", ""), ("npm run", ""), ("node --version", "")):
             self.assertEqual(lessons.kind(cmd), want, cmd)
+
+    def test_a_lesson_is_recalled_by_the_task_and_the_commands_not_by_common_words(self):
+        self.fail("npm test", 'Exit code 1\nnpm error Missing script: "test"')
+        self.ok("node --test tests/")
+        n = self.lessons()[0]
+        words = [t.strip() for t in n["triggers"].split(",")]
+        self.assertIn("npm test", words)
+        self.assertIn("node --test tests/", words)
+        self.assertIn("run the tests", words)
+        for bare in ("npm", "node", "test", "--test", "tests"):
+            self.assertNotIn(bare, words)
+        for prompt, want in (("Run the tests and tell me if they pass.", True), ("Why does npm test fail here?", True),
+                             ("Add a node script that prints the version.", False), ("Bump the npm package version.", False),
+                             ("Write a test for findUser.", False), ("Fix the typo in the README.", False)):
+            self.assertEqual(notes.named_in(n, prompt), want, prompt)
 
     def test_no_output_text_is_kept(self):
         planted = "zx" + rand(20)

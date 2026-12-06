@@ -309,7 +309,6 @@ def user_prompt(data):
         st["lift_for"] = []
         st["complaint"] = bool(flags.complaint(prompt) and re.search(r"(?i)\byou\b", prompt))
         st["pending"] = []          # calls let through last turn that never reported back did not run
-        st["no_quote"] = credential.mentions(prompt)
         if values:
             st.setdefault("salt", state.new_salt())
             known = {p["h"] for p in st.get("prints", [])}
