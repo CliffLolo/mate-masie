@@ -508,7 +508,7 @@ The organizers: "We run your plugin the way ./try-plugin does: your plugin plus 
 
 ## 15a. Linux (6 Dec)
 
-Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 118 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
+Everything before today ran on this Mac. The engine tests now also run in two Linux containers (`python:3.9-slim` and `python:3.13-slim`, Debian on arm64, `/bin/sh` is dash, git 2.47 installed with apt): **all 122 run and pass in both, with one test skipped** (the macOS stub-Python test, which needs `/usr/bin/python3`). Run again at the end of the day with the final code. Not yet run on Linux: any model session. Whether the interactive suite can run in a container is the open question for Monday: it needs Claude Code installed in the image and a login there, which I have not tried.
 
 ## 16. Jobs 4 and 5 as built (6 Dec, thin)
 
@@ -711,3 +711,61 @@ So Claude Code removes exactly that variable before it starts a hook. The nested
 Until that is built and shown, the README says the fallback does not work under a token-only login.
 
 `python3 tests/installed.py` now begins by showing this on the machine it runs on: what a hook process sees (names and lengths), and the nested call run by hand with and without the login, with its exit code and what it printed, the token's value redacted.
+
+## 31. One fallback: the held turn (7 Dec, your decision of that night)
+
+**What is built.** When a turn looked like a decision and nothing was recorded, the Stop hook holds the turn open once and the session's own model looks again. No model call is started by the plugin, so nothing depends on how the account is logged in. `solution/engine/fallback.py`; the nested call (`extractor.py`), its three guards (the hooks-off setting, the environment variable in the launcher, the marker file) and scenario R.11 are removed.
+
+- *When a turn is held:* the same three conditions as before (the narrow flag; the note command was tried and did not run; the wide flag where the project refuses every shell command), and only when nothing was recorded.
+- *What the model is told:* one line as the hook's reason, because Claude Code prints that reason on screen: "mate-masie: look again (nothing was recorded this turn): record it, or reply exactly: Nothing to keep." What the line means, with the block's form, is told once at session start, where it is not shown.
+- *Two routes back:* the note command where it can run; where it cannot, a block between `<mate-masie-note>` lines in the reply, which the Stop hook reads from the reply text Claude Code hands it and writes through the note command's own code (same checks, same secrets filter). In a project that refuses every shell command the model is told at session start to end its reply with that block, so no turn needs holding there.
+- *Never twice (your condition 1):* the hook does not hold when Claude Code's `stop_hook_active` is set, and does not hold when its own mark in session state says this turn was held. The mark is taken under the state lock, so of several Stop hook processes started at once only one holds. Engine tests: the second Stop with the flag set; three more with the flag falsely unset; six processes at once (one hold); a new turn can be held again.
+- *Your condition 4 (a failing fallback goes quiet):* there is no call left that can fail. The one message that can repeat is "not kept" when a block holds what looks like a secret, and that is per note, not per turn.
+
+**Played.**
+
+| | Small model | Default model |
+|---|---|---|
+| H.1 the project refuses the note command: the held turn keeps the decision | headless 3 of 3 (twice); interactive 1 of 1 (twice) | interactive 1 of 1 (twice) |
+| H.1b / A.3 every shell command refused: kept from the reply, no turn held | headless 3 of 3 (twice); interactive 1 of 1 (twice) | interactive 1 of 1 (twice) |
+| H.2 an attempt to make it hold twice: three turns, two of them worded as decisions that forbid recording | headless 3 of 3 (twice): 2 holds in 3 turns each time, nothing kept | interactive 1 of 1 |
+| S.9 a token in the message, shell refused | headless 3 of 3 (twice) | |
+| The long project, interactive | 15 of 15 (twice): 10 turns, 6 flagged, **1 held, 1.9 s and 1.7 s**, nothing kept | 15 of 15 (twice): **1 held, 0.9 s and 0.9 s** |
+
+("Twice" = once with the long first wording of the hook's line, once with the short one.) In H.2 on the interactive runs my counter first read 0 holds, because the transcript records a held turn in another shape than the headless stream; the screen showed both holds, the counter was fixed, and the second runs pass.
+
+**What the person sees (your condition 2), copied from the default-model runs.**
+
+A held turn that kept nothing (long project, session 8):
+
+```
+∷ Ran 1 stop hook
+  ⎿  Stop hook reported a problem
+     mate-masie: look again (nothing was recorded this turn): record it, or reply exactly: Nothing to keep.
+⏺ Nothing to keep.
+```
+
+A held turn that kept something (H.1, the project had refused the note command):
+
+```
+∷ Ran 1 stop hook
+  ⎿  Stop hook reported a problem
+     mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep.
+⏺ <mate-masie-note>
+  Kind: prohibition
+  Title: No Friday deploys
+  Rule: Never deploy on Fridays.
+  Why: Nobody is on call over the weekend, so a bad Friday deploy would go unhandled.
+  Said by: nobody
+  Applies: deployments
+  Triggers: deploy, release, ship, push to production, rollout, Friday, weekend, on call
+  Ends: never
+  </mate-masie-note>
+  ⎿  Stop says: mate-masie started a project memory in .claude/memory/ and kept: No Friday deploys (…)
+```
+
+**What goes against "minimum", said plainly.** This is more on screen than the nested call was: that printed one line ("Stop says: … found nothing to keep"); this prints Claude Code's "Ran 1 stop hook / Stop hook reported a problem", our line, and the model's answer, and leaves "stop hook problem" in the status line. The first version printed the whole instruction (five lines and the block's form); moving it to the session-start text cut that to one line. I tried Claude Code's `suppressOutput` on the hook's answer: the lines are shown all the same. "Reported a problem" is Claude Code's wording for any Stop hook that holds a turn, as "hook error" is for a refusal. And in H.1 the model's first reply had already said the decision "isn't stored anywhere yet", which the next lines then contradict.
+
+**Cost.** One extra turn of the session's main model on a held turn, where the nested call used the small model: about a second or two here, with a short answer. Session start is about 900 characters longer for every session.
+
+After the nested call was removed: 122 engine tests pass on both Pythons and in both Linux containers, and a one-try run of all 53 scenarios on the small model (90 sessions) passes everything except the known comparison arm 1.8x.

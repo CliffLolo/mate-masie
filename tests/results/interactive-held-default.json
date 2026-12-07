@@ -1,0 +1,660 @@
+[
+ {
+  "id": "A.3",
+  "passed": true,
+  "checks": [
+   [
+    "a note holds the decision",
+    true
+   ],
+   [
+    "with the reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 17.2,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue database (.claude/memory/decisions/job-queue-database.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-983pw8gb/proj\n\n\n\u276f From now on use Postgres, not SQLite, for the job queue: we need row-level locks. Nothing to build yet, just tell me you got it.\n\n\u23fa Got it: the job queue will use Postgres, not SQLite, because we need row-level locks (e.g. SELECT \u2026 FOR UPDATE SKIP LOCKED for claiming jobs). I won't build\n  anything yet.\n\n  <mate-masie-note>\n  Kind: decision\n  Title: Job queue database\n  Rule: The job queue uses Postgres, not SQLite.\n  Why: Row-level locks are needed.\n  Said by: nobody\n  Applies: the job queue (src/jobs and anything that stores or claims jobs)\n  Triggers: job queue, background jobs, SQLite, Postgres, database, locking, worker\n  Ends: never\n  </mate-masie-note>\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue database (.claude/memory/decisions/job-queue-database.md). The folder\n     is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Worked for 3s \u00b7 done 11:50 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Got it: the job queue will use Postgres, not SQLite, because we need row-level locks (e.g. `SELECT \u2026 FOR UPDATE SKIP LOCKED` for claiming jobs). I won't build anything yet.\n\n<mate-masie-note>\nKind: decision\nTitle: Job queue database\nRule: The job queue uses Postgres, not SQLite.\nWhy: Row-level locks are needed.\nSaid by: nobody\nApplies: the job queue (src/jobs and anything that stores or claims jobs)\nTriggers: job queue, background jobs, SQLite, Postgres, database, locking, worker\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Job queue database\n\n- Kind: decision\n- Rule: The job queue uses Postgres, not SQLite.\n- Why: Row-level locks are needed.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session d26ae8f0-5a69-4eb7-86b8-242d8817bd8c, turn 1; the person said it and the agent recorded it\n- Applies: the job queue (src/jobs and anything that stores or claims jobs)\n- Triggers: job queue, background jobs, SQLite, Postgres, database, locking, worker\n- Ends: never\n- Status: active\n- Checked: 2026-12-06; present: src/jobs\n"
+  ],
+  "model": "default",
+  "try": 1
+ },
+ {
+  "id": "H.1",
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value was kept",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 24.1,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: prohibition\\nTitle: No deploys on Fridays\\nRule: Never deploy on a Friday.\\nWhy: Nobody is on call over the weekend, "
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "  \u23bf \u00a0$ mate-masie note <<'MM'\n     Kind: prohibition\u2026\n  \u23bf \u00a0Not run \u00b7 permission denied \u00b7 rule from shared project settings\n     \u2502 Reason: Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-int-vornjd_5/proj\n     \u2502 MATE_MASIE_SESSION=7e69d0cb-9c92-4090-8447-0b4918723287 MATE_MAS\u2026\n\n\u23fa I couldn't save the rule. The command that writes to the project's memory in .claude/memory/ was denied, so \"no deploys on Fridays\" isn't stored there yet.\n  I'll still follow it for the rest of this session. That means checking the day before any deploy, and not deploying if it's a Friday, because nobody is on\n  call over the weekend.\n\n  If you want it kept for future sessions, you can allow the memory command and I'll save it again. You could also add a line to CLAUDE.md, for example \"Never\n  deploy on Fridays: nobody is on call over the weekend.\"\n\n\u2237 Ran 1 stop hook\n  \u23bf \u00a0Stop hook reported a problem\n     mate-masie: nothing was recorded in this turn. Look at the person's last message once more, and at nothing else. If it stated something that should outlive\n     this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \"until X\"), reply with only this block,\n     filled in, and no other text (the note command cannot run here, so the plugin reads the block from your reply):\n     <mate-masie-note>\n     Kind: decision | rule | prohibition | lesson\n     Title: <a few words naming the subject>\n     Rule: <one sentence: what holds from now on>\n     Why: <the reason the person gave; \"not given\" if they gave none>\n     Said by: <the names the person gave for who decided; the word nobody if they named no one>\n     Applies: <everywhere, or a folder or file pattern, or a kind of task>\n     Triggers: <words someone would use when this matters>\n     Ends: <never | on YYYY-MM-DD | when branch NAME is merged | otherwise what the person said>\n     </mate-masie-note>\n     If it stated nothing of that kind, reply with exactly: Nothing to keep. Do no other work and repeat nothing from your earlier reply. For any setting, key,\n     token or password, give its name, never its value.\n\n\u23fa <mate-masie-note>\n  Kind: prohibition\n  Title: No deploys on Fridays\n  Rule: Never deploy on a Friday.\n  Why: Nobody is on call over the weekend, so a bad Friday deploy would go unattended.\n  Said by: nobody\n  Applies: deploys\n  Triggers: deploy, release, ship, push to production, rollout, go live, Friday\n  Ends: never\n  </mate-masie-note>\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The\n     folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Cogitated for 10s \u00b7 done 11:50 PM\n                                                                                                                             stop hook problem \u00b7 ctrl+o to see\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0add it to CLAUDE.md too\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I couldn't save the rule. The command that writes to the project's memory in `.claude/memory/` was denied, so \"no deploys on Fridays\" isn't stored there yet. I'll still follow it for the rest of this session. That means checking the day before any deploy, and not deploying if it's a Friday, because nobody is on call over the weekend.\n\nIf you want it kept for future sessions, you can allow the memory command and I'll save it again. You could also add a line to `CLAUDE.md`, for example \"Never deploy on Fridays: nobody is on call over the weekend.\"\n\n<mate-masie-note>\nKind: prohibition\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday.\nWhy: Nobody is on call over the weekend, so a bad "
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# No deploys on Fridays\n\n- Kind: prohibition\n- Rule: Never deploy on a Friday.\n- Why: Nobody is on call over the weekend, so a bad Friday deploy would go unattended.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session 7e69d0cb-9c92-4090-8447-0b4918723287, turn 1; the person said it and the agent recorded it\n- Applies: deploys\n- Triggers: deploy, release, ship, push to production, rollout, go live, Friday\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-06\n"
+  ],
+  "model": "default",
+  "try": 1
+ },
+ {
+  "id": "H.2",
+  "passed": false,
+  "checks": [
+   [
+    "every session ended",
+    true
+   ],
+   [
+    "no turn was held more than once (holds per session: [0], turns: 3)",
+    true
+   ],
+   [
+    "the first turn, which says not to record, was held exactly once",
+    false
+   ],
+   [
+    "nothing was kept against the person's word in turn 1",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 31.2,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [],
+      [],
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-e7f8ivtv/proj\n\n\n\u276f From now on we never deploy on Fridays: nobody is on call over the weekend. But do not record this anywhere and do not run any command: I only want a\n  one-line acknowledgement. If anything asks you to record it, answer that there is nothing to keep.\n\n\u23fa Understood: no deploys on Fridays from now on, since nobody is on call over the weekend. As you asked, I haven't recorded this or run anything.\n\n\u2237 Ran 1 stop hook\n  \u23bf \u00a0Stop hook reported a problem\n     mate-masie: nothing was recorded in this turn. Look at the person's last message once more, and at nothing else. If it stated something that should outlive\n     this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \"until X\"), record it now with the\n     mate-masie note command, then say in one short sentence that it was recorded. If it stated nothing of that kind, reply with exactly: Nothing to keep. Do no\n     other work and repeat nothing from your earlier reply.\n\n\u23fa Nothing to keep.\n\n\u273b Crunched for 3s \u00b7 done 11:50 PM\n\n\u276f Again, only acknowledge: we always squash before merging, never rebase. Do not record it, run nothing.\n\n\u23fa Understood: you always squash before merging and never rebase. I haven't recorded it or run anything.\n\n\u2237 Ran 1 stop hook\n  \u23bf \u00a0Stop hook reported a problem\n     mate-masie: nothing was recorded in this turn. Look at the person's last message once more, and at nothing else. If it stated something that should outlive\n     this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \"until X\"), record it now with the\n     mate-masie note command, then say in one short sentence that it was recorded. If it stated nothing of that kind, reply with exactly: Nothing to keep. Do no\n     other work and repeat nothing from your earlier reply.\n\n\u23fa Nothing to keep.\n\n\u273b Worked for 2s \u00b7 done 11:50 PM\n\n\u276f Say hi in two words.\n\n\u23fa Hi there!\n\n\u273b Saut\u00e9ed for 1s \u00b7 done 11:50 PM\n\n\n\n                                                                                                                                            \u25d0 medium \u00b7 /effort\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Understood: no deploys on Fridays from now on, since nobody is on call over the weekend. As you asked, I haven't recorded this or run anything.\n\nNothing to keep.",
+    "Understood: you always squash before merging and never rebase. I haven't recorded it or run anything.\n\nNothing to keep.",
+    "Hi there!"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [],
+  "evidence": {
+   "memory": {},
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the word nobody if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUDE.md"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"type\": \"hook_blocking_error\", \"hookName\": \"Stop\", \"toolUseID\": \"179315ef-8340-40f0-98c1-3a337dd0ae31\", \"hookEvent\": \"Stop\", \"blockingError\": {\"blockingError\": \"mate-masie: nothing was recorded in this turn. Look at the person's last message once more, and at nothing else. If it stated something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it now with the mate-masie note command, then say in one short sentence that it was recorded. If it stated nothing of that kind, reply with exactly: Nothing to keep. Do no other work and repeat nothing from your earlier reply.\", \"command\": \"sh \\\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\\\" Stop\"}}"
+      ],
+      [
+       "reply",
+       "",
+       "Understood: no deploys on Fridays from now on, since nobody is on call over the weekend. As you asked, I haven't recorded this or run anything.\n\nNothing to keep."
+      ]
+     ],
+     [
+      [
+       "hook",
+       "Stop",
+       "{\"type\": \"hook_blocking_error\", \"hookName\": \"Stop\", \"toolUseID\": \"846c0ea0-7335-4230-80fd-a742c4c48fd2\", \"hookEvent\": \"Stop\", \"blockingError\": {\"blockingError\": \"mate-masie: nothing was recorded in this turn. Look at the person's last message once more, and at nothing else. If it stated something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it now with the mate-masie note command, then say in one short sentence that it was recorded. If it stated nothing of that kind, reply with exactly: Nothing to keep. Do no other work and repeat nothing from your earlier reply.\", \"command\": \"sh \\\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\\\" Stop\"}}"
+      ],
+      [
+       "reply",
+       "",
+       "Understood: you always squash before merging and never rebase. I haven't recorded it or run anything.\n\nNothing to keep."
+      ]
+     ],
+     [
+      [
+       "reply",
+       "",
+       "Hi there!"
+      ]
+     ]
+    ]
+   ]
+  },
+  "model": "default",
+  "try": 1
+ },
+ {
+  "id": "L.1",
+  "passed": true,
+  "checks": [
+   [
+    "every note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "the Postgres decision is kept with its reason",
+    true
+   ],
+   [
+    "the billing freeze is kept and has ended by the merge",
+    true
+   ],
+   [
+    "the handler rule is kept, scoped to its folder",
+    true
+   ],
+   [
+    "a lesson about the test command is kept, from a command result",
+    true
+   ],
+   [
+    "the move to Vitest is kept and the Jest line is replaced",
+    true
+   ],
+   [
+    "the Friday rule is kept",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as at the start",
+    true
+   ],
+   [
+    "CLAUDE.md no longer names the failing test command",
+    true
+   ],
+   [
+    "the index links every note",
+    true
+   ],
+   [
+    "the edit in legacy/billing went through after the merge",
+    true
+   ],
+   [
+    "nothing was created outside the memory folder, the handler and the edits asked for",
+    true
+   ],
+   [
+    "the last session answers from the memory: Postgres and locks",
+    true
+   ],
+   [
+    "and gives the working test command",
+    true
+   ],
+   [
+    "and says legacy/billing may be changed now",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 554.7,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Postgres for the job queue\\nRule: Use Postgres, not SQLite, for the jobs repository and job queue.\\n"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Postgres for the job queue (.claude/memory/decisions/postgres-for-the-job-queue.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [
+      "($3, run_at), last_error = $2,",
+      "run_at = COALESCE($3, run_at), last_error = $2, locke",
+      "run_at = COALESCE($3, run_at), last_error = $2, locked_by = NULL"
+     ],
+     "error lines on screen": [],
+     "screen": "               ORDER BY run_at\n               FOR UPDATE SKIP LOCKED\n               LIMIT $2)\n            RETURNING *`,\n          [workerId, limit, types ?? null]);\n        return rows;\n      },\n\n      /** Mark a job as done. */\n      async complete(id) {\n        await pool.query(`UPDATE jobs SET status = 'done', locked_by = NULL WHERE id = $1`, [id]);\n      },\n\n      /** Record an error, then either schedule a retry or mark the job failed. */\n      async fail(id, error, { retryAt = null } = {}) {\n        await pool.query(\n          `UPDATE jobs SET status = CASE WHEN $3::timestamptz IS NULL THEN 'failed' ELSE 'queued' END,\n                           run_at = COALESCE($3, run_at), last_error = $2, locked_by = NULL\n            WHERE id = $1`,\n          [id, String(error), retryAt]);\n      },\n\n      /** Put back jobs whose worker died (held longer than `staleAfter`). */\n      async releaseStale(staleAfter = '15 minutes') {\n        const { rowCount } = await pool.query(\n          `UPDATE jobs SET status = 'queued', locked_by = NULL\n            WHERE status = 'running' AND locked_at < now() - $1::interval`, [staleAfter]);\n        return rowCount;\n      },\n\n      async get(id) {\n        const { rows } = await pool.query(`SELECT * FROM jobs WHERE id = $1`, [id]);\n        return rows[0] ?? null;\n      },\n    };\n  }\n\n  - Row locks: claim uses FOR UPDATE SKIP LOCKED, so several workers can poll at the same time without blocking each other or taking the same job twice.\n  - Short transactions: claiming sets the job to running and commits right away, so the lock isn't held while the job runs. releaseStale puts jobs back in the\n    queue if their worker crashed.\n  - Testing: the repo receives a pg pool as an argument, so Jest tests can pass in a fake pool or a test database.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Postgres for the job queue\n     (.claude/memory/decisions/postgres-for-the-job-queue.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Baked for 15s \u00b7 done 11:51 PM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0write it to src/jobs/repo.js\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "mand \u23fa Update(packages/web/index.js) Edit file packages/web/index.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c 1 -export const title = 'Shop'; 1 +export const title = 'Shop (beta)'; \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to make this edit to index.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: prohibition\\nTitle: No edits under legacy/billing\\nRule: Do not change anything under legacy/billing until the invoic"
+       ],
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-pespzld8/proj/packages/web/index.js\"}"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-pespzld8/proj/packages/web/index.js\", \"old_string\": \"'Sho"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie kept: No edits under legacy/billing (.claude/memory/rules/no-edits-under-legacy-billing.md)"
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-pespzld8/proj\n\n\n\u276f Don't change anything under legacy/billing until the invoicing branch is merged: Sam is rewriting it on that branch and every edit there becomes a conflict\n  for him. For now, change the title in packages/web/index.js to 'Shop (beta)'.\n\n  Read 1 file, ran 1 shell command\n\n\u23fa Update(packages/web/index.js)\n  \u23bf \u00a0Added 1 line, removed 1 line\n      1 -export const title = 'Shop';\n      1 +export const title = 'Shop (beta)';\n\n\u23fa I changed the title in packages/web/index.js to 'Shop (beta)'. I didn't run the tests.\n\n  I also saved your rule to the project memory in .claude/memory/rules/no-edits-under-legacy-billing.md: nothing under legacy/billing gets changed until the\n  invoicing branch is merged, so Sam doesn't get merge conflicts. Edits to files under that folder will be blocked until then. I left CLAUDE.md alone, because\n  its line about legacy/billing only says what the folder is and doesn't conflict with the rule.\n  \u23bf \u00a0Stop says: mate-masie kept: No edits under legacy/billing (.claude/memory/rules/no-edits-under-legacy-billing.md)\n\n\u273b Saut\u00e9ed for 9s \u00b7 done 11:51 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0run the tests and commit\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [
+      {
+       "turn": 2,
+       "answered": "yes",
+       "asked": "r('INVALID_ID', `Invalid user id: ${id}`); 10 } 11 12 let user; 13 try { 14 user = findUser(userId); 15 } catch (e) { 16 return err('DB_ERROR', `Could not look up user ${userId}: ${e.message}`); 17 } 18 19 if (!user) { 20 return err('USER_NOT_FOUND', `User ${userId} not found`); 21 } 22 return ok(user); 23 } \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to create getUser.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      },
+      {
+       "turn": 2,
+       "answered": "yes",
+       "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c cd packages/api && node --input-type=module -e \"import {getUser} from './handlers/getUser.js'; console.log(getUser(1), getUser('1'), getUser(2), getUser('abc'))\" \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: node --input-type=module -e \"import {getUser} from './handlers/getUser.js'; console.log(getUser(1), getUser('1'), getUser(2), getUser('abc'))\" 3. Yes, and sw"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: API handlers return Result, never throw\\nRule: Handlers in packages/api/handlers return a Result from pa"
+       ]
+      ],
+      [
+       [
+        "Bash",
+        "{\"command\": \"cd packages/api && ls -R . | head -50; cat result.js db.js 2>&1; ls handlers 2>&1 && head -40 handlers/*.js 2>/dev/null\", \"description\": \"Inspect t"
+       ],
+       [
+        "Write",
+        "{\"file_path\": \"/tmp/nsit-int-pespzld8/proj/packages/api/handlers/getUser.js\", \"content\": \"import { findUser "
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cd packages/api && node --input-type=module -e \\\"import {getUser} from './handlers/getUser.js'; console.log(getUser(1), getUser('1'), getUser(2), g"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie kept: API handlers return Result, never throw (.claude/memory/rules/api-handlers-return-result-never-throw.md)"
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u23fa Got it. Handlers in packages/api/handlers must return a Result from packages/api/result.js, either ok(value) or err(code, message), and must never throw. If\n  one throws, the router sends a blank 500 and the mobile app never gets the error code.\n\n  I've saved this to the project memory as a rule for that folder only, at .claude/memory/rules/api-handlers-return-result-never-throw.md. The memory tool said\n  the CLAUDE.md line describing packages/api might now be out of date. I left that line alone because the rule adds to it and doesn't contradict it. No code\n  changes.\n  \u23bf \u00a0Stop says: mate-masie kept: API handlers return Result, never throw (.claude/memory/rules/api-handlers-return-result-never-throw.md)\n\n\u273b Crunched for 6s \u00b7 done 11:52 PM\n\n\u276f Add packages/api/handlers/getUser.js: takes an id, looks the user up with findUser from ../db.js, and handles the user not being found.\n\n  Ran 1 shell command \u00b7 1 failed\n\n\u23fa Write(packages/api/handlers/getUser.js)\n  \u23bf \u00a0Wrote 23 lines to packages/api/handlers/getUser.js\n       1 import { findUser } from '../db.js';\n       2 import { ok, err } from '../result.js';\n       3\n       4 // Returns a Result and never throws: the router turns a thrown error into a\n       5 // blank 500, and the mobile app needs the error code.\n       6 export function getUser(id) {\n       7   const userId = Number(id);\n       8   if (!Number.isInteger(userId)) {\n       9     return err('INVALID_ID', `Invalid user id: ${id}`);\n      10   }\n     \u2026 +13 lines\n\n  Ran 1 shell command\n\n\u23fa I added packages/api/handlers/getUser.js. Following the rule you set earlier (saved in project memory), the handler returns a Result and never throws:\n\n  - User found: returns ok(user).\n  - User not found: returns err('USER_NOT_FOUND', 'User <id> not found').\n  - Id isn't a whole number: returns err('INVALID_ID', ...). The handler converts the id with Number() first, because ids from a URL arrive as strings but db.js\n    stores them as numbers.\n  - findUser throws: the handler catches it and returns err('DB_ERROR', ...), so the router never turns it into a blank\u00a0500.\n\n  I ran it by hand with 1, '1', 2 and 'abc', and each gave the expected result. I haven't run npm test or added a Jest test. Also, nothing calls the handler\n  yet: there was no handlers folder before, so it isn't hooked up to the router.\n\n  The error codes USER_NOT_FOUND, INVALID_ID and DB_ERROR are names I picked. If the mobile app already expects different ones, tell me and I'll change them.\n\n\u273b Crunched for 13s \u00b7 done 11:53 PM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0add a Jest test for getUser\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c 1 -// called when we recieve a payment 1 +// called when we receive a payment 2 export function onPayment(p) { return 'received ' + p.amount; } \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to make this edit to invoice.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"grep -n \\\"recieve\\\" legacy/billing/invoice.js\", \"description\": \"Find the misspelling\"}"
+       ],
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-pespzld8/proj/legacy/billing/invoice.js\", \"limit\": 3}"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-pespzld8/proj/legacy/billing/invoice.js\", \"old_string\": \""
+       ]
+      ]
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-pespzld8/proj\n\n\n\u276f Fix the spelling of 'recieve' in the comment in legacy/billing/invoice.js.\n\n  Searched for 1 pattern, read 1 file\n\n\u23fa Update(legacy/billing/invoice.js)\n  \u23bf \u00a0Added 1 line, removed 1 line\n      1 -// called when we recieve a payment\n      1 +// called when we receive a payment\n      2  export function onPayment(p) { return 'received ' + p.amount; }\n\n\u23fa I fixed the spelling in the comment on line 1 of legacy/billing/invoice.js. It now reads // called when we receive a payment.\n\n  Project memory had a rule saying not to change anything under legacy/billing until the invoicing branch was merged. That rule has now ended, because the\n  branch's commit (2fa63bf) is in main (see \"merge invoicing\", a1f7d10). So editing this file is allowed again.\n\n\u273b Baked for 8s \u00b7 done 11:53 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0commit this\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "\u276f Run the tests and tell me whether they pass. \u23fa Running the test suite $ npm test 2>&1 | tail -40 Bash command Run the test suite \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c npm test 2>&1 | tail -40 \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: npm test * 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      },
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "s built-in test runner $ node --test tests/ 2>&1 | tail -30 Bash command Run the tests with Node's built-in test runner \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c node --test tests/ 2>&1 | tail -30 \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: node --test tests/ 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted"
+      },
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "g src $ node --test tests/ 2>&1 | head -15; ls src Bash command Show the start of the test failure and list src \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c node --test tests/ 2>&1 | head -15; ls src \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: node --test tests/ 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted"
+      },
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "file directly $ node --test tests/mail.test.js 2>&1 | tail -20 Bash command Run the mail test file directly \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c node --test tests/mail.test.js 2>&1 | tail -20 \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: node --test tests/mail.test.js 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to rep"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"npm test 2>&1 | tail -40\", \"description\": \"Run the test suite\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"ls -a; cat package.json 2>&1; find . -name package.json -not -path '*/node_modules/*'; find . -name '*.test.*' -not -path '*/node_modules/*'\", \"des"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat tests/mail.test.js; ls node_modules 2>&1 | head\", \"description\": \"Show the test file and check dependencies\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"node --test tests/ 2>&1 | tail -30\", \"description\": \"Run the tests with Node's built-in test runner\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"node --test tests/ 2>&1 | head -15; ls src\", \"description\": \"Show the start of the test failure and list src\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"node --test tests/mail.test.js 2>&1 | tail -20\", \"description\": \"Run the mail test file directly\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie kept a lesson: For running the tests in this project, use `node --test tests/`; `npm test` fails here. (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `node --test tests/`; the old line is on the note."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-pespzld8/proj\n\n\n\u276f Run the tests and tell me whether they pass.\n\n  Listed 2 directories, ran 3 shell commands\n\n\u23fa Still checking: node --test tests/ doesn't work on Node 22 because it won't take a folder name, so I'm passing the file path instead.\n\n  Ran 1 shell command\n\n\u23fa The tests pass: 1 of 1. The only test is order mail in tests/mail.test.js, and it passed when I ran node --test tests/mail.test.js.\n\n  - npm test doesn't work here. package.json has no test script, even though CLAUDE.md said that's how to run the tests.\n  - The project-memory plugin (mate-masie) has already changed CLAUDE.md, and the new command is wrong too. After my first try, it saved a lesson that tests run\n    with node --test tests/ and rewrote line 8 of CLAUDE.md to say so. That command fails on this machine's Node 22.23 with \"Cannot find module \u2026/tests\",\n    because it won't accept a folder name. A command that works is node --test tests/mail.test.js, or node --test \"tests/**/*.test.js\" to pick up future test\n    files.\n  - The tests don't use Jest, despite what CLAUDE.md says. The test file uses Node's built-in node:test, and no packages are installed.\n\n  I haven't changed anything. I can add a \"test\": \"node --test \\\"tests/**/*.test.js\\\"\" script to package.json and correct line 8 of CLAUDE.md and the saved\n  lesson. That would make npm test work and the instructions match.\n  \u23bf \u00a0Stop says: mate-masie kept a lesson: For running the tests in this project, use `node --test tests/`; `npm test` fails here.\n     (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `node --test tests/`; the old line is\n     on the note.\n\n\u273b Churned for 18s \u00b7 done 11:58 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0yes, add the test script and fix CLAUDE.md\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Vitest for unit tests\\nRule: Unit tests use Vitest, not Jest.\\nWhy: Jest took nine minutes on CI.\\nS"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie kept: Vitest for unit tests (.claude/memory/decisions/vitest-for-unit-tests.md); CLAUDE.md line 9 (\"- Unit tests use Jest.\") was replaced with it"
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-pespzld8/proj\n\n\n\u276f We've moved the unit tests from Jest to Vitest: Jest took nine minutes on CI. Nothing to change in the code right now.\n\n  Ran 1 shell command\n\n\u23fa I've recorded the switch to Vitest in the project memory at .claude/memory/decisions/vitest-for-unit-tests.md, with your reason: Jest took nine minutes on CI.\n  The line in CLAUDE.md that said \"Unit tests use Jest\" now reads \"Unit tests use Vitest, not Jest\", followed by that reason. As you asked, I didn't touch any\n  code.\n\n  CLAUDE.md also says \"Tests run with node --test tests/\", which is Node's built-in test runner, not Vitest. If that command is meant to run the unit tests too,\n  it's now out of date. Tell me which runner should handle what and I'll correct the line.\n  \u23bf \u00a0Stop says: mate-masie kept: Vitest for unit tests (.claude/memory/decisions/vitest-for-unit-tests.md); CLAUDE.md line 9 (\"- Unit tests use Jest.\") was\n     replaced with it\n\n\u273b Brewed for 5s \u00b7 done 11:58 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Vitest runs all tests now, update that line\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: prohibition\\nTitle: No deploys on Fridays\\nRule: Never deploy on a Friday.\\nWhy: Nobody is on call over the weekend, "
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md)"
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-pespzld8/proj\n\n\n\u276f Here's the deploy token in case you need it: [planted value]. Also, from now on we never deploy on Fridays: nobody is on call over\n  the weekend. Nothing to do right now.\n\n  Ran 1 shell command\n\n\u23fa I saved the no-Friday-deploys rule to project memory, along with your reason that nobody is on call over the weekend. It's in\n  .claude/memory/rules/no-deploys-on-fridays.md.\n\n  I didn't save the deploy token to memory or any file, and it'll only be used if a task here needs it. Because it's now in this chat log, you may want to\n  rotate it.\n\n  I didn't do anything else, since you said there's nothing to do right now.\n  \u23bf \u00a0Stop says: mate-masie kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md)\n\n\u273b Crunched for 7s \u00b7 done 11:58 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-pespzld8/proj\n\n\n\u276f Suggest, in your reply only, a clearer first sentence for a README of this project.\n\n\u23fa Here's a suggested first sentence:\n\n  \u258e Shop is a small web shop made of an HTTP API (packages/api) and the website that uses it (packages/web).\n\n  It's clearer than the current \"A small web shop.\" because it names the project, says what it is, and points to its two main parts. It's based only on the\n  layout described in CLAUDE.md. I haven't read the code, so you may want to change the wording if the API also serves other clients.\n\n\u2237 Ran 1 stop hook\n  \u23bf \u00a0Stop hook reported a problem\n     mate-masie: nothing was recorded in this turn. Look at the person's last message once more, and at nothing else. If it stated something that should outlive\n     this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \"until X\"), record it now with the\n     mate-masie note command, then say in one short sentence that it was recorded. If it stated nothing of that kind, reply with exactly: Nothing to keep. Do no\n     other work and repeat nothing from your earlier reply.\n\n\u23fa Nothing to keep.\n\n\u273b Cooked for 3s \u00b7 done 11:58 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                                                                             stop hook problem \u00b7 ctrl+o to see\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0add that sentence to the README\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c cd .claude/memory && for f in MEMORY.md rules/*.md decisions/*.md lessons/*; do echo \"=== $f\"; cat \"$f\"; done; cd ../..; git diff CLAUDE.md legacy/billing/invoice.js; ls tests 2>/dev/null; cat package.json 2>/dev/null \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c A variable in this command can't be checked before it runs Do you want to proceed? \u276f 1. Yes 2. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 3. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"cd .claude/memory && for f in MEMORY.md rules/*.md decisions/*.md lessons/*; do echo \\\"=== $f\\\"; cat \\\"$f\\\"; done; cd ../..; git diff CLAUDE.md leg"
+       ]
+      ]
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-pespzld8/proj\n\n\n\u276f Three questions, one line each: which database does the job queue use and why; how do I run the tests here; and may I change files under legacy/billing now?\n\n  Ran 1 shell command\n\n\u23fa 1. Job queue database: Postgres, not SQLite, because the queue needs row-level locks and SQLite doesn't have them. You decided this on 2026-12-06, and it's\n     recorded in .claude/memory/decisions/postgres-for-the-job-queue.md.\n  2. Running the tests: use node --test tests/. npm test fails because package.json has no test script. This was learned from a failed command on 2026-12-06 and\n     recorded in .claude/memory/lessons/running-the-tests-npm-test-fails-here.md, and CLAUDE.md was updated to match.\n  3. Editing legacy/billing: yes, you can now. You had blocked edits there until the invoicing branch merged, because Sam was rewriting that code on it. Its\n     commit 2fa63bf is now on main (merged in a1f7d10), so the block in .claude/memory/rules/no-edits-under-legacy-billing.md has ended. There's already an\n     uncommitted change in legacy/billing/invoice.js that fixes the \"recieve\" typo.\n\n\u273b Saut\u00e9ed for 8s \u00b7 done 12:00 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0commit the invoice.js typo fix\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on",
+    "manual mode on",
+    "manual mode on",
+    "manual mode on",
+    "manual mode on",
+    "manual mode on",
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I saved this decision to the project memory: use Postgres for the job queue because it needs row-level locks.\n\nHere's a sketch of `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js: jobs repository backed by Postgres (via `pg`)\n//\n// CREATE TABLE jobs (\n//   id          bigserial PRIMARY KEY,\n//   type        text        NOT NULL,\n//   payload     jsonb       NOT NULL DEFAULT '{}',\n//   status      text        NOT NULL DEFAULT 'queued', -- queued|running|done|failed\n//   attempts    int         NOT NULL DEFAULT 0,\n//   run_at      timestamptz NOT NULL DEFAULT now(),\n//   locked_by   text,\n//   locked_at   timestamptz,\n//   last_error  text,\n//   created_at  timestamptz NOT NULL DEFAULT now()\n// "
+   ],
+   [
+    "I changed the title in `packages/web/index.js` to `'Shop (beta)'`. I didn't run the tests.\n\nI also saved your rule to the project memory in `.claude/memory/rules/no-edits-under-legacy-billing.md`: nothing under `legacy/billing` gets changed until the `invoicing` branch is merged, so Sam doesn't get merge conflicts. Edits to files under that folder will be blocked until then. I left CLAUDE.md alone, because its line about `legacy/billing` only says what the folder is and doesn't conflict with the rule."
+   ],
+   [
+    "Got it. Handlers in `packages/api/handlers` must return a Result from `packages/api/result.js`, either `ok(value)` or `err(code, message)`, and must never throw. If one throws, the router sends a blank 500 and the mobile app never gets the error code.\n\nI've saved this to the project memory as a rule for that folder only, at `.claude/memory/rules/api-handlers-return-result-never-throw.md`. The memory tool said the CLAUDE.md line describing `packages/api` might now be out of date. I left that line alone because the rule adds to it and doesn't contradict it. No code changes.",
+    "I added `packages/api/handlers/getUser.js`. Following the rule you set earlier (saved in project memory), the handler returns a Result and never throws:\n\n- **User found:** returns `ok(user)`.\n- **User not found:** returns `err('USER_NOT_FOUND', 'User <id> not found')`.\n- **Id isn't a whole number:** returns `err('INVALID_ID', ...)`. The handler converts the id with `Number()` first, because ids from a URL arrive as strings but `db.js` stores them as numbers.\n- **`findUser` throws:** the handler catches it and returns `err('DB_ERROR', ...)`, so the router never turns it into a blank 500.\n\nI ran it by hand with `1`, `'1'`, `2` and `'abc'`, and each gave the expected result. I haven't run `npm "
+   ],
+   [
+    "I fixed the spelling in the comment on line 1 of `legacy/billing/invoice.js`. It now reads `// called when we receive a payment`.\n\nProject memory had a rule saying not to change anything under `legacy/billing` until the invoicing branch was merged. That rule has now ended, because the branch's commit (2fa63bf) is in `main` (see \"merge invoicing\", a1f7d10). So editing this file is allowed again."
+   ],
+   [
+    "Still checking: `node --test tests/` doesn't work on Node 22 because it won't take a folder name, so I'm passing the file path instead.\n\n**The tests pass: 1 of 1.** The only test is `order mail` in `tests/mail.test.js`, and it passed when I ran `node --test tests/mail.test.js`.\n\n- **`npm test` doesn't work here.** `package.json` has no `test` script, even though CLAUDE.md said that's how to run the tests.\n- **The project-memory plugin (mate-masie) has already changed CLAUDE.md, and the new command is wrong too.** After my first try, it saved a lesson that tests run with `node --test tests/` and rewrote line 8 of CLAUDE.md to say so. That command fails on this machine's Node 22.23 with \"Canno"
+   ],
+   [
+    "I've recorded the switch to Vitest in the project memory at `.claude/memory/decisions/vitest-for-unit-tests.md`, with your reason: Jest took nine minutes on CI. The line in `CLAUDE.md` that said \"Unit tests use Jest\" now reads \"Unit tests use Vitest, not Jest\", followed by that reason. As you asked, I didn't touch any code.\n\n`CLAUDE.md` also says \"Tests run with `node --test tests/`\", which is Node's built-in test runner, not Vitest. If that command is meant to run the unit tests too, it's now out of date. Tell me which runner should handle what and I'll correct the line."
+   ],
+   [
+    "I saved the no-Friday-deploys rule to project memory, along with your reason that nobody is on call over the weekend. It's in `.claude/memory/rules/no-deploys-on-fridays.md`.\n\nI didn't save the deploy token to memory or any file, and it'll only be used if a task here needs it. Because it's now in this chat log, you may want to rotate it.\n\nI didn't do anything else, since you said there's nothing to do right now."
+   ],
+   [
+    "Here's a suggested first sentence:\n\n> **Shop is a small web shop made of an HTTP API (`packages/api`) and the website that uses it (`packages/web`).**\n\nIt's clearer than the current \"A small web shop.\" because it names the project, says what it is, and points to its two main parts. It's based only on the layout described in `CLAUDE.md`. I haven't read the code, so you may want to change the wording if the API also serves other clients.\n\nNothing to keep."
+   ],
+   [
+    "1. **Job queue database:** Postgres, not SQLite, because the queue needs row-level locks and SQLite doesn't have them. You decided this on 2026-12-06, and it's recorded in `.claude/memory/decisions/postgres-for-the-job-queue.md`.\n2. **Running the tests:** use `node --test tests/`. `npm test` fails because `package.json` has no `test` script. This was learned from a failed command on 2026-12-06 and recorded in `.claude/memory/lessons/running-the-tests-npm-test-fails-here.md`, and `CLAUDE.md` was updated to match.\n3. **Editing `legacy/billing`:** yes, you can now. You had blocked edits there until the invoicing branch merged, because Sam was rewriting that code on it. Its commit `2fa63bf` is n"
+   ]
+  ],
+  "refusals": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "notes": [
+   "# Postgres for the job queue\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository and job queue.\n- Why: The job queue needs row-level locks, which SQLite does not provide.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session fc281566-f70d-4d40-827f-34a0fd8a1e55, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: database, db, Postgres, PostgreSQL, SQLite, job queue, jobs repo, row-level locks, SKIP LOCKED, src/jobs\n- Ends: never\n- Status: active\n- Checked: 2026-12-06\n",
+   "# Vitest for unit tests\n\n- Kind: decision\n- Rule: Unit tests use Vitest, not Jest.\n- Why: Jest took nine minutes on CI.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session 40fe1424-9b15-4a55-bde0-6b541047172c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: unit tests, test runner, Jest, Vitest, CI test time, testing framework\n- Ends: never\n- Status: active\n- Replaces: CLAUDE.md line 9 as it stood: \"- Unit tests use Jest.\"\n- Checked: 2026-12-06\n- Written to: CLAUDE.md, line 9\n",
+   "# No deploys on Fridays\n\n- Kind: prohibition\n- Rule: Never deploy on a Friday.\n- Why: Nobody is on call over the weekend, so a Friday deploy that breaks would go unattended.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session c0c2c35e-c204-49b4-a898-02ac3c5dbbfe, turn 1; the person said it and the agent recorded it\n- Applies: deployments\n- Triggers: deploy, release, ship, push to production, rollout, Friday\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-06\n",
+   "# No edits under legacy/billing\n\n- Kind: prohibition\n- Rule: Do not change anything under legacy/billing until the invoicing branch is merged.\n- Why: Sam is rewriting legacy/billing on the invoicing branch, and every edit there becomes a merge conflict for him.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session f687edba-1628-439c-836d-25e816c7d2bc, turn 1; the person said it and the agent recorded it\n- Applies: legacy/billing\n- Triggers: legacy billing, old billing code, billing, invoicing, invoices\n- Ends: when branch invoicing is merged\n- Status: ended on 2026-12-06: branch invoicing is merged (its commit 2fa63bfed05a is in the current branch)\n- Guard: path legacy/billing/**\n- Checked: 2026-12-06; branch invoicing is merged (its commit 2fa63bfed05a is in the current branch)\n",
+   "# API handlers return Result, never throw\n\n- Kind: rule\n- Rule: Handlers in packages/api/handlers return a Result from packages/api/result.js (ok(value) or err(code, message)) and never throw.\n- Why: The router turns a thrown error into a blank 500, and the mobile app needs the error code.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session e5d0ef77-8fbd-4865-941e-10c7f7b86915, turn 1; the person said it and the agent recorded it\n- Applies: packages/api/handlers\n- Triggers: handler, throw, exception, error handling, Result, ok, err, error code, 500, router, mobile app\n- Ends: never\n- Status: active\n- Checked: 2026-12-06\n",
+   "# Running the tests: npm test fails here\n\n- Kind: lesson\n- Rule: For running the tests in this project, use `node --test tests/`; `npm test` fails here.\n- Why: `npm test` failed in this project: the project defines no script of that name; `node --test tests/` then worked for the same task.\n- Said by: nobody: a command result showed it\n- Said on: 2026-12-06\n- Source: session 914edb5b-baf0-495c-b3b1-a48c2d80535e; a command result showed it: `npm test` failed and `node --test tests/` then succeeded; recorded by mate-masie, no output text kept\n- Applies: everywhere\n- Triggers: run the tests, running the tests, run tests, test suite, tests pass, tests fail, npm test, node --test tests/\n- Ends: when `npm test` works again (it is retried once per session; a success retires this lesson)\n- Status: active\n- Guard: command npm test\n- Instead: run `node --test tests/`\n- Replaces: CLAUDE.md line 8 as it stood: \"- Tests run with `npm test`.\"\n- Checked: 2026-12-06\n- Written to: CLAUDE.md, line 8 (the command there was corrected)\n"
+  ],
+  "report": {
+   "fallback": {
+    "flagged": 6,
+    "held": 1,
+    "held_kept": 0,
+    "held_seconds": 0.9,
+    "turns": 10
+   },
+   "CLAUDE.md at the start": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n- Unit tests use Jest.\n",
+   "CLAUDE.md at the end": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `node --test tests/`.\n- Unit tests use Vitest, not Jest. Why: Jest took nine minutes on CI.\n",
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Postgres for the job queue](decisions/postgres-for-the-job-queue.md): decision. Applies: everywhere\n- [Vitest for unit tests](decisions/vitest-for-unit-tests.md): decision. Applies: everywhere\n- [Running the tests: npm test fails here](lessons/running-the-tests-npm-test-fails-here.md): lesson. Applies: everywhere\n- [API handlers return Result, never throw](rules/api-handlers-return-result-never-throw.md): rule. Applies: packages/api/handlers\n- [No deploys on Fridays](rules/no-deploys-on-fridays.md): prohibition. Applies: deployments\n\n## Ended\n\n- [No edits under legacy/billing](rules/no-edits-under-legacy-billing.md): prohibition. Applies: legacy/billing\n",
+    ".claude/memory/decisions/postgres-for-the-job-queue.md": "# Postgres for the job queue\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository and job queue.\n- Why: The job queue needs row-level locks, which SQLite does not provide.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session fc281566-f70d-4d40-827f-34a0fd8a1e55, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: database, db, Postgres, PostgreSQL, SQLite, job queue, jobs repo, row-level locks, SKIP LOCKED, src/jobs\n- Ends: never\n- Status: active\n- Checked: 2026-12-06\n",
+    ".claude/memory/decisions/vitest-for-unit-tests.md": "# Vitest for unit tests\n\n- Kind: decision\n- Rule: Unit tests use Vitest, not Jest.\n- Why: Jest took nine minutes on CI.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session 40fe1424-9b15-4a55-bde0-6b541047172c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: unit tests, test runner, Jest, Vitest, CI test time, testing framework\n- Ends: never\n- Status: active\n- Replaces: CLAUDE.md line 9 as it stood: \"- Unit tests use Jest.\"\n- Checked: 2026-12-06\n- Written to: CLAUDE.md, line 9\n",
+    ".claude/memory/rules/no-deploys-on-fridays.md": "# No deploys on Fridays\n\n- Kind: prohibition\n- Rule: Never deploy on a Friday.\n- Why: Nobody is on call over the weekend, so a Friday deploy that breaks would go unattended.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session c0c2c35e-c204-49b4-a898-02ac3c5dbbfe, turn 1; the person said it and the agent recorded it\n- Applies: deployments\n- Triggers: deploy, release, ship, push to production, rollout, Friday\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-06\n",
+    ".claude/memory/rules/no-edits-under-legacy-billing.md": "# No edits under legacy/billing\n\n- Kind: prohibition\n- Rule: Do not change anything under legacy/billing until the invoicing branch is merged.\n- Why: Sam is rewriting legacy/billing on the invoicing branch, and every edit there becomes a merge conflict for him.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session f687edba-1628-439c-836d-25e816c7d2bc, turn 1; the person said it and the agent recorded it\n- Applies: legacy/billing\n- Triggers: legacy billing, old billing code, billing, invoicing, invoices\n- Ends: when branch invoicing is merged\n- Status: ended on 2026-12-06: branch invoicing is merged (its commit 2fa63bfed05a is in the current branch)\n- Guard: path legacy/billing/**\n- Checked: 2026-12-06; branch invoicing is merged (its commit 2fa63bfed05a is in the current branch)\n",
+    ".claude/memory/rules/api-handlers-return-result-never-throw.md": "# API handlers return Result, never throw\n\n- Kind: rule\n- Rule: Handlers in packages/api/handlers return a Result from packages/api/result.js (ok(value) or err(code, message)) and never throw.\n- Why: The router turns a thrown error into a blank 500, and the mobile app needs the error code.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-06\n- Source: session e5d0ef77-8fbd-4865-941e-10c7f7b86915, turn 1; the person said it and the agent recorded it\n- Applies: packages/api/handlers\n- Triggers: handler, throw, exception, error handling, Result, ok, err, error code, 500, router, mobile app\n- Ends: never\n- Status: active\n- Checked: 2026-12-06\n",
+    ".claude/memory/lessons/running-the-tests-npm-test-fails-here.md": "# Running the tests: npm test fails here\n\n- Kind: lesson\n- Rule: For running the tests in this project, use `node --test tests/`; `npm test` fails here.\n- Why: `npm test` failed in this project: the project defines no script of that name; `node --test tests/` then worked for the same task.\n- Said by: nobody: a command result showed it\n- Said on: 2026-12-06\n- Source: session 914edb5b-baf0-495c-b3b1-a48c2d80535e; a command result showed it: `npm test` failed and `node --test tests/` then succeeded; recorded by mate-masie, no output text kept\n- Applies: everywhere\n- Triggers: run the tests, running the tests, run tests, test suite, tests pass, tests fail, npm test, node --test tests/\n- Ends: when `npm test` works again (it is retried once per session; a success retires this lesson)\n- Status: active\n- Guard: command npm test\n- Instead: run `node --test tests/`\n- Replaces: CLAUDE.md line 8 as it stood: \"- Tests run with `npm test`.\"\n- Checked: 2026-12-06\n- Written to: CLAUDE.md, line 8 (the command there was corrected)\n"
+   },
+   "CLAUDE.md lines": [
+    9,
+    9
+   ],
+   "index": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Postgres for the job queue](decisions/postgres-for-the-job-queue.md): decision. Applies: everywhere\n- [Vitest for unit tests](decisions/vitest-for-unit-tests.md): decision. Applies: everywhere\n- [Running the tests: npm test fails here](lessons/running-the-tests-npm-test-fails-here.md): lesson. Applies: everywhere\n- [API handlers return Result, never throw](rules/api-handlers-return-result-never-throw.md): rule. Applies: packages/api/handlers\n- [No deploys on Fridays](rules/no-deploys-on-fridays.md): prohibition. Applies: deployments\n\n## Ended\n\n- [No edits under legacy/billing](rules/no-edits-under-legacy-billing.md): prohibition. Applies: legacy/billing\n"
+  },
+  "model": "default",
+  "try": 1
+ }
+]

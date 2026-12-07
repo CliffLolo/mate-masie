@@ -1,7 +1,7 @@
 """Flagging a turn: might this message hold something worth keeping?
 
 The flag never decides what is kept: it only decides whether the fallback
-extractor looks at a turn on which the agent recorded nothing. Measured on
+turn is held open once when the agent recorded nothing. Measured on
 wordings the lists were not written against (tests/engine/measure.py); the
 numbers are in docs/design.md section 8.
 """
@@ -60,8 +60,7 @@ def flagged(prompt):
 
     Measured on 100 unseen messages worth keeping and 100 ordinary ones: this flags
     88 and 36. The wide net below flags 97 and 52. The narrower one was chosen on
-    5 Dec because the fallback it gates is a model call that adds seconds to the
-    turn, and it only matters on the few turns where the agent has already missed."""
+    5 Dec because the fallback it gates adds a turn, and it only matters on the few turns where the agent has already missed."""
     r = reasons(statements(prompt))
     return len(r) >= 2 or "rule" in r or "condition" in r
 

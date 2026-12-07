@@ -5,9 +5,6 @@
 # If Python 3 cannot be started safely it says so once, at session start,
 # and exits 0 on every event.
 
-# The plugin's own nested model call sets this; a hook that sees it does nothing.
-[ -n "${MATE_MASIE_NESTED:-}" ] && exit 0
-
 event="${1:-}"
 root=$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)
 

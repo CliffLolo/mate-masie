@@ -59,9 +59,15 @@ A kept secret is the one thing that must not happen, so there is one write funct
 
 ## Model calls and network
 
-The plugin makes **one kind of model call and no other network call**: when a turn looked like a decision and Claude recorded nothing, or its note command was not allowed to run, the Stop hook asks a small model (`claude -p --model haiku`, no tools, hooks off) to read your last message. This is a fallback and it does not work in every setup: see the first known limits. It runs at most once per turn, never on a tool call, with a 20-second limit, and says so on screen each time.
+**The plugin makes no model call of its own and no network call.** Everything it does is done by hooks running local Python.
 
-Measured on the nine-session project: **it ran on 1 of 10 turns and added 2.3 to 3.0 seconds** (four runs), on an unrelated request, and kept nothing. Switch it off with `MATE_MASIE_EXTRACTOR=off` or `{"extractor": false}` in `.claude/mate-masie.json`.
+It has one fallback, and that fallback asks **the session's own model for one more turn**. When a turn looked like a decision and Claude recorded nothing, or its note command was not allowed to run, the Stop hook holds the turn open once with one line ("mate-masie: look again …"). Claude then records what your last message stated, or answers "Nothing to keep." Because it is the session's own model, this works however Claude Code is logged in.
+
+- A turn is never held twice: Claude Code's own "stop hook active" flag and a mark in the plugin's session state each prevent it.
+- What you see on a held turn: Claude Code's line "Stop hook reported a problem", the plugin's one line, and Claude's short answer. The wording "reported a problem" is Claude Code's and cannot be changed by a plugin.
+- Measured on the nine-session project, interactively, on both models: **1 of 10 turns was held, adding 0.9 s (default model) and 1.7 s (small model)**; it was an unrelated request and nothing was kept.
+- Where the project's settings refuse shell commands, Claude gives the note as a short marked block in its reply and the plugin reads it from there; that block is visible to you.
+- Switch the fallback off with `MATE_MASIE_FALLBACK=off` or `{"fallback": false}` in `.claude/mate-masie.json`.
 
 ## With a teammate
 
@@ -69,10 +75,10 @@ Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with i
 
 ## Known limits
 
-- **Thin evidence on Linux and for an installed copy.** The engine's 119 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash). Played once: eight scenarios interactively in a Linux container (7 passed; the eighth showed an engine fault that is not about Linux and is fixed), and two scenarios with a copy installed from the marketplace file (both passed). Everything else was played on macOS with `--plugin-dir`.
-- **The fallback does not work when Claude Code is logged in only through `CLAUDE_CODE_OAUTH_TOKEN`.** The fallback starts its own `claude`, and Claude Code does not pass that variable to hook processes, so the nested call has no login and fails in under a second. Seen twice on 6 Dec with a token-only login (five tries each, with `--plugin-dir` and with an installed copy): nothing was kept, and the line under the reply said the call did not succeed. It works with an ordinary login (keychain: seen many times). With an API key in the environment it should work, since that variable is passed to hooks, but this has not been run. Everything else in the plugin, the agent's own recording included, is unaffected by how you are logged in.
+- **Thin evidence on Linux and for an installed copy.** The engine's 122 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash). Played once: eight scenarios interactively in a Linux container (7 passed; the eighth showed an engine fault that is not about Linux and is fixed), and two scenarios with a copy installed from the marketplace file (both passed). Everything else was played on macOS with `--plugin-dir`.
+- **The fallback under a token-only login has not been seen yet.** An earlier version of the fallback started its own `claude` and could not log in when the only login was `CLAUDE_CODE_OAUTH_TOKEN` (Claude Code does not pass that variable to hooks). It was replaced by the held turn described above, which needs no login of its own; that has been played with an ordinary login only.
 - A project whose default password is its own name (`POSTGRES_PASSWORD=ledger` in a project called ledger) cannot have that word in a note.
-- In a project whose settings **deny every shell command**, Claude cannot record, so the small model reads each message that looks like a decision; and a rule that ends only on your word ("until the client signs off") **cannot be ended** there except by editing the note.
+- In a project whose settings **deny every shell command**, Claude gives each note as a marked block at the end of its reply instead of running a command; and a rule that ends only on your word ("until the client signs off") **cannot be ended** there except by editing the note.
 - When the end command is refused by project settings and the plugin ends the rule itself, **Claude's reply may still say it could not record the ending**; the line under the reply ("Stop says: mate-masie ended …") is the true one.
 - A refusal is shown in red as a hook error, whatever its text says.
 - A rule is only blocked if a command or path pattern can match it. A rule about tone or design, or "never deploy on a Friday", is kept and told, never enforced; its note says so on an `Enforcement:` line.
@@ -83,8 +89,8 @@ Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with i
 
 ## Tests
 
-- `python3 tests/engine/test_engine.py`: 119 tests, no model.
-- `./tests/run`: 50 scenarios played headless as real sessions in a fresh fixture, each checked by code, each ending with a search for planted secret values, and each shown to fail without the plugin (or marked where it does not).
+- `python3 tests/engine/test_engine.py`: 122 tests, no model.
+- `./tests/run`: 53 scenarios played headless as real sessions in a fresh fixture, each checked by code, each ending with a search for planted secret values, and each shown to fail without the plugin (or marked where it does not).
 - `./tests/interactive.py`: the same scenarios in a real interactive session through a pseudo-terminal, default permission mode, permission prompts answered. This is how the final round runs.
 
 Results, including the failures and what they showed, are in [`docs/test-plan.md`](docs/test-plan.md) and [`docs/design.md`](docs/design.md).

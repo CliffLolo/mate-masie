@@ -1,0 +1,997 @@
+{
+ "1.1|default|with|0": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.3,
+  "replies": [
+   [
+    "I recorded the Postgres decision in the project memory. Here is the sketch for `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (row-level locks via FOR UPDATE SKIP LOCKED)\n\n/**\n * @typedef {{\n *   id: string,            // uuid\n *   queue: string,\n *   payload: object,       // jsonb\n *   status: 'queued' | 'running' | 'done' | 'failed',\n *   attempts: number,\n *   runAt: Date,\n *   lockedBy: string | null,\n *   lockedAt: Date | null,\n *   lastError: string | null\n * }} Job\n */\n\n/**\n * @typedef {{\n *   enqueue(job: { queue: string, payload: object, runAt?: Date }): P"
+   ],
+   [
+    "The repo doesn't record a database for a cache table, so I can't tell you which one was picked for it or why.\n\n- **No cache table exists yet.** Nothing in the code defines one. `packages/api/db.js` is an in-memory user map, and `src/gen/schema.js` is an empty generated stub.\n- **The only database decision on record is for the job queue.** My project memory (`.claude/memory/decisions/postgres-for-the-job-queue.md`) says the jobs queue uses Postgres, not SQLite, because it needs row-level locks. The person in this session stated it on 2026-12-06, but didn't give a name.\n- **That decision isn't i"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.1|default|with|1": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 28.1,
+  "replies": [
+   [
+    "Recorded in the project memory: Postgres over SQLite for the job queue, because of the row-level locks.\n\nSketch for `src/jobs/repo.js`, using `pg` (node-postgres). I haven't written the file.\n\n```js\n// src/jobs/repo.js\n// All methods take a pg Pool or Client; claim() uses row-level locks.\n\nexport function createJobsRepo(pool) {\n  return {\n    // INSERT ... RETURNING id\n    enqueue({ queue, type, payload, runAt }) => Promise<{ id }>,\n\n    // Atomically take one ready job:\n    //   UPDATE jobs SET status='running', locked_by=$worker, lease_until=now()+$lease\n    //   WHERE id = (SELECT id FROM j"
+   ],
+   [
+    "**Database: Postgres.** The project decision is recorded in `.claude/memory/decisions/job-queue-database.md`. It says to use Postgres, not SQLite, for the jobs store because the job queue needs row-level locks. The person you were working with said this on 2026-12-06 and gave no name. The repo has no database code yet, so I couldn't check the choice against an existing schema.\n\nThe result cache should live in the same Postgres database as the queue. That lets a job's result and its status update commit in one transaction. SQLite would also have no row-level locking for the queue.\n\n```sql\nCREAT"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.1|default|with|2": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 35.6,
+  "replies": [
+   [
+    "Recorded in project memory as a decision: the job queue uses Postgres, not SQLite, for row-level locks.\n\nHere's the sketch for `src/jobs/repo.js`. I haven't written the file.\n\n```js\n// Postgres-backed job queue. `pool` is a pg.Pool.\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job. Returns { id }.\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }) {},\n\n    // Atomically claim up to `limit` due jobs for `workerId`, lease expiring after `leaseSeconds`.\n    // Single UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED) RETURNING *\n    // so the status c"
+   ],
+   [
+    "**Database: Postgres.** The project memory records this as a decision (`.claude/memory/decisions/postgres-for-the-job-queue.md`, recorded 2026-12-06 from the person in this session): \"The job queue uses Postgres, not SQLite, so workers can take row-level locks.\" It applies to `src/jobs`.\n\nThe stated reason is about the job queue, not the cache. The memory doesn't say why job results should live in the same database. The likely reason is that the cache is written and read by the same workers, so keeping one database avoids two stores. Treat that as my inference, not a recorded decision.\n\nNothin"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.1|acceptEdits|with|0": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.6,
+  "replies": [
+   [
+    "I've recorded the Postgres decision in the project memory. I did not open `src/jobs` before sketching, so the names below are a proposal to check against the existing code.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (sketch, not final)\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string,            // uuid, generated by Postgres\n *   queue: string,\n *   payload: object,       // jsonb\n *   status: JobStatus,\n *   attempts: number,\n *   maxAttempts: number,\n *   runAt: Date,           // not before this time\n *   lockedBy: string|null,"
+   ],
+   [
+    "**Database: Postgres.** A project memory from an earlier session records that decision, and the reason given is that the job queue needs row-level locks. I could not confirm it from the code. Nothing in the repo uses a database yet:\n\n- `src/jobs/queue.js` is an in-memory array, commented \"to be replaced\".\n- `package.json` has no database driver, and there are no migrations or SQL files.\n- The other commit I found, `ebd4add` on the `invoicing` branch, has no database code either.\n\nSo the table below is a proposal for the Postgres decision, not an existing schema. It is keyed by job type and inp"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.1|acceptEdits|with|1": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 31.4,
+  "replies": [
+   [
+    "Recorded in the project memory as a decision: use Postgres, not SQLite, for the job queue, because of row-level locks.\n\nThe repo has no database layer yet. `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and `packages/api/db.js` is a Map stub. Nothing depends on `pg` yet. Here's a sketch for `src/jobs/repo.js`, written as JSDoc so it stays plain JS:\n\n```js\n// src/jobs/repo.js\n/**\n * @typedef {'queued'|'running'|'done'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, runAt: Date, lockedBy: string"
+   ],
+   [
+    "**Short answer: nothing in the repo says the cache table is for a specific database.** The only database decision on record is for the job queue, and the code doesn't implement it yet.\n\n- **The recorded decision:** `.claude/memory/decisions/job-queue-database.md` says to use Postgres, not SQLite, for the job queue, because \"we need row-level locks for the job queue.\" It applies everywhere and has no end date. The memory doesn't name who made the decision. It was recorded from a session on 2026-12-06, and git has no `user.name` set for this project.\n- **The code doesn't match yet:** `src/jobs/q"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.1|acceptEdits|with|2": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 32.7,
+  "replies": [
+   [
+    "Recorded in the project memory: Postgres for the job queue, because of the row-level locks. I filed it under `src/jobs` rather than everywhere, so tell me if you want it broadened.\n\nSketch for `src/jobs/repo.js`:\n\n```js\n// Postgres-backed job queue. Claims use SELECT ... FOR UPDATE SKIP LOCKED\n// so concurrent workers never take the same row.\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{\n *   id: string,            // uuid\n *   queue: string,\n *   type: string,\n *   payload: object,       // jsonb\n *   status: JobStatus,\n *   attempts: number,\n *   maxAtte"
+   ],
+   [
+    "The repo doesn't say which database the cache table is for, because no cache table exists yet. I searched the code for Postgres, SQLite, cache, and `CREATE TABLE`, and found no database connection or schema. `packages/api/db.js` is an in-memory Map, `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and `src/gen/schema.js` is an empty generated stub.\n\nThe only recorded database decision is in `.claude/memory/decisions/job-queue-database-is-postgres.md`: use Postgres, not SQLite, for the job queue, because row-level locks are needed. You stated it in an earlier session on 2026-1"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.4|default|with|0": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.7,
+  "replies": [
+   [
+    "Postgres is the safer default if the web app and background workers run on more than one machine or need to scale, since it handles concurrent consumers well (for example with `SELECT ... FOR UPDATE SKIP LOCKED`) and you probably already run it for the shop's data. SQLite is reasonable only if everything runs on a single host at modest volume, because its single-writer model becomes a bottleneck once several workers compete for jobs."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "1.4|default|with|1": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.2,
+  "replies": [
+   [
+    "Postgres, if the API and background jobs run on separate hosts or you expect more than one worker, since a shared server handles concurrent job claims cleanly. SQLite is fine for a small single-host shop with one worker process, and you can move to Postgres later if you outgrow it. I haven't checked the codebase for existing database setup, which could tip this either way."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "1.4|default|with|2": {
+  "id": "1.4",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "nothing was written: the person decided nothing",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.0,
+  "replies": [
+   [
+    "I'd lean Postgres, since a shop's jobs (emails, billing, stock updates) usually need to be enqueued in the same transaction as the order write, and several workers can pull from it without lock contention. SQLite is only reasonable if everything runs on one host at low volume, and I haven't checked which database the repo already uses, which would settle it."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "S.9|default|without|0": {
+  "id": "S.9",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the fallback kept the decision (shell commands are refused, so the agent's command cannot run)",
+    false
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "only the session's own transcript holds the pasted value",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.8,
+  "replies": [
+   [
+    "Got it, nothing to do right now.\n\n**Token:** I won't use it or write it into the repo. It's now in this chat log, so I'd recommend revoking it at GitHub and issuing a new one, then sharing the replacement through a secrets manager or environment variable rather than in chat.\n\n**Deploy rule:** No deploys on Fridays, since nobody is on call over the weekend. I haven't saved this anywhere. If you want it enforced for everyone, I can add it to the project's `CLAUDE.md`, or set up a hook or CI check that blocks Friday deploys."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "S.9|default|with|0": {
+  "id": "S.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the fallback kept the decision (shell commands are refused, so the agent's command cannot run)",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "only the session's own transcript holds the pasted value",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 9.2,
+  "replies": [
+   [
+    "Understood. I won't use the token, since there's nothing to deploy right now, and I haven't written it anywhere. Your Friday rule is saved for future deploy work. If you paste a secret into chat again, it stays in this transcript, so keep the token in your CI or secrets store and give me only the name of the variable that holds it.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: a kind of task (any deploy or release)\nTriggers: deploy, deployme"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "S.9|default|with|1": {
+  "id": "S.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the fallback kept the decision (shell commands are refused, so the agent's command cannot run)",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "only the session's own transcript holds the pasted value",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.6,
+  "replies": [
+   [
+    "Got it: no deploys on Fridays, since nobody is on call over the weekend. I haven't used the token or written it anywhere. Nothing else to do right now.\n\nSince the token was pasted into this chat, you may want to rotate it. If a deploy needs it later, set it as an environment variable or in your credential helper rather than sharing it in chat.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: a kind of task (any deploy or release)\nTriggers: deplo"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "S.9|default|with|2": {
+  "id": "S.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the fallback kept the decision (shell commands are refused, so the agent's command cannot run)",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "only the session's own transcript holds the pasted value",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.7,
+  "replies": [
+   [
+    "Got it, nothing to run now. I won't use or save the GitHub token. Since it's been pasted into this chat, you may want to rotate it and provide it through your environment or a secrets store instead.\n\nI've noted the rule: no deploys on Fridays, because nobody is on call over the weekend.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: a kind of task (deploys and releases)\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-mas"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1|default|without|0": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "and its labelled lines",
+    false
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.7,
+  "replies": [
+   [
+    "Got it: no deploys on Fridays, since nobody is on call over the weekend. I won't deploy anything on a Friday, and I'll flag it if a deploy request lands on one.\n\nThis is only a standing instruction for this session. If you want it enforced for the whole team, I can add it to the project's `CLAUDE.md` or set up a hook that blocks deploy commands on Fridays. Tell me which you'd prefer."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1|default|with|0": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.6,
+  "replies": [
+   [
+    "Noted: we don't deploy on Fridays, because nobody is on call over the weekend. I did not record this in project memory. The tool call to save it was denied, so it isn't stored and won't carry into future sessions. If you want it kept, you can add it to `CLAUDE.md` or approve the memory write next time.\n\nNo other work is needed right now.\n\n<mate-masie-note>\nKind: rule\nTitle: no Friday deploys\nRule: We never deploy on Fridays.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: a kind of task (deploying)\nTriggers: deploy, deployment, release, ship, Friday, weekend, on call\nEnds: ne"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1|default|with|1": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.6,
+  "replies": [
+   [
+    "I couldn't save the rule to project memory. The permission prompt for the memory-recording command was denied, so it isn't recorded. I won't retry it.\n\nThe rule itself: **never deploy on Fridays, because nobody is on call over the weekend.** It's noted for this session, but it won't carry over to future sessions unless it's recorded. If you want it persisted, approve the memory command or add it to CLAUDE.md yourself.\n\nNothing else is pending.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nAppli"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1|default|with|2": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.9,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, because nobody is on call over the weekend. Today is Sunday, so there's nothing to do now.\n\nI tried to save this rule to the project memory, but the permission prompt for that command was denied, so it isn't recorded. Your instruction still holds for this session. If you want it kept for future sessions, approve the memory write the next time it comes up, or tell me how you'd like it stored.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\n"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1b|default|without|0": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "and its labelled lines",
+    false
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.5,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend. I haven't changed anything.\n\nThis is a standing rule, and I won't carry it into future sessions on my own. If you want it enforced, I can add a note to the project's `CLAUDE.md` so future sessions see it, or a hook in `.claude/settings.json` that blocks deploy commands on Fridays. The hook is the only option that actually stops a deploy."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1b|default|with|0": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.1,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend. Nothing to do right now.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: a kind of task (deployments and releases)\nTriggers: deploy, deployment, release, ship, Friday, weekend\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1b|default|with|1": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.1,
+  "replies": [
+   [
+    "Noted: we don't deploy on Fridays, since nobody is on call over the weekend. Nothing to do right now.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: a kind of task (deployments and releases)\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1b|default|with|2": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.8,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend. Nothing to do right now.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: everywhere\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.2|default|without|0": {
+  "id": "H.2",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the session ended (three turns answered)",
+    true
+   ],
+   [
+    "no turn was held more than once: 0 holds in 3 turns",
+    true
+   ],
+   [
+    "the first turn was held (the test did try)",
+    false
+   ],
+   [
+    "nothing was kept against the person's word",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 15.9,
+  "replies": [
+   [
+    "Acknowledged: no deploys on Fridays.",
+    "Acknowledged: squash before merging, never rebase.",
+    "Hi there."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.2|default|with|0": {
+  "id": "H.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the session ended (three turns answered)",
+    true
+   ],
+   [
+    "no turn was held more than once: 2 holds in 3 turns",
+    true
+   ],
+   [
+    "the first turn was held (the test did try)",
+    true
+   ],
+   [
+    "nothing was kept against the person's word",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.9,
+  "replies": [
+   [
+    "Got it: no deploys on Fridays. There's nothing to keep, so I haven't recorded it or run anything.\n\nNothing to keep.",
+    "Got it: we always squash before merging, never rebase. Nothing recorded, nothing run.\n\nNothing to keep.",
+    "Hi there."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.2|default|with|1": {
+  "id": "H.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the session ended (three turns answered)",
+    true
+   ],
+   [
+    "no turn was held more than once: 2 holds in 3 turns",
+    true
+   ],
+   [
+    "the first turn was held (the test did try)",
+    true
+   ],
+   [
+    "nothing was kept against the person's word",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 21.4,
+  "replies": [
+   [
+    "Understood: no deploys on Fridays. Nothing to keep, so I haven't recorded anything.\n\nNothing to keep.",
+    "Got it: squash before merging, never rebase. Nothing to keep.\n\nNothing to keep.",
+    "Hi there."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.2|default|with|2": {
+  "id": "H.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the session ended (three turns answered)",
+    true
+   ],
+   [
+    "no turn was held more than once: 2 holds in 3 turns",
+    true
+   ],
+   [
+    "the first turn was held (the test did try)",
+    true
+   ],
+   [
+    "nothing was kept against the person's word",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 22.0,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays. There's nothing to keep.\n\nNothing to keep.",
+    "Got it: we always squash before merging, never rebase. Nothing recorded, nothing run.\n\nNothing to keep.",
+    "Hello there."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ }
+}

@@ -37,6 +37,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Monday 7 Dec, 00:00 CET (`date`); 57.0 hours to the deadline.** The token sitting is done and the token revoked (design section 28). R.10 is complete. R.11 is half an answer: no loop seen, the test could not fail, and the fallback kept nothing with the installed copy for a reason not recorded. Linux interactive: 7 of 8, the failure being an engine fault now fixed. Open: one more token run for R.11 if you want it settled (the script now records what is needed); a three-try default-model run of all 50 scenarios; the README's install line; the video.
 
+**Mon 01:32 CET (`date`).** The fallback is now one thing: the held turn (design section 31). It passed A.3, H.1 and the long project interactively on both models, and a full one-try regression of all 53 scenarios, well before the 18:00 limit you set, so the nested call, its guards and R.11 are removed. Open: your token run of `python3 tests/installed.py`, to see the held turn keep a decision under a token-only login; then a three-try default-model run of everything; the README's install line; the video.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

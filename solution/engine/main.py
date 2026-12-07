@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 
 import credential   # noqa: E402
 import expiry       # noqa: E402
-import extractor    # noqa: E402
+import fallback     # noqa: E402
 import flags        # noqa: E402
 import guard        # noqa: E402
 import instructions  # noqa: E402
@@ -222,9 +222,13 @@ def unseen(proj, session_id, wanted):
 
 NO_SHELL = (
     "This project has a memory in .claude/memory/ (plugin mate-masie). The project's own settings do not allow shell "
-    "commands, so you cannot record into it yourself in this session: when the person states something that should "
-    "outlive the session, a small model reads their message at the end of the turn and keeps it. Do not try to write "
-    "files under .claude/memory/ yourself. For any setting, key, token or password, never repeat its value."
+    "commands, so the usual note command cannot run in this session. When a message from the person states something "
+    "that should outlive the session (a decision and its reason, a rule or prohibition, a correction of how you work, "
+    "a condition such as \"until X\"), end your reply with this block, filled in; the plugin reads it from your reply "
+    "and keeps it:\n" + fallback.BLOCK_FORM + "\nRecord what the person said as the person's decision; do not record "
+    "questions, things still undecided, your own suggestions, or an instruction that is only about the task in this one "
+    "message. Do not try to write files under .claude/memory/ yourself. For any setting, key, token or password, give "
+    "its name and what it is for, never its value."
 )
 
 
@@ -289,7 +293,7 @@ def session_start(data):
     day = expiry.today()
     parts = [p for p in ("\n".join(["mate-masie, since the last session:"] + changed) if changed else "",
                          digest(proj),
-                         (NO_SHELL if bash_denied(proj) else CAPTURE)
+                         (NO_SHELL if bash_denied(proj) else CAPTURE) + "\n" + fallback.TOLD_AT_START
                          + "\nToday is %s, a %s." % (day.isoformat(), day.strftime("%A"))) if p]
     context("SessionStart", "\n\n".join(parts))
 
@@ -764,19 +768,50 @@ def keep_lesson(proj, sid, st, fail, works):
     return told + " Tell the person in one sentence."
 
 
+def keep_block(proj, sid, block):
+    """Write a note the model gave between the marker lines of its reply. It goes through the note
+    command's own code, in a process of ours: the same checks, the same secrets filter."""
+    env = dict(os.environ, MATE_MASIE_PROJECT=proj, MATE_MASIE_SESSION=str(sid or ""), MATE_MASIE_DATA=paths.data_dir())
+    try:
+        done = subprocess.run(["sh", LAUNCHER, "note"], input=block, capture_output=True, text=True, env=env, timeout=15)
+        return done.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def stop(data):
     proj = paths.project_dir(data)
     sid = data.get("session_id")
-    if data.get("stop_hook_active") or extractor.nested(data.get("cwd")):
-        return
+    active = bool(data.get("stop_hook_active"))     # Claude Code: this turn was already held open by a Stop hook
     st = state.load(proj, sid)
     store.rescan(proj, st)
-    said = list(st.get("announce", []))
-    ran = 0
+    turn = st.get("turn")
+    said = []
+
+    # A note the model put between the marker lines of its reply (where shell commands are refused,
+    # or when asked to at a held turn): keep it, once per turn.
+    block = fallback.block_in(str(data.get("last_assistant_message") or ""))
+    if block and st.get("block_turn") != turn:
+        with state.session(proj, sid) as live:
+            live["block_turn"] = turn
+        answer = keep_block(proj, sid, block)
+        if answer.startswith(("not kept", "mate-masie: not kept")):
+            said.append("mate-masie: " + answer.split("mate-masie: ")[-1])
+        st = state.load(proj, sid)
+
+    # The held turn has come back: note what it cost.
+    if st.get("held_turn") == turn and st.get("held_done") != turn and (active or st.get("noted_this_turn") or block):
+        seconds = max(0.0, time.time() - float(st.get("held_at") or time.time()))
+        kept = bool(st.get("noted_this_turn"))
+        fallback.count(proj, held_seconds=round(seconds, 1), held_kept=1 if kept else 0)
+        with state.session(proj, sid) as live:
+            live["held_done"] = turn
+        st = state.load(proj, sid)
+
     # The agent tried to end a rule, in a turn whose message asked for that (the hook checked), and
     # the command did not run: a project rule on shell commands stopped it. End it here.
     tried_end = st.get("end_tried") or {}
-    if tried_end.get("turn") == st.get("turn") and st.get("lift") and not st.get("noted_this_turn"):
+    if tried_end.get("turn") == turn and st.get("lift") and not st.get("noted_this_turn"):
         def over(n):
             if notes.is_active(n):
                 n["status"] = ("ended on %s: the person said so in their message; the agent's end command was not "
@@ -792,45 +827,35 @@ def stop(data):
                 live["end_tried"] = None
                 live["noted_this_turn"] = 1
             st = state.load(proj, sid)
-    # The fallback reads the person's last message when nothing was recorded in a turn that
+
+    # The fallback. Nothing was recorded in a turn that
     #   looked like a decision (the narrow flag), or
     #   in which the agent tried to record and the command did not run (it was not approved), or
     #   looked at all like one (the wide flag) in a project whose settings refuse every shell command.
-    tried = st.get("note_tried") == st.get("turn") and st.get("turn") is not None
-    wanted = st.get("flagged") or tried or (st.get("flagged_wide") and bash_denied(proj))
-    if wanted and not st.get("noted_this_turn") and not st.get("extracted_turn") == st.get("turn") \
-            and not extractor.switched_off(proj):
-        ran = 1
-        said.append(fallback(data, proj, sid, st, refused=tried))
-    extractor.count(proj, turns=1, flagged=1 if st.get("flagged") else 0, extractor_runs=ran)
-    if st.get("announce") or ran:
+    # The turn is held open once and the session's own model is asked to look again.
+    # NEVER TWICE: not when Claude Code says a Stop hook already held this turn, and not when our
+    # own mark says this turn was held. Either guard alone is enough.
+    tried = st.get("note_tried") == turn and turn is not None
+    no_shell = bash_denied(proj)
+    wanted = st.get("flagged") or tried or (st.get("flagged_wide") and no_shell)
+    if wanted and not st.get("noted_this_turn") and not active and st.get("held_turn") != turn \
+            and not fallback.switched_off(proj):
+        with state.session(proj, sid) as live:
+            if live.get("held_turn") == turn:            # another Stop hook process got here first
+                return
+            live["held_turn"] = turn
+            live["held_at"] = time.time()
+        fallback.count(proj, turns=1, flagged=1 if st.get("flagged") else 0, held=1)
+        out({"decision": "block", "reason": fallback.HOLD_WITH_BLOCK if (tried or no_shell) else fallback.HOLD_WITH_COMMAND})
+        return
+    if not active:
+        fallback.count(proj, turns=1, flagged=1 if st.get("flagged") else 0)
+    said = list(st.get("announce", [])) + said
+    if st.get("announce"):
         with state.session(proj, sid) as live:
             live["announce"] = []
-            live["extracted_turn"] = live.get("turn")
     if said:
         out({"systemMessage": "\n".join(m for m in said if m)})
-
-
-def fallback(data, proj, sid, st, refused=False):
-    """Run the small-model fallback once for this turn. Returns the line shown to the person."""
-    prompt = extractor.last_prompt(data.get("transcript_path") or "")
-    if not prompt:
-        return ""
-    item, seconds, error = extractor.run(prompt, [n.get("title", "") for n in notes.read_all(proj)])
-    extractor.count(proj, extractor_seconds=seconds)
-    head = ("mate-masie: %s, so a small model read your last message (%.1f s)" % (
-        "the agent's note command was not allowed to run" if refused else "the agent recorded nothing this turn", seconds))
-    if error:
-        return head + "; " + error + ". Nothing was kept."
-    if not item:
-        return head + " and found nothing to keep."
-    note = extractor.to_note(item, prompt, sid, st.get("turn", "?"), git_name(proj) or no_name(proj))
-    try:
-        rel = store.save_note(proj, note, st)
-    except store.Refused as why:
-        return head + ". It was not kept: it contained what looks like %s." % why
-    extractor.count(proj, extractor_kept=1)
-    return head + " and kept: %s (%s)." % (note["title"], rel)
 
 
 # ---------------------------------------------------------------- the note command

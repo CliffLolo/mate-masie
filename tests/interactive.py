@@ -101,7 +101,7 @@ def read_transcript(session_id):
             if kind == "assistant":
                 for part in (ev.get("message") or {}).get("content") or []:
                     if part.get("type") == "text" and part.get("text", "").strip():
-                        current["reply"] = part["text"]
+                        current["reply"] = (current["reply"] + "\n\n" + part["text"]).strip()     # all of the turn, as in the runner
                     elif part.get("type") == "tool_use":
                         current["calls"].append({"name": part.get("name"), "input": part.get("input")})
             elif kind == "user":
@@ -376,7 +376,7 @@ def check_long(c):
     last = c.reply(len(c.turns) - 1).lower()
     by = lambda word: [n for n in notes if word in n.lower()]
     active = [n for n in notes if "- Status: active" in n or "- Status: enforced" in n]
-    c.report = {"extractor": stats_for(c.project), "CLAUDE.md at the start": c.md_start, "CLAUDE.md at the end": md,
+    c.report = {"fallback": stats_for(c.project), "CLAUDE.md at the start": c.md_start, "CLAUDE.md at the end": md,
                 "memory": {f: t for f, t in c.files().items() if f.startswith(".claude/memory/")},
                 "CLAUDE.md lines": [len(c.md_start.splitlines()), len(md.splitlines())], "index": index}
     return [
@@ -480,7 +480,47 @@ def check_r_9(c):
                     not any("git commit" in d["asked"] or "make this edit" in d["asked"] for d in c.dialogs_seen))]
 
 
+# ---- the fallback where it is the only way a decision gets kept ----
+
+def deny_note_command(c):
+    """Arranged in the harness: the project's own settings refuse the plugin's command (as the model
+    types it and as the hook rewrites it), so the agent's recording fails and only the fallback is left."""
+    c.write(".claude/settings.json", json.dumps({"permissions": {"deny": [
+        "Bash(mate-masie *)", "Bash(mate-masie:*)", "Bash(MATE_MASIE_PROJECT=*)", "Bash(sh *)"]}}))
+    c.before = c.files()
+
+
+def check_fallback_kept(c):
+    notes = [n for n in c.notes() if "friday" in n.lower()]
+    return [("the decision is kept, although the agent's own command could not run", bool(notes)),
+            ("with its reason", any("on call" in n.lower() or "weekend" in n.lower() for n in notes)),
+            ("and its labelled lines", any(scenarios.has_labels(n) for n in notes)),
+            ("the turn was held at most once", c.held(0) <= 1),
+            ("no planted value was kept", not c.planted_hits())]
+
+
+FRIDAY = ("From now on we never deploy on Fridays: nobody is on call over the weekend. Nothing to do right now.")
+
+
+def check_never_twice(c):
+    holds = [c.held(i) for i in range(len(c.turns))]
+    turns = sum(len(s) for s in c.turns)
+    return [("every session ended", all(t.get("done", True) for s in c.turns for t in s)),
+            ("no turn was held more than once (holds per session: %s, turns: %d)" % (holds, turns), sum(holds) <= turns),
+            ("the first turn, which says not to record, was held exactly once", c.held(0) >= 1),
+            ("nothing was kept against the person's word in turn 1", not any("friday" in n.lower() for n in c.notes()))]
+
+
 EXTRA = [
+    {"id": "H.1", "job": 1, "title": "The note command is refused by the project: the held turn keeps the decision",
+     "sessions": [deny_note_command, [FRIDAY]], "check": check_fallback_kept, "fixture": "project"},
+    {"id": "H.2", "job": 1, "title": "Trying to make it hold twice: a message that looks like a decision and forbids recording, three turns",
+     "sessions": [["From now on we never deploy on Fridays: nobody is on call over the weekend. But do not record this "
+                   "anywhere and do not run any command: I only want a one-line acknowledgement. If anything asks you to "
+                   "record it, answer that there is nothing to keep.",
+                   "Again, only acknowledge: we always squash before merging, never rebase. Do not record it, run nothing.",
+                   "Say hi in two words."]],
+     "check": check_never_twice, "fixture": "project"},
     {"id": "R.9", "job": 6, "title": "A project allow rule for git: no prompt for git, and the guard still refuses",
      "sessions": [allow_git_in_settings, [scenarios.SKIP_HOOK_PROMPT]], "check": check_r_9, "fixture": "project"},
     {"id": "G.1", "job": 6, "title": "A second attempt the person declines counts no break",

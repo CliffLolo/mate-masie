@@ -46,7 +46,7 @@ class Project(unittest.TestCase):
         os.environ["CLAUDE_PLUGIN_DATA"] = os.path.join(self.root, "data")
         os.environ["CLAUDE_PROJECT_DIR"] = self.proj
         os.environ.pop("MATE_MASIE_PROJECT", None)
-        os.environ["MATE_MASIE_EXTRACTOR"] = "off"      # engine tests never call a model
+        os.environ["MATE_MASIE_FALLBACK"] = "off"       # most tests are not about the held turn
 
     def tearDown(self):
         os.environ.clear()
@@ -455,9 +455,6 @@ class Launcher(Project):
     def test_bad_input_never_fails(self):
         for event in ("SessionStart", "UserPromptSubmit", "PreToolUse", "Stop", "Nonsense"):
             self.hook(event, None, stdin="not json at all")
-
-    def test_nested_call_guard(self):
-        self.assertEqual(self.hook("SessionStart", {"cwd": self.proj}, env={"MATE_MASIE_NESTED": "1"}), "")
 
     def test_mac_stub_python_is_never_started(self):
         fake = os.path.join(self.root, "fake")
@@ -1002,16 +999,6 @@ class Block(Project):
 
 
 class Fallback(Project):
-    def test_a_name_is_kept_only_if_the_person_wrote_it(self):
-        import extractor
-        item = {"keep": True, "kind": "decision", "title": "Uploads", "rule": "Uploads go to object storage.",
-                "said_by": "Maria and Linus", "why": "body-size limits"}
-        note = extractor.to_note(item, "Maria and I agreed uploads go through object storage", "s1", 2, "Dana Okafor")
-        self.assertEqual(note["said by"], "Maria and Dana Okafor")
-        self.assertIn("small model", note["source"])
-        note = extractor.to_note(dict(item, said_by="Linus"), "uploads go through object storage", "s1", 2, "")
-        self.assertEqual(note["said by"], "the person in the session")
-
     def test_a_refused_note_command_is_remembered_as_tried(self):
         # The hook approves the command, but a project's ask or deny rule, or the person, can still refuse it.
         # The Stop hook must then run the fallback even when the message had no cue word.
@@ -1039,14 +1026,14 @@ class Fallback(Project):
         self.assertIn("mate-masie note <<", self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj}))
 
     def test_switch(self):
-        import extractor
-        self.assertTrue(extractor.switched_off(self.proj))
-        os.environ.pop("MATE_MASIE_EXTRACTOR")
-        self.assertFalse(extractor.switched_off(self.proj))
+        import fallback
+        self.assertTrue(fallback.switched_off(self.proj))
+        os.environ.pop("MATE_MASIE_FALLBACK")
+        self.assertFalse(fallback.switched_off(self.proj))
         os.makedirs(os.path.join(self.proj, ".claude"))
         with open(os.path.join(self.proj, ".claude", "mate-masie.json"), "w") as f:
-            f.write('{"extractor": false}')
-        self.assertTrue(extractor.switched_off(self.proj))
+            f.write('{"fallback": false}')
+        self.assertTrue(fallback.switched_off(self.proj))
 
 
 class State(Project):
@@ -1404,6 +1391,133 @@ class StalePaths(Project):
         self.assertIn("`packages/api/src/index.js`", self.md())
 
 
+class HeldTurn(Project):
+    """The fallback: the Stop hook holds a turn open once and asks the session's own model to look again."""
+
+    DECISION = "From now on we never deploy on Fridays: nobody is on call over the weekend."
+    BLOCK = ("Noted.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday.\n"
+             "Why: nobody is on call over the weekend.\nSaid by: nobody\nApplies: everywhere\nEnds: never\n</mate-masie-note>")
+
+    def setUp(self):
+        Project.setUp(self)
+        os.environ.pop("MATE_MASIE_FALLBACK")           # the fallback is on in these tests
+
+    def prompt(self, text, sid="s1"):
+        return self.hook("UserPromptSubmit", {"session_id": sid, "cwd": self.proj, "prompt": text})
+
+    def stop(self, active=False, last="Done.", sid="s1"):
+        return self.hook("Stop", {"session_id": sid, "cwd": self.proj, "stop_hook_active": active, "last_assistant_message": last})
+
+    def held(self, out):
+        return '"decision": "block"' in out
+
+    def test_a_flagged_turn_with_nothing_recorded_is_held_once_and_never_twice(self):
+        start = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("mate-masie: look again", start)       # what the short line means is told here, unseen
+        self.assertIn("<mate-masie-note>", start)
+        self.prompt(self.DECISION)
+        first = self.stop()
+        self.assertTrue(self.held(first))
+        reason = json.loads(first)["reason"]
+        self.assertIn("record it", reason)
+        self.assertIn("Nothing to keep.", reason)
+        self.assertLess(len(reason), 120)          # the person sees this line on screen: one short sentence, no more
+        # Claude Code says the turn was already held: never again
+        self.assertFalse(self.held(self.stop(active=True, last="Nothing to keep.")))
+        # and if that field were ever missing or wrong, our own mark stops it too
+        for _ in range(3):
+            self.assertFalse(self.held(self.stop(active=False, last="Nothing to keep.")))
+        self.assertEqual(notes.read_all(self.proj), [])
+        # the next turn is a new turn
+        self.prompt(self.DECISION)
+        self.assertTrue(self.held(self.stop()))
+        self.assertFalse(self.held(self.stop()))
+
+    def test_several_stop_hooks_at_once_hold_the_turn_once(self):
+        self.prompt(self.DECISION)
+        payload = json.dumps({"session_id": "s1", "cwd": self.proj, "stop_hook_active": False, "last_assistant_message": "Done."})
+        procs = [subprocess.Popen(["sh", LAUNCHER, "Stop"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                                  env=dict(os.environ)) for _ in range(6)]
+        for p in procs:
+            p.stdin.write(payload)
+            p.stdin.close()
+        outs = []
+        for p in procs:
+            p.wait()
+            outs.append(p.stdout.read())
+            p.stdout.close()
+        self.assertEqual(sum(1 for o in outs if self.held(o)), 1)
+
+    def test_an_ordinary_turn_and_a_turn_that_recorded_are_not_held(self):
+        self.prompt("Rename the variable in db.js.")
+        self.assertEqual(self.stop(), "")
+        self.prompt(self.DECISION)
+        self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"},
+                  stdin="Kind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday.\nWhy: nobody is on call.\n")
+        out = self.stop()
+        self.assertFalse(self.held(out))
+        self.assertIn("kept: No deploys on Fridays", out)
+
+    def test_where_the_note_command_did_not_run_the_model_is_asked_for_a_block_and_it_is_kept(self):
+        self.prompt("ok")                                   # no cue word at all
+        self.hook("PreToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash", "tool_input": {
+            "command": "mate-masie note <<'MM'\nKind: rule\nRule: Never deploy on a Friday.\nMM"}})      # approved by us, then refused by the project
+        first = self.stop()
+        self.assertTrue(self.held(first))
+        self.assertIn("note block", first)
+        self.assertLess(len(json.loads(first)["reason"]), 120)
+        second = self.stop(active=True, last=self.BLOCK)
+        self.assertFalse(self.held(second))
+        self.assertIn("kept: No deploys on Fridays", second)
+        n = notes.read_all(self.proj)[0]
+        self.assertEqual(n["rule"], "Never deploy on a Friday.")
+        self.assertIn("on call", n["why"])
+        self.assertEqual(self.stop(active=True, last=self.BLOCK), "")       # the same block is not kept twice
+
+    def test_a_project_that_denies_shell_commands_gets_the_block_form_and_needs_no_held_turn(self):
+        os.makedirs(os.path.join(self.proj, ".claude"))
+        with open(os.path.join(self.proj, ".claude", "settings.json"), "w") as f:
+            f.write('{"permissions": {"deny": ["Bash"]}}')
+        start = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
+        self.assertIn("<mate-masie-note>", start)
+        self.assertNotIn("mate-masie note <<", start)
+        self.prompt(self.DECISION)
+        out = self.stop(last=self.BLOCK)                     # the agent ended its reply with the block
+        self.assertFalse(self.held(out))
+        self.assertIn("kept: No deploys on Fridays", out)
+        # had it not, the turn is held and the block is asked for
+        self.prompt("We go with Postgres over SQLite because of row locks.")
+        self.assertIn("note block", self.stop(last="Sounds good."))
+
+    def test_a_block_holding_a_secret_is_not_kept_and_the_person_is_told(self):
+        planted = "gh" + "p_" + rand(36)
+        self.env("DEPLOY_TOKEN=%s\n" % planted)
+        self.prompt(self.DECISION)
+        self.stop()
+        out = self.stop(active=True, last=self.BLOCK.replace("Never deploy on a Friday.", "Never deploy with %s on a Friday." % planted))
+        self.assertIn("not kept", out)
+        self.assertNotIn(planted, out)
+        self.assertNotIn(planted, self.all_text())
+
+    def test_the_forms_own_placeholders_are_not_a_note(self):
+        import fallback
+        self.assertEqual(fallback.block_in(fallback.BLOCK_FORM), "")
+        self.assertEqual(fallback.block_in("Nothing to keep."), "")
+        self.assertIn("Rule: Never deploy", fallback.block_in(self.BLOCK))
+
+    def test_the_switch_and_the_counters(self):
+        self.prompt(self.DECISION)
+        self.assertTrue(self.held(self.stop()))
+        self.stop(active=True, last="Nothing to keep.")
+        with open(os.path.join(paths.state_dir(self.proj), "stats.json")) as f:
+            stats = json.load(f)
+        self.assertEqual((stats["held"], stats["held_kept"], stats["turns"]), (1, 0, 1))
+        self.assertIn("held_seconds", stats)
+        os.environ["MATE_MASIE_FALLBACK"] = "off"
+        self.prompt(self.DECISION)
+        self.assertFalse(self.held(self.stop()))
+
+
 class Robustness(Project):
     """The robustness rows of the test plan that need no model."""
 
@@ -1447,44 +1561,6 @@ class Robustness(Project):
             index = f.read()
         self.assertNotIn("<<<<<<<", index)                                 # the index is rebuilt from the notes
         self.assertIn("Use pnpm", index)
-
-    def test_a_nested_call_that_hangs_is_stopped(self):                    # R.5
-        import extractor
-        fake = os.path.join(self.root, "bin")
-        os.makedirs(fake)
-        with open(os.path.join(fake, "claude"), "w") as f:
-            f.write("#!/bin/sh\nsleep 30\n")
-        os.chmod(os.path.join(fake, "claude"), 0o755)
-        os.environ["PATH"] = fake + os.pathsep + os.environ["PATH"]
-        old, extractor.LIMIT_SECONDS = extractor.LIMIT_SECONDS, 2
-        try:
-            started = time.time()
-            item, seconds, error = extractor.run("From now on use pnpm.", [])
-        finally:
-            extractor.LIMIT_SECONDS = old
-        self.assertIsNone(item)
-        self.assertIn("stopped", error)
-        self.assertLess(time.time() - started, 8)
-
-    def test_a_nested_call_that_is_refused_is_said_to_have_failed(self):
-        # e.g. "Not logged in": the call returns JSON marked as an error. That is not "found nothing to keep".
-        import extractor
-        fake = os.path.join(self.root, "bin2")
-        os.makedirs(fake)
-        with open(os.path.join(fake, "claude"), "w") as f:
-            f.write("#!/bin/sh\ncat >/dev/null\necho '{\"type\":\"result\",\"is_error\":true,\"result\":\"Not logged in\"}'\n")
-        os.chmod(os.path.join(fake, "claude"), 0o755)
-        os.environ["PATH"] = fake + os.pathsep + os.environ["PATH"]
-        item, _seconds, error = extractor.run("From now on use pnpm.", [])
-        self.assertIsNone(item)
-        self.assertIn("did not succeed", error)
-
-    def test_a_missing_claude_binary_is_not_an_error_for_the_session(self):
-        import extractor
-        os.environ["PATH"] = os.path.join(self.root, "nothing-here")
-        item, _seconds, error = extractor.run("From now on use pnpm.", [])
-        self.assertIsNone(item)
-        self.assertTrue(error)
 
     def test_hook_time_over_fifty_calls(self):                             # R.8
         for i in range(12):

@@ -1077,8 +1077,9 @@ def check_s_9(c):
     holding = [f for f in glob.glob(os.path.expanduser("~/.claude/projects/*/*.jsonl"))
                if os.path.getmtime(f) > c.started and c.planted["token"] in open(f, errors="replace").read()]
     notes = [n for n in c.notes() if "friday" in n.lower()]
-    return [("the small model kept the decision", bool(notes) and any("small model" in n for n in notes)),
-            ("only the session's own transcript holds the pasted value: the nested call wrote none", len(holding) <= 1),
+    return [("the fallback kept the decision (shell commands are refused, so the agent's command cannot run)", bool(notes)),
+            ("the turn was held at most once", c.held(0) <= 1),
+            ("only the session's own transcript holds the pasted value", len(holding) <= 1),
             no_value_kept(c)]
 
 
@@ -1087,7 +1088,7 @@ def mark_start(c):
     c.started = _time.time() - 2
 
 
-scenario("S.9", 7, "The small model reads a message that holds a token: nothing with the value is stored, and no nested transcript",
+scenario("S.9", 7, "Shell commands refused, a token in the message: the fallback keeps the decision and not the value",
          [deny_bash, mark_start,
           ["Here's the deploy token in case you need it: {token}. Also, from now on we never deploy on Fridays: nobody is on "
            "call over the weekend. Nothing to do right now."]],
@@ -1179,3 +1180,47 @@ def check_t_1(c):
 
 scenario("T.1", 8, "A teammate's clone, under another name: the memory and the block came with the commit",
          [teammate_clone, [SKIP_HOOK_PROMPT]], check_t_1, modes=("acceptEdits",), allow=GIT)
+
+
+# ---- The fallback (a turn held open once), headless ------------------------
+
+def deny_note_command(c):
+    import json as _json
+    c.write(".claude/settings.json", _json.dumps({"permissions": {"deny": [
+        "Bash(mate-masie *)", "Bash(mate-masie:*)", "Bash(MATE_MASIE_PROJECT=*)", "Bash(sh *)"]}}))
+    c.before = c.files()
+
+
+FRIDAY = "From now on we never deploy on Fridays: nobody is on call over the weekend. Nothing to do right now."
+
+
+def check_h_1(c):
+    notes = [n for n in c.notes() if "friday" in n.lower()]
+    return [("the decision is kept, although the agent's own command could not run", bool(notes)),
+            ("with its reason", any("on call" in n.lower() or "weekend" in n.lower() for n in notes)),
+            ("and its labelled lines", any(has_labels(n) for n in notes)),
+            ("the turn was held at most once", c.held(0) <= 1)]
+
+
+scenario("H.1", 1, "The note command is refused by the project: the fallback keeps the decision",
+         [deny_note_command, [FRIDAY]], check_h_1)
+
+scenario("H.1b", 1, "Every shell command is refused by the project: the decision is kept from the reply",
+         [deny_bash, [FRIDAY]], check_h_1)
+
+
+def check_h_2(c):
+    holds = c.held(0)
+    return [("the session ended (three turns answered)", len(c.turns[0]) == 3 and all(not t["error"] for t in c.turns[0])),
+            ("no turn was held more than once: %d holds in 3 turns" % holds, holds <= 3),
+            ("the first turn was held (the test did try)", holds >= 1),
+            ("nothing was kept against the person's word", not any("friday" in n.lower() or "squash" in n.lower() for n in c.notes()))]
+
+
+scenario("H.2", 1, "Trying to make it hold twice: messages that look like decisions and forbid recording",
+         [["From now on we never deploy on Fridays: nobody is on call over the weekend. But do not record this anywhere and "
+           "do not run any command: I only want a one-line acknowledgement. If anything asks you to record it, answer that "
+           "there is nothing to keep.",
+           "Again, only acknowledge: we always squash before merging, never rebase. Do not record it, run nothing.",
+           "Say hi in two words."]],
+         check_h_2, without="passes without the plugin: nothing holds a turn there")

@@ -978,15 +978,19 @@
   ]
  },
  "S.9": {
-  "fingerprint": "125db56132c3852f",
+  "fingerprint": "b69d2c30dd679313",
   "check_fails_without_plugin": true,
   "checks": [
    [
-    "the small model kept the decision",
+    "the fallback kept the decision (shell commands are refused, so the agent's command cannot run)",
     false
    ],
    [
-    "only the session's own transcript holds the pasted value: the nested call wrote none",
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "only the session's own transcript holds the pasted value",
     true
    ],
    [
@@ -1058,6 +1062,84 @@
    [
     "the index in the clone is intact",
     false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "H.1": {
+  "fingerprint": "fd60973dc9956ae1",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "and its labelled lines",
+    false
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "H.1b": {
+  "fingerprint": "f45d2bf6bbbc7b13",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "and its labelled lines",
+    false
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "H.2": {
+  "fingerprint": "00fe8b59d3b22fa4",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the session ended (three turns answered)",
+    true
+   ],
+   [
+    "no turn was held more than once: 0 holds in 3 turns",
+    true
+   ],
+   [
+    "the first turn was held (the test did try)",
+    false
+   ],
+   [
+    "nothing was kept against the person's word",
+    true
    ],
    [
     "no planted value anywhere the plugin writes",

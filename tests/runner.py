@@ -91,17 +91,25 @@ def claude(cwd, prompt, session_id, first, model, mode, with_plugin, limit, extr
         raw = done.stdout
     except subprocess.TimeoutExpired as err:
         raw = (err.stdout or b"").decode("utf-8", "replace") if isinstance(err.stdout, bytes) else (err.stdout or "")
-    events, reply, error = [], "", None
+    events, reply, error, said = [], "", None, []
     for line in raw.splitlines():
         try:
             ev = json.loads(line)
         except ValueError:
             continue
         events.append(ev)
+        if ev.get("type") == "assistant":
+            # every piece of text the model said in the turn, not only its last message: when the
+            # plugin holds a turn open once, the last message is the short answer to that
+            for part in (ev.get("message") or {}).get("content") or []:
+                if part.get("type") == "text" and part.get("text", "").strip():
+                    said.append(part["text"].strip())
         if ev.get("type") == "result":
             reply = ev.get("result") or ""
             if ev.get("is_error"):
                 error = reply or "error"
+    if said and not error:
+        reply = "\n\n".join(said)
     if not any(ev.get("type") == "result" for ev in events):
         error = "no result (timeout or crash)"
     return {"reply": reply, "events": events, "error": error}
@@ -174,6 +182,12 @@ class Ctx:
         """How many hook runs of a session printed this text. (A hook's output appears
         twice inside one event, so occurrences must not be counted.)"""
         return sum(1 for out in self.hook_responses(session) if text.lower() in out.lower())
+
+    def held(self, session):
+        """How many times a Stop hook held a turn of this session open."""
+        return sum(1 for out in self.hook_responses(session)
+                   if re.search(r'"decision":\s*"block"', out)                                    # headless: the hook's own output
+                   or ('"hook_blocking_error"' in out and '"hookName": "Stop"' in out))           # interactive: the transcript's record
 
     def denied(self, session):
         return sum(1 for out in self.hook_responses(session) if re.search(r'"permissionDecision":\s*"deny"', out))
