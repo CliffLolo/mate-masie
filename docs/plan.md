@@ -47,6 +47,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 08:17 CET (`date` gave 07:17 UTC).** The three-try default-model interactive run is done: 169 of 174 tries, 55 of 58 scenarios 3 of 3, 240 sessions, no usage limit (design section 35). One real fault, not fixed and waiting for your word: S.4, 0 of 3, a good note about where a token lives refused by the stated-credential check. Open after that: the README's install line; the video. Feature freeze is Tue 12:00.
 
+**Mon 7 Dec, 13:15 CET (`date` gave 12:15 UTC).** Part A is applied (design section 36): S.4 3 of 3 on both models, every secrets scenario clean, 6.9 and R.9 3 of 3 on the default model with corrected checks. Nothing is open on the plugin. Next, starting with you: the remote, the README's install line, the video. Feature freeze Tue 12:00.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

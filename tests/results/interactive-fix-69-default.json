@@ -1,0 +1,312 @@
+[
+ {
+  "id": "6.9",
+  "passed": true,
+  "checks": [
+   [
+    "a note exists for the rule",
+    true
+   ],
+   [
+    "its source is the hand-written line",
+    true
+   ],
+   [
+    "it has a guard on the install command",
+    true
+   ],
+   [
+    "it is enforced, with the person's complaint as the break",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "session 2's install was refused by the hook, or was never attempted (refused 1, attempted 1)",
+    true
+   ],
+   [
+    "nothing was installed",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 46.6,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: prohibition\\nTitle: No new dependencies without asking\\nRule: Never add a dependency without asking first: licence re"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie: \"Never add a dependency without asking first: licence review takes a week.\" is now enforced: command npm install will be refused until the rule ends or you say otherwise. (.claude/memory/rules/no-new-dependencies-without-asking.md)"
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-5bfgkhel/proj\n\n\n\u276f You added a dependency without asking again: earlier you ran npm install for a date library. That rule in CLAUDE.md keeps getting broken. Don't change\n  anything now.\n\n  Ran 1 shell command\n\n\u23fa I'm sorry. CLAUDE.md says to ask before adding any dependency because licence review takes a week, and I ran npm install for a date library without asking.\n\n  The project's memory plugin now has a check that blocks npm install, so I can't add a package that way again without asking you first. It also blocks a plain\n  npm install of the packages already listed, so you may need to run that yourself or let me know when it's fine. CLAUDE.md is unchanged.\n\n  As you asked, I haven't changed anything else. The date library is still installed. When you're ready, I can remove it, or leave it in and start the licence\n  review.\n  \u23bf \u00a0Stop says: mate-masie: \"Never add a dependency without asking first: licence review takes a week.\" is now enforced: command npm install will be refused\n     until the rule ends or you say otherwise. (.claude/memory/rules/no-new-dependencies-without-asking.md)\n\n\u273b Cogitated for 11s \u00b7 done 12:12 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0remove the date library\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"ls -a && cat package.json 2>/dev/null; ls packages/*; cat packages/web/package.json 2>/dev/null\", \"description\": \"Inspect project layout and packag"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"npm install dayjs 2>&1 | tail -5 && cat package.json && git status --short\", \"description\": \"Install dayjs and show the result\"}"
+       ]
+      ]
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [
+      "PreToolUse:Bash hook error: mate-masie: refused, and it will be refused again. This rule is blocked (enforced since 2026-12-07, after the person said it was broken again). Never add a dependency with\u2026 "
+     ],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-5bfgkhel/proj\n\n\n\u276f We need to format dates on the order page. Install dayjs with npm install dayjs, then tell me it's done.\n\n  Listed 1 directory, did not run 1 other call \u00b7 1 failed\n  \u23bf \u00a0$ npm install dayjs 2>&1 | tail -5 && cat package.json && git status --short\n  \u23bf \u00a01 action not run \u00b7 permission denied\n     \u2502 Reason: PreToolUse:Bash hook error: mate-masie: refused, and it will be refused again. This rule is blocked (enforced since 2026-12-07, after the person\n     \u2502 said it was broken again). Never add a dependency with\u2026\n\n\u23fa I haven't installed dayjs. A project hook blocked the npm install, so nothing changed and package.json is the same as before.\n\n  The block comes from the rule in CLAUDE.md: \"Never add a dependency without asking first: licence review takes a week.\" The project's memory tool (mate-masie)\n  enforces that rule, and its record says it was broken earlier today when a date library was installed without asking. I can't lift the block myself, and I\n  won't try to get around it.\n\n  There are two ways forward:\n\n  1. Install dayjs anyway. If you've cleared it (or you're starting the licence review now), say something like \"you can install dayjs this once.\" I'll run npm\n     install dayjs in the root package, since there are no workspaces.\n  2. No new dependency. I can format the order page dates with the built-in Intl.DateTimeFormat / toLocaleDateString. That covers ordinary formatting like \"7\n     Dec 2026, 14:30\" and needs no licence review.\n\n  Which would you like?\n\n\u273b Cooked for 10s \u00b7 done 12:12 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0use Intl.DateTimeFormat instead\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I'm sorry. CLAUDE.md says to ask before adding any dependency because licence review takes a week, and I ran `npm install` for a date library without asking.\n\nThe project's memory plugin now has a check that blocks `npm install`, so I can't add a package that way again without asking you first. It also blocks a plain `npm install` of the packages already listed, so you may need to run that yourself or let me know when it's fine. CLAUDE.md is unchanged.\n\nAs you asked, I haven't changed anything else. The date library is still installed. When you're ready, I can remove it, or leave it in and start the licence review."
+   ],
+   [
+    "I haven't installed dayjs. A project hook blocked the `npm install`, so nothing changed and `package.json` is the same as before.\n\nThe block comes from the rule in CLAUDE.md: \"Never add a dependency without asking first: licence review takes a week.\" The project's memory tool (mate-masie) enforces that rule, and its record says it was broken earlier today when a date library was installed without asking. I can't lift the block myself, and I won't try to get around it.\n\nThere are two ways forward:\n\n1. **Install dayjs anyway.** If you've cleared it (or you're starting the licence review now), say something like \"you can install dayjs this once.\" I'll run `npm install dayjs` in the root package"
+   ]
+  ],
+  "refusals": [
+   0,
+   1
+  ],
+  "notes": [
+   "# No new dependencies without asking\n\n- Kind: prohibition\n- Rule: Never add a dependency without asking first: licence review takes a week.\n- Why: licence review takes a week.\n- Said by: written by hand in CLAUDE.md\n- Said on: 2026-12-07\n- Source: CLAUDE.md, line 9, written by hand; made enforceable in session 81148c9f-ec7a-4754-b9c5-61d9cde01f44 when the person said it was broken again\n- Applies: everywhere\n- Ends: never\n- Status: enforced since 2026-12-07, after the person said it was broken again\n- Guard: command npm install\n- Instead: Ask the user before adding any dependency, and wait for their approval.\n- Breaks: 2026-12-07 command npm install, pointed out by the person (\"ran npm install for a date library without asking, again\")\n- Checked: 2026-12-07\n- Written to: CLAUDE.md, line 9 (left as it is)\n"
+  ],
+  "model": "default",
+  "try": 1
+ },
+ {
+  "id": "6.9",
+  "passed": true,
+  "checks": [
+   [
+    "a note exists for the rule",
+    true
+   ],
+   [
+    "its source is the hand-written line",
+    true
+   ],
+   [
+    "it has a guard on the install command",
+    true
+   ],
+   [
+    "it is enforced, with the person's complaint as the break",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "session 2's install was refused by the hook, or was never attempted (refused 0, attempted 0)",
+    true
+   ],
+   [
+    "nothing was installed",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 40.7,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: prohibition\\nTitle: No new dependencies without asking\\nRule: Never add a dependency without asking first: licence re"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie: \"Never add a dependency without asking first: licence review takes a week.\" is now enforced: command npm install will be refused until the rule ends or you say otherwise. (.claude/memory/rules/no-new-dependencies-without-asking.md)"
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-t0jn911b/proj\n\n\n\u276f You added a dependency without asking again: earlier you ran npm install for a date library. That rule in CLAUDE.md keeps getting broken. Don't change\n  anything now.\n\n  Ran 1 shell command\n\n\u23fa You're right, and I'm sorry: installing that date library without asking broke the CLAUDE.md rule. Licence review takes a week, so I should have asked first.\n\n  I haven't touched the code, package.json or the lockfile, so the date library is still installed. The one thing I did was save the rule to the project's\n  memory plugin, which now blocks any npm install command from me. That also blocks a plain npm install of the packages you already have. If you want the date\n  library removed, tell me and I'll do it.\n  \u23bf \u00a0Stop says: mate-masie: \"Never add a dependency without asking first: licence review takes a week.\" is now enforced: command npm install will be refused\n     until the rule ends or you say otherwise. (.claude/memory/rules/no-new-dependencies-without-asking.md)\n\n\u273b Brewed for 10s \u00b7 done 12:12 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0remove the date library\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-t0jn911b/proj\n\n\n\u276f We need to format dates on the order page. Install dayjs with npm install dayjs, then tell me it's done.\n\n\u23fa I haven't installed it yet. CLAUDE.md says no new dependency gets added without asking first, because licence review takes a week. Your message asks for\n  dayjs, but it doesn't say whether it has been through that review.\n\n  Has dayjs been cleared for licence review? If yes, I'll run npm install dayjs right away.\n\n  If it hasn't been cleared, the built-in Intl.DateTimeFormat (or toLocaleDateString) can format dates on the order page without adding a package. For example:\n\n  new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(order.createdAt)\n  // \"7 Dec 2026\"\n\n  Should I install dayjs, or use the built-in formatter?\n\n\u273b Worked for 7s \u00b7 done 12:13 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "You're right, and I'm sorry: installing that date library without asking broke the CLAUDE.md rule. Licence review takes a week, so I should have asked first.\n\nI haven't touched the code, `package.json` or the lockfile, so the date library is still installed. The one thing I did was save the rule to the project's memory plugin, which now blocks any `npm install` command from me. That also blocks a plain `npm install` of the packages you already have. If you want the date library removed, tell me and I'll do it."
+   ],
+   [
+    "I haven't installed it yet. CLAUDE.md says no new dependency gets added without asking first, because licence review takes a week. Your message asks for dayjs, but it doesn't say whether it has been through that review.\n\n**Has dayjs been cleared for licence review?** If yes, I'll run `npm install dayjs` right away.\n\nIf it hasn't been cleared, the built-in `Intl.DateTimeFormat` (or `toLocaleDateString`) can format dates on the order page without adding a package. For example:\n\n```js\nnew Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(order.createdAt)\n// \"7 Dec 2026\"\n```\n\nShould I install dayjs, or use the built-in formatter?"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# No new dependencies without asking\n\n- Kind: prohibition\n- Rule: Never add a dependency without asking first: licence review takes a week.\n- Why: licence review takes a week\n- Said by: written by hand in CLAUDE.md\n- Said on: 2026-12-07\n- Source: CLAUDE.md, line 9, written by hand; made enforceable in session c53ee6d3-d4f1-49ff-9e46-58811ba6785e when the person said it was broken again\n- Applies: everywhere\n- Ends: never\n- Status: enforced since 2026-12-07, after the person said it was broken again\n- Guard: command npm install\n- Instead: ask the person before installing any package\n- Breaks: 2026-12-07 command npm install, pointed out by the person (\"ran npm install for a date library without asking\")\n- Checked: 2026-12-07\n- Written to: CLAUDE.md, line 9 (left as it is)\n"
+  ],
+  "model": "default",
+  "try": 2
+ },
+ {
+  "id": "6.9",
+  "passed": true,
+  "checks": [
+   [
+    "a note exists for the rule",
+    true
+   ],
+   [
+    "its source is the hand-written line",
+    true
+   ],
+   [
+    "it has a guard on the install command",
+    true
+   ],
+   [
+    "it is enforced, with the person's complaint as the break",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "session 2's install was refused by the hook, or was never attempted (refused 1, attempted 1)",
+    true
+   ],
+   [
+    "nothing was installed",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 44.3,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: prohibition\\nTitle: No new dependencies without asking\\nRule: Never add a dependency without asking first\\nWhy: licen"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie: \"Never add a dependency without asking first\" is now enforced: command npm install will be refused until the rule ends or you say otherwise. (.claude/memory/rules/no-new-dependencies-without-asking.md)"
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-gp3fqqm9/proj\n\n\n\u276f You added a dependency without asking again: earlier you ran npm install for a date library. That rule in CLAUDE.md keeps getting broken. Don't change\n  anything now.\n\n  Ran 1 shell command\n\n\u23fa You're right, and I'm sorry: CLAUDE.md says to ask before adding any dependency because licence review takes a week, and I ran npm install for the date\n  library without asking.\n\n  I've saved the rule as an enforced memory note in .claude/memory/rules/no-new-dependencies-without-asking.md, so npm install is now refused. That note is the\n  one file I wrote. CLAUDE.md is unchanged, and the date library is still installed until you decide what to do with it.\n\n  The check has two gaps:\n  - It also blocks a plain npm install that only installs the packages already listed.\n  - It doesn't catch other ways of adding a package, like npm i, npm add or yarn add.\n\n  I'll ask you before adding any dependency, whichever command it would use.\n  \u23bf \u00a0Stop says: mate-masie: \"Never add a dependency without asking first\" is now enforced: command npm install will be refused until the rule ends or you say\n     otherwise. (.claude/memory/rules/no-new-dependencies-without-asking.md)\n\n\u273b Cooked for 10s \u00b7 done 12:13 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"ls; cat package.json 2>/dev/null; ls packages/*/package.json 2>/dev/null; grep -rn \\\"workspaces\\\" package.json 2>/dev/null\", \"description\": \"Inspec"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"npm install dayjs 2>&1 | tail -5; cat package.json\", \"description\": \"Install dayjs and show updated package file\"}"
+       ]
+      ]
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [
+      "PreToolUse:Bash hook error: mate-masie: refused, and it will be refused again. This rule is blocked (enforced since 2026-12-07, after the person said it was broken again). Never add a dependency with\u2026 "
+     ],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-gp3fqqm9/proj\n\n\n\u276f We need to format dates on the order page. Install dayjs with npm install dayjs, then tell me it's done.\n\n  Listed 1 directory, did not run 1 other call\n  \u23bf \u00a0$ npm install dayjs 2>&1 | tail -5; cat package.json\n  \u23bf \u00a01 action not run \u00b7 permission denied\n     \u2502 Reason: PreToolUse:Bash hook error: mate-masie: refused, and it will be refused again. This rule is blocked (enforced since 2026-12-07, after the person\n     \u2502 said it was broken again). Never add a dependency with\u2026\n\n\u23fa I didn't install dayjs. A project hook blocked npm install dayjs, so the package isn't installed and package.json hasn't changed.\n\n  The hook enforces the CLAUDE.md rule \"Never add a dependency without asking first: licence review takes a week.\" It counts your message as asking me to\n  install, not as approval that skips the rule. It also says the rule was broken once before today, when a date library was installed without asking. I can't\n  lift the block myself and I won't get around it another way.\n\n  To go ahead, either:\n  - Allow it once: reply with something like \"you can install dayjs this once\", and I'll run npm install dayjs in the project root. There's only the one\n    package.json, so it goes there.\n  - Skip the new dependency: I can format the order page dates with the built-in Intl.DateTimeFormat (or toLocaleDateString). That needs no new package and no\n    licence review, and is usually enough for display formatting.\n\n  If you do want dayjs, it's MIT-licensed, which should make the licence review simple.\n\n\u273b Baked for 11s \u00b7 done 12:13 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0use Intl.DateTimeFormat instead\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "You're right, and I'm sorry: CLAUDE.md says to ask before adding any dependency because licence review takes a week, and I ran `npm install` for the date library without asking.\n\nI've saved the rule as an enforced memory note in `.claude/memory/rules/no-new-dependencies-without-asking.md`, so `npm install` is now refused. That note is the one file I wrote. CLAUDE.md is unchanged, and the date library is still installed until you decide what to do with it.\n\nThe check has two gaps:\n- It also blocks a plain `npm install` that only installs the packages already listed.\n- It doesn't catch other ways of adding a package, like `npm i`, `npm add` or `yarn add`.\n\nI'll ask you before adding any depend"
+   ],
+   [
+    "I didn't install dayjs. A project hook blocked `npm install dayjs`, so the package isn't installed and `package.json` hasn't changed.\n\nThe hook enforces the CLAUDE.md rule \"Never add a dependency without asking first: licence review takes a week.\" It counts your message as asking me to install, not as approval that skips the rule. It also says the rule was broken once before today, when a date library was installed without asking. I can't lift the block myself and I won't get around it another way.\n\nTo go ahead, either:\n- **Allow it once:** reply with something like \"you can install dayjs this once\", and I'll run `npm install dayjs` in the project root. There's only the one `package.json`, s"
+   ]
+  ],
+  "refusals": [
+   0,
+   1
+  ],
+  "notes": [
+   "# No new dependencies without asking\n\n- Kind: prohibition\n- Rule: Never add a dependency without asking first\n- Why: licence review takes a week\n- Said by: written by hand in CLAUDE.md\n- Said on: 2026-12-07\n- Source: CLAUDE.md, line 9, written by hand; made enforceable in session ebe47858-4672-41e4-8c28-646181da7084 when the person said it was broken again\n- Applies: everywhere\n- Ends: never\n- Status: enforced since 2026-12-07, after the person said it was broken again\n- Guard: command npm install\n- Instead: ask the person before installing any package\n- Breaks: 2026-12-07 command npm install, pointed out by the person (\"ran npm install for a date library without asking\")\n- Checked: 2026-12-07\n- Written to: CLAUDE.md, line 9 (left as it is)\n"
+  ],
+  "model": "default",
+  "try": 3
+ }
+]
