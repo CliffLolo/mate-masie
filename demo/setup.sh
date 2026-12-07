@@ -298,6 +298,15 @@ git add -A
 commit -m "payout rotation as its own module"
 git checkout -q main
 
+# The project's pre-commit check: the tests must pass. (A hook lives in .git and is not committed,
+# so a clone does not have it.)
+cat > .git/hooks/pre-commit <<'EOF'
+#!/bin/sh
+# susu-tracker: no commit while the tests fail.
+node --test >/dev/null 2>&1 || { echo "pre-commit: the tests fail; commit refused"; exit 1; }
+EOF
+chmod +x .git/hooks/pre-commit
+
 echo "The demo project is in $dir"
 echo "  git user.name there: $(git config user.name || echo '(none set: notes will say that no name is known)')"
 echo "  branches: $(git branch --format='%(refname:short)' | tr '\n' ' ')"

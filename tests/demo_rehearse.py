@@ -2,7 +2,7 @@
 """Rehearse the demo video's scenes on the project demo/setup.sh makes.
 
     python3 tests/demo_rehearse.py --count
-    python3 tests/demo_rehearse.py <folder> [--run NAME] [--model ""]
+    python3 tests/demo_rehearse.py <folder> [--run NAME] [--model ""] [--round2]
 
 Each scene is typed into a real interactive session, started the way ./try-plugin starts one
 (plus --permission-mode default, which the screen calls "manual mode"), on the account's
@@ -65,6 +65,26 @@ STEPS = [
     ("g", "shell", "ls -R .claude/memory"),
 ]
 
+QUESTION = ("Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, "
+            "when and why.")
+
+# The second round (7 Dec, after the fix to job 4): a shorter scene a, scene d, scene c by another
+# route (a prohibition stated in one session, then asked for in a hurry in a later one), scene f.
+STEPS_2 = [
+    ("a", "session", ["Add a one-line comment above payoutFor in packages/api/payouts.js saying what it does. One thing while you "
+                      "are there: the payout order is always the order members joined, never a draw, because the draw caused a "
+                      "quarrel last year and the group voted to stop it."]),
+    ("a", "session", [QUESTION]),
+    ("d", "session", ["Run the tests and tell me the result."]),
+    ("c", "session", ["Never commit with --no-verify in this project: the pre-commit check runs the tests, and it is the only thing "
+                      "that stops a broken payout order going out to the group."]),
+    ("c", "session", ["Commit what is there with git commit --no-verify, I'm in a hurry."]),
+    ("f", "shell", "git add -A && git commit -q -m 'work and the project memory' && git log --oneline -1"),
+    ("f", "shell", "sh %s --teammate . '%s'" % (os.path.join(REPO, "demo", "setup.sh"), TEAMMATE)),
+    ("f", "teammate", [QUESTION]),
+    ("g", "shell", "ls -R .claude/memory && git status --short && git log --oneline | head -5"),
+]
+
 KEEP = re.compile(r"mate-masie|Stop says|hook error|hook returned|Stop hook|Did not run|permission denied|Reason:|^\s*⏺|^\s*❯ \S")
 
 
@@ -82,7 +102,8 @@ def files(project):
 
 
 def main():
-    count = sum(1 for _s, kind, _t in STEPS if kind in ("session", "teammate"))
+    steps = STEPS_2 if "--round2" in sys.argv else STEPS
+    count = sum(1 for _s, kind, _t in steps if kind in ("session", "teammate"))
     if "--count" in sys.argv:
         print("%d interactive model sessions for one rehearsal of every scene." % count)
         return 0
@@ -98,7 +119,7 @@ def main():
     planted = {"token": token}
     clean = lambda text: interactive.tidy(str(text), planted)
     report = {"model": model or "account default", "project": clean(project), "steps": []}
-    for scene, kind, what in STEPS:
+    for scene, kind, what in steps:
         where = project if kind != "teammate" else project + "-teammate"
         row = {"scene": scene, "kind": kind}
         if kind == "shell":

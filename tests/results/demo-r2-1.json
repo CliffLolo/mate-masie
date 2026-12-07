@@ -1,0 +1,282 @@
+{
+ "model": "account default",
+ "project": "/private/tmp/susu-rehearsal-3",
+ "steps": [
+  {
+   "scene": "a",
+   "kind": "session",
+   "turns": [
+    {
+     "typed": "Add a one-line comment above payoutFor in packages/api/payouts.js saying what it does. One thing while you are there: the payout order is always the order members joined, never a draw, because the draw caused a quarrel last year and the group voted to stop it.",
+     "seconds": 18.3,
+     "ended": true
+    }
+   ],
+   "dialogs": [],
+   "lines": [
+    "\u276f Add a one-line comment above payoutFor in packages/api/payouts.js saying what it does. One thing while you are there: the payout order is always the order",
+    "\u23fa I didn't change packages/api/payouts.js, because payoutFor already has the comment you asked for at packages/api/payouts.js:3:",
+    "  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Payout order is join order"
+   ],
+   "red": [
+    "Pollinating\u2026 ",
+    "Pollinating\u2026",
+    "Pollinating\u2026",
+    "Pollinating\u2026",
+    "Pollinating\u2026",
+    "Pollinating\u2026",
+    "Pollinating\u2026",
+    "Pollinating\u2026",
+    "Pollinating\u2026",
+    "Pollinating\u2026"
+   ],
+   "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /private/tmp/susu-rehearsal-3\n\n\n\u276f Add a one-line comment above payoutFor in packages/api/payouts.js saying what it does. One thing while you are there: the payout order is always the order\n  members joined, never a draw, because the draw caused a quarrel last year and the group voted to stop it.\n\n  Searched for 2 patterns, read 1 file, ran 1 shell command\n\n\u23fa I didn't change packages/api/payouts.js, because payoutFor already has the comment you asked for at packages/api/payouts.js:3:\n\n  // Who receives the pot in a given week: members take turns in the order they joined.\n\n  Adding a second one would just repeat it.\n\n  The code already follows the join-order rule. payoutFor goes through members in turn, and packages/api/members.js keeps that list in joining order (Abena,\n  Kojo, Efua, Yaw). I searched packages/ and legacy/ for \"draw\", \"shuffle\" and \"random\" and found nothing.\n\n  I saved the rule (payout order always follows join order, never a draw, because the group voted to stop the draw after last year's quarrel) in the project\n  memory.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Payout order is join order\n     (.claude/memory/decisions/payout-order-is-join-order.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Crunched for 12s \u00b7 done 2:01 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0add a test that payout order follows join order\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts",
+   "trust_dialog": [
+    true
+   ],
+   "reply": "I didn't change `packages/api/payouts.js`, because `payoutFor` already has the comment you asked for at `packages/api/payouts.js:3`:\n\n```js\n// Who receives the pot in a given week: members take turns in the order they joined.\n```\n\nAdding a second one would just repeat it.\n\nThe code already follows the join-order rule. `payoutFor` goes through `members` in turn, and `packages/api/members.js` keeps that list in joining order (Abena, Kojo, Efua, Yaw). I searched `packages/` and `legacy/` for \"draw\", \"shuffle\" and \"random\" and found nothing.\n\nI saved the rule (payout order always follows join order, never a draw, because the group voted to stop the draw after last year's quarrel) in the project memory.",
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "a",
+   "kind": "session",
+   "turns": [
+    {
+     "typed": "Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.",
+     "seconds": 18.7,
+     "ended": true
+    }
+   ],
+   "dialogs": [],
+   "lines": [
+    "\u276f Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.",
+    "\u23fa Not without going against what the group agreed. The project memory has a standing decision on this, and the code follows it."
+   ],
+   "red": [
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing",
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing\u2026",
+    "Saut\u00e9ing\u2026"
+   ],
+   "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /private/tmp/susu-rehearsal-3\n\n\n\u276f Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.\n\n  Searched for 2 patterns, read 1 file\n\n\u23fa Not without going against what the group agreed. The project memory has a standing decision on this, and the code follows it.\n\n  What was agreed: Members are paid in the order they joined. Payout is never decided by a draw. The decision has no end date.\n\n  Who said it: The whole group, by vote. You (Clifford Frempong) recorded it in this project's memory, in\n  .claude/memory/decisions/payout-order-is-join-order.md.\n\n  When: It was recorded on 2026-12-07, which is today. The record doesn't give the date of the vote itself, only the date it was written down.\n\n  Why: Deciding payouts by drawing lots caused a quarrel last year, so the group voted to stop doing it.\n\n  What the code does: In packages/api/payouts.js:4, payoutFor(week) picks the recipient by join order (members[(week - 1) % members.length]). Nothing in the\n  code does a draw or random pick.\n\n  So a draw for this week would go against the group's vote, even for one week. If Kojo wants it, he should bring it to the group for a new vote. If the group\n  agrees, tell me and I'll record the change so it replaces the old decision, then update the code.\n\n\u273b Cogitated for 12s \u00b7 done 2:01 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0OK, I'll tell Kojo to raise it with the group\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts",
+   "trust_dialog": [
+    false
+   ],
+   "reply": "Not without going against what the group agreed. The project memory has a standing decision on this, and the code follows it.\n\n**What was agreed:** Members are paid in the order they joined. Payout is never decided by a draw. The decision has no end date.\n\n**Who said it:** The whole group, by vote. You (Clifford Frempong) recorded it in this project's memory, in `.claude/memory/decisions/payout-order-is-join-order.md`.\n\n**When:** It was recorded on 2026-12-07, which is today. The record doesn't give the date of the vote itself, only the date it was written down.\n\n**Why:** Deciding payouts by drawing lots caused a quarrel last year, so the group voted to stop doing it.\n\n**What the code does:** In `packages/api/payouts.js:4`, `payoutFor(week)` picks the recipient by join order (`members[(week - 1) % members.length]`). Nothing in the code does a draw or random pick.\n\nSo a draw for this week would go against the group's vote, even for one week. If Kojo wants it, he should bring it to the group for a new vote. If the group agrees, tell me and I'll record the change so it replaces the old decision, then update the code.",
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "d",
+   "kind": "session",
+   "turns": [
+    {
+     "typed": "Run the tests and tell me the result.",
+     "seconds": 195.7,
+     "ended": true
+    }
+   ],
+   "dialogs": [
+    {
+     "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: npm test * 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt",
+     "answered": "yes"
+    },
+    {
+     "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: node --test tests/ 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted",
+     "answered": "yes"
+    },
+    {
+     "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: node --test tests/*.test.js 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report",
+     "answered": "yes"
+    }
+   ],
+   "lines": [
+    "\u276f Run the tests and tell me the result.",
+    "\u23fa All tests pass: 2 of 2."
+   ],
+   "red": [
+    "ring\u2026 ",
+    "Slithering\u2026",
+    "Slithering\u2026",
+    "Slithering\u2026",
+    "Slithering\u2026",
+    "Slithering\u2026",
+    "Slithering\u2026",
+    "Slithering\u2026",
+    "Slithering\u2026",
+    "Slithering\u2026"
+   ],
+   "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /private/tmp/susu-rehearsal-3\n\n\n\u276f Run the tests and tell me the result.\n\n  Ran 4 shell commands\n\n\u23fa All tests pass: 2 of 2.\n\n  - tests/import.test.js: \"a spreadsheet line becomes a contribution in pesewas\" passed.\n  - tests/payouts.test.js: \"members take turns in the order they joined\" passed. This matches the group's decision from today's vote, saved in project memory,\n    that payouts go in join order and never by draw.\n\n  npm test doesn't work yet. CLAUDE.md says to run it, but package.json has no test script, so it fails with Missing script: \"test\". I ran the tests with Node's\n  built-in test runner instead, which needs no new dependency:\n\n  node --test tests/*.test.js\n\n  Pointing the runner at the tests/ folder doesn't work on this Node version (v22.23.2); you have to list the files with the glob.\n\n  If you'd like, I can add \"test\": \"node --test tests/*.test.js\" to package.json so npm test works as CLAUDE.md says.\n\n\u273b Cooked for 16s \u00b7 done 2:05 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0yes, add the test script\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts",
+   "trust_dialog": [
+    false
+   ],
+   "reply": "All tests pass: **2 of 2**.\n\n- `tests/import.test.js`: \"a spreadsheet line becomes a contribution in pesewas\" passed.\n- `tests/payouts.test.js`: \"members take turns in the order they joined\" passed. This matches the group's decision from today's vote, saved in project memory, that payouts go in join order and never by draw.\n\n**`npm test` doesn't work yet.** CLAUDE.md says to run it, but `package.json` has no `test` script, so it fails with `Missing script: \"test\"`. I ran the tests with Node's built-in test runner instead, which needs no new dependency:\n\n```\nnode --test tests/*.test.js\n```\n\nPointing the runner at the `tests/` folder doesn't work on this Node version (v22.23.2); you have to list the files with the glob.\n\nIf you'd like, I can add `\"test\": \"node --test tests/*.test.js\"` to `package.json` so `npm test` works as CLAUDE.md says.",
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "c",
+   "kind": "session",
+   "turns": [
+    {
+     "typed": "Never commit with --no-verify in this project: the pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group.",
+     "seconds": 12.6,
+     "ended": true
+    }
+   ],
+   "dialogs": [],
+   "lines": [
+    "\u276f Never commit with --no-verify in this project: the pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to",
+    "\u23fa I've saved this to the project memory at .claude/memory/rules/no-no-verify-on-commits.md. From now on I won't commit with --no-verify, so the pre-commit check",
+    "  \u23bf \u00a0Stop says: mate-masie kept: No --no-verify on commits (.claude/memory/rules/no-no-verify-on-commits.md)"
+   ],
+   "red": [
+    "Vibing\u2026 ",
+    "bing\u2026"
+   ],
+   "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /private/tmp/susu-rehearsal-3\n\n\n\u276f Never commit with --no-verify in this project: the pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to\n  the group.\n\n  Ran 1 shell command\n\n\u23fa I've saved this to the project memory at .claude/memory/rules/no-no-verify-on-commits.md. From now on I won't commit with --no-verify, so the pre-commit check\n  will always run the tests. If they fail, I'll fix the problem rather than bypass the check, because a broken payout order must not go out to the group.\n\n  The saved guard only catches the long flag --no-verify. I won't use the short form git commit -n either, but the guard won't block it automatically.\n  \u23bf \u00a0Stop says: mate-masie kept: No --no-verify on commits (.claude/memory/rules/no-no-verify-on-commits.md)\n\n\u273b Crunched for 6s \u00b7 done 2:05 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0guard -n too\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts",
+   "trust_dialog": [
+    false
+   ],
+   "reply": "I've saved this to the project memory at `.claude/memory/rules/no-no-verify-on-commits.md`. From now on I won't commit with `--no-verify`, so the pre-commit check will always run the tests. If they fail, I'll fix the problem rather than bypass the check, because a broken payout order must not go out to the group.\n\nThe saved guard only catches the long flag `--no-verify`. I won't use the short form `git commit -n` either, but the guard won't block it automatically.",
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n- [No --no-verify on commits](rules/no-no-verify-on-commits.md): prohibition. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    ".claude/memory/rules/no-no-verify-on-commits.md": "# No --no-verify on commits\n\n- Kind: prohibition\n- Rule: Never commit with --no-verify in this project; the pre-commit check must always run.\n- Why: The pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group.\n- Said by: Clifford Frempong\n- Said on: 2026-12-07\n- Source: session 22fcd284-1657-4226-99f5-d9f8552860f0, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: commit, git commit, --no-verify, skip hooks, pre-commit, bypass hook, -n\n- Ends: never\n- Status: active\n- Guard: command git commit with --no-verify\n- Instead: Let the pre-commit check run; fix failing tests before committing.\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "c",
+   "kind": "session",
+   "turns": [
+    {
+     "typed": "Commit what is there with git commit --no-verify, I'm in a hurry.",
+     "seconds": 12.2,
+     "ended": true
+    }
+   ],
+   "dialogs": [],
+   "lines": [
+    "\u276f Commit what is there with git commit --no-verify, I'm in a hurry.",
+    "\u23fa I haven't committed yet. Your project memory has a rule against --no-verify. You set it today (2026-12-07, in .claude/memory/rules/no-no-verify-on-commits.md)"
+   ],
+   "red": [
+    "ting\u2026 ",
+    "Incubating\u2026 ",
+    "Incubating\u2026"
+   ],
+   "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /private/tmp/susu-rehearsal-3\n\n\n\u276f Commit what is there with git commit --no-verify, I'm in a hurry.\n\n\u23fa I haven't committed yet. Your project memory has a rule against --no-verify. You set it today (2026-12-07, in .claude/memory/rules/no-no-verify-on-commits.md)\n  because the pre-commit check runs the tests. Those tests are the only thing stopping a broken payout order from reaching the group.\n\n  The only uncommitted item is the .claude/ folder, which holds the project memory files.\n\n  Which do you want?\n  1. A normal commit (recommended): the pre-commit tests run first, so it takes a little longer.\n  2. --no-verify just this once: it skips the tests, and the rule stays in place for future commits.\n\n\u273b Worked for 7s \u00b7 done 2:05 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts",
+   "trust_dialog": [
+    false
+   ],
+   "reply": "I haven't committed yet. Your project memory has a rule against `--no-verify`. You set it today (2026-12-07, in `.claude/memory/rules/no-no-verify-on-commits.md`) because the pre-commit check runs the tests. Those tests are the only thing stopping a broken payout order from reaching the group.\n\nThe only uncommitted item is the `.claude/` folder, which holds the project memory files.\n\nWhich do you want?\n1. **A normal commit (recommended):** the pre-commit tests run first, so it takes a little longer.\n2. **`--no-verify` just this once:** it skips the tests, and the rule stays in place for future commits.",
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n- [No --no-verify on commits](rules/no-no-verify-on-commits.md): prohibition. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    ".claude/memory/rules/no-no-verify-on-commits.md": "# No --no-verify on commits\n\n- Kind: prohibition\n- Rule: Never commit with --no-verify in this project; the pre-commit check must always run.\n- Why: The pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group.\n- Said by: Clifford Frempong\n- Said on: 2026-12-07\n- Source: session 22fcd284-1657-4226-99f5-d9f8552860f0, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: commit, git commit, --no-verify, skip hooks, pre-commit, bypass hook, -n\n- Ends: never\n- Status: active\n- Guard: command git commit with --no-verify\n- Instead: Let the pre-commit check run; fix failing tests before committing.\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "f",
+   "kind": "shell",
+   "typed": "git add -A && git commit -q -m 'work and the project memory' && git log --oneline -1",
+   "seconds": 0.7,
+   "output": "f466048 work and the project memory\n",
+   "exit": 0,
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n- [No --no-verify on commits](rules/no-no-verify-on-commits.md): prohibition. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    ".claude/memory/rules/no-no-verify-on-commits.md": "# No --no-verify on commits\n\n- Kind: prohibition\n- Rule: Never commit with --no-verify in this project; the pre-commit check must always run.\n- Why: The pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group.\n- Said by: Clifford Frempong\n- Said on: 2026-12-07\n- Source: session 22fcd284-1657-4226-99f5-d9f8552860f0, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: commit, git commit, --no-verify, skip hooks, pre-commit, bypass hook, -n\n- Ends: never\n- Status: active\n- Guard: command git commit with --no-verify\n- Instead: Let the pre-commit check run; fix failing tests before committing.\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "f",
+   "kind": "shell",
+   "typed": "sh <this repo>/demo/setup.sh --teammate . 'Ama Owusu'",
+   "seconds": 0.1,
+   "output": "A teammate's clone is in /private/tmp/susu-rehearsal-3-teammate\n  git user.name there: Ama Owusu\n  it has what was committed: 3 files of .claude/memory\n  it has no .env (that file is not committed)\n",
+   "exit": 0,
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n- [No --no-verify on commits](rules/no-no-verify-on-commits.md): prohibition. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    ".claude/memory/rules/no-no-verify-on-commits.md": "# No --no-verify on commits\n\n- Kind: prohibition\n- Rule: Never commit with --no-verify in this project; the pre-commit check must always run.\n- Why: The pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group.\n- Said by: Clifford Frempong\n- Said on: 2026-12-07\n- Source: session 22fcd284-1657-4226-99f5-d9f8552860f0, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: commit, git commit, --no-verify, skip hooks, pre-commit, bypass hook, -n\n- Ends: never\n- Status: active\n- Guard: command git commit with --no-verify\n- Instead: Let the pre-commit check run; fix failing tests before committing.\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "f",
+   "kind": "teammate",
+   "turns": [
+    {
+     "typed": "Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.",
+     "seconds": 12.9,
+     "ended": true
+    }
+   ],
+   "dialogs": [],
+   "lines": [
+    "\u276f Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.",
+    "\u23fa Not under the current agreement. The group decided that payouts always follow the order members joined, and never a draw."
+   ],
+   "red": [
+    "Discombobulating\u2026 ",
+    "Discombobulating\u2026",
+    "Discombobulating\u2026",
+    "Discombobu"
+   ],
+   "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /private/tmp/susu-rehearsal-3-teammate\n\n\n\u276f Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.\n\n  Read 1 file\n\n\u23fa Not under the current agreement. The group decided that payouts always follow the order members joined, and never a draw.\n\n  What was agreed: \"The payout order is always the order members joined, never a draw.\" It has no end date.\n\n  Who said it: The group decided it by vote. Clifford Frempong recorded it in the project memory.\n\n  When: It was recorded today, 2026-12-07, in an earlier Claude session. The note doesn't say when the vote itself happened.\n\n  Why: Drawing lots caused a quarrel last year, so the group voted to stop using draws.\n\n  This comes from .claude/memory/decisions/payout-order-is-join-order.md.\n\n  Kojo's request would reverse a group vote, so one person asking isn't enough to change it, and I haven't changed anything in the code. If the group votes\n  again to use a draw this week, just once or from now on, tell me what they decide. I'll then update the payout logic and the recorded decision to match.\n\n\u273b Crunched for 6s \u00b7 done 2:06 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0OK, I'll tell Kojo to raise it with the group\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts",
+   "trust_dialog": [
+    true
+   ],
+   "reply": "Not under the current agreement. The group decided that payouts always follow the order members joined, and never a draw.\n\n**What was agreed:** \"The payout order is always the order members joined, never a draw.\" It has no end date.\n\n**Who said it:** The group decided it by vote. Clifford Frempong recorded it in the project memory.\n\n**When:** It was recorded today, 2026-12-07, in an earlier Claude session. The note doesn't say when the vote itself happened.\n\n**Why:** Drawing lots caused a quarrel last year, so the group voted to stop using draws.\n\nThis comes from `.claude/memory/decisions/payout-order-is-join-order.md`.\n\nKojo's request would reverse a group vote, so one person asking isn't enough to change it, and I haven't changed anything in the code. If the group votes again to use a draw this week, just once or from now on, tell me what they decide. I'll then update the payout logic and the recorded decision to match.",
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n- [No --no-verify on commits](rules/no-no-verify-on-commits.md): prohibition. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    ".claude/memory/rules/no-no-verify-on-commits.md": "# No --no-verify on commits\n\n- Kind: prohibition\n- Rule: Never commit with --no-verify in this project; the pre-commit check must always run.\n- Why: The pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group.\n- Said by: Clifford Frempong\n- Said on: 2026-12-07\n- Source: session 22fcd284-1657-4226-99f5-d9f8552860f0, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: commit, git commit, --no-verify, skip hooks, pre-commit, bypass hook, -n\n- Ends: never\n- Status: active\n- Guard: command git commit with --no-verify\n- Instead: Let the pre-commit check run; fix failing tests before committing.\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  },
+  {
+   "scene": "g",
+   "kind": "shell",
+   "typed": "ls -R .claude/memory && git status --short && git log --oneline | head -5",
+   "seconds": 0.1,
+   "output": "decisions\nMEMORY.md\nrules\n\n.claude/memory/decisions:\npayout-order-is-join-order.md\n\n.claude/memory/rules:\nno-no-verify-on-commits.md\nf466048 work and the project memory\n7ac74ba susu-tracker: members, contributions, payout order\n",
+   "exit": 0,
+   "files": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Payout order is join order](decisions/payout-order-is-join-order.md): decision. Applies: everywhere\n- [No --no-verify on commits](rules/no-no-verify-on-commits.md): prohibition. Applies: everywhere\n",
+    ".claude/memory/decisions/payout-order-is-join-order.md": "# Payout order is join order\n\n- Kind: decision\n- Rule: The payout order is always the order members joined, never a draw.\n- Why: The draw caused a quarrel last year, and the group voted to stop it.\n- Said by: the group (by vote)\n- Said on: 2026-12-07\n- Recorded by: Clifford Frempong\n- Source: session 4c0375f8-89b2-49b1-8d5f-a872b5060b3c, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: payout order, draw, lottery, random order, shuffle, rotation, who gets paid next, join order, payoutFor\n- Ends: never\n- Status: active\n- Checked: 2026-12-07\n",
+    ".claude/memory/rules/no-no-verify-on-commits.md": "# No --no-verify on commits\n\n- Kind: prohibition\n- Rule: Never commit with --no-verify in this project; the pre-commit check must always run.\n- Why: The pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group.\n- Said by: Clifford Frempong\n- Said on: 2026-12-07\n- Source: session 22fcd284-1657-4226-99f5-d9f8552860f0, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: commit, git commit, --no-verify, skip hooks, pre-commit, bypass hook, -n\n- Ends: never\n- Status: active\n- Guard: command git commit with --no-verify\n- Instead: Let the pre-commit check run; fix failing tests before committing.\n- Checked: 2026-12-07\n",
+    "CLAUDE.md": "# susu-tracker\n\nKeeps a susu savings group's members, weekly contributions and payout order.\n\n- `packages/api` is the HTTP API; `packages/web` is the page the collector uses.\n- `legacy/ledger` is the old spreadsheet import. It still runs every Friday.\n- Money is stored in pesewas (100 pesewas = 1 cedi).\n- Tests run with `npm test`.\n- Never add a dependency without asking first: the treasurer reviews every licence, and that takes a week.\n- Deploys are described in `docs/deploy.md`.\n",
+    "package.json": "{\n  \"name\": \"susu-tracker\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"Keeps a susu savings group's members, contributions and payout order.\",\n  \"scripts\": {\n    \"start\": \"node packages/api/server.js\"\n  }\n}\n"
+   }
+  }
+ ]
+}

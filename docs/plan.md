@@ -53,6 +53,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 14:35 CET (`date` gave 13:35 UTC).** The demo project (`demo/setup.sh`) and two rehearsals of every video scene on the default model are done; the write-up is `docs/video-script.md`. Scenes a, b and e are solid. **A fault in the plugin was found and is not fixed, waiting for your word:** a test command that fails inside a piped shell line is taken as having worked, and a wrong command was written into `CLAUDE.md`. Scene c (broken again, then blocked) does not work honestly and needs a new scene or to be dropped; scene f is not rehearsed. Feature freeze Tue 12:00.
 
+**Mon 7 Dec, 15:10 CET (`date` gave 14:10 UTC).** Fix 1 for the lesson fault is built and pushed, and it failed the condition set for it: 4.1 is 0 of 3 on the default model, because both models pipe nearly every test command and the fix then learns nothing (design section 38). Stopped; **job 4 on `main` is not in a state to hand in, and the choice between five ways on is yours** (I recommend D with C). Video: scenes a, b, e, f, g are ready; d waits for job 4; the block stays out, with a sentence pointing to 6.10. Feature freeze Tue 12:00.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

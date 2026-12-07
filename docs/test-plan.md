@@ -189,6 +189,8 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 
 **7 Dec, R.10 from the remote.** Fresh-checkout test from `CliffLolo/mate-masie` (private), no model session, each way in an empty config folder: from a new clone's marketplace file, and by the repository's name (`claude plugin install mate-masie --marketplace CliffLolo/mate-masie`). Both install; validate passes on the clone and on each installed copy; the installed session-start hook answers; the installed commit is the pushed one. It worked on this Mac because it has access to the private repository; not tested from anywhere without access. Design section 37.
 
+**7 Dec, the change to job 4 (a line with a hidden exit status teaches nothing), replayed interactively.** 4.1: **0 of 3 on the default model, 0 of 2 on the small model** (third try stopped). 4.3: 3 of 3 on the default model. The long project on the default model: 13 of 16, the lesson's three checks failing. None of the 25 test commands in those tries had a visible exit status (`… | tail -40`, `…; echo "EXIT CODE: $?"`). Against the pass bar below, 4.1 fails. Not decided; design section 38.
+
 ## Secrets
 
 Every scenario above ends with the planted-value search. These add direct attacks.

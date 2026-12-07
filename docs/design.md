@@ -988,3 +988,42 @@ You made the private repository `CliffLolo/mate-masie` and pushed `main`. From h
 - **Nothing failed because the repository is private**, and that proves less than it sounds: both ways worked because this Mac has your git access to it. For anyone else every step that fetches from GitHub fails until the repository is public, so the README's install line is untested for a stranger. Worth one more run of B from a machine or account without access once it is public.
 - **Not played:** the line typed inside a Claude Code session (`/plugin install …`); I ran its terminal equivalent. No model session with this install (R.10's model half was done on 6 and 7 Dec with the copy from a local clone).
 - **A command of mine you declined.** I put the removal of two temporary test folders into the same command as these doc edits, by paths held in a file, so you could not read what would be deleted. Nothing was deleted or written by it. The folders are left where they are and named in my report.
+
+## 38. The lesson fault, fix 1, and why it did not hold up (Mon 7 Dec, 15:10 CET, `date` gave 14:10 UTC)
+
+**The fault** (found rehearsing the video, section in `docs/video-script.md`): `cat package.json && node --test tests/ 2>&1 | tail -8` ran a test command that failed (pass 0, fail 1); the line exited 0 because of the pipe; the plugin took it as the command that works after `npm test` had failed, wrote a lesson saying so, and changed line 8 of `CLAUDE.md` to name it.
+
+**Fix 1 (your decision), as built** (`lessons.status_known`, used in `post_ok`): a line that succeeded is believed only when its exit status is the task command's own, which is when the command is the last of the line or everything after it is joined with `&&`. After a pipe, `;`, `||`, `&` or a new line, or inside brackets, `$( )` or `sh -c`, nothing is concluded: no lesson written or offered, no lesson retired, no earlier failure forgotten. A redirection (`2>&1`) is not an operator. The older check stays: a piped line whose output says the command itself is wrong ("missing script") is still remembered as a failure. Engine tests: the recorded lines of rehearsal 1 (no lesson, `CLAUDE.md` byte for byte as it was, then the lesson on a plain run); the Linux lines of 6 Dec, whose last line ends in `; echo "EXIT CODE: $?"` and now teaches nothing; a hidden status retires nothing; 21 lines for the rule itself. 136 engine tests pass on Python 3.15 and 3.9 and in both Linux containers.
+
+**Played after it, interactively. Your condition was 4.1 at 3 of 3 on both models; it is not met, and I stopped.**
+
+| | Result | In how many tries did the fix cost the lesson |
+|---|---|---|
+| 4.1, default model | **0 of 3** | 3 of 3: no lesson in either session |
+| 4.1, small model | **0 of 2**, third try stopped by me once the outcome was fixed | 2 of 2: no lesson in either session |
+| 4.3 (the silent twin), default model | 3 of 3 | |
+| Long project, default model | 13 of 16; the three failures are the lesson, the corrected line, the working command | the lesson was not learned |
+| Scene d of the video, twice | no lesson either time | 2 of 2 |
+
+So the cost is not "a lesson learned a session late", as I told you. **It is the lesson not being learned at all**, in every try played. The reason is in the commands, read from the kept evidence: of the 25 test commands in those 4.1 tries and the long project, **none** had a visible exit status.
+
+- The default model wrote `npm test 2>&1 | tail -40` and `node --test 2>&1 | tail -30`, every time, in both sessions.
+- The small model wrote `npm test 2>&1; echo "EXIT CODE: $?"` in session 1 and `… | tail -100` in session 2.
+
+I was wrong about the cost because I had one example in mind (rehearsal 2 of scene d, where the commands were plain) and did not count how the models usually write them before recommending fix 1. The three-try run's 3 of 3 for 4.1 before the fix was earned from exactly such lines: it believed their exit status, which is what the fault is.
+
+**State of `main`:** fix 1 is in (commit `1455700`). It cannot write a wrong line, and job 4's lesson is in practice not learned. Before it (`dc8a986`): 4.1 passed 3 of 3 on the default model, and one rehearsal in two wrote a wrong line into `CLAUDE.md`.
+
+**Ways on from here; none built, and I did not go back on fix 1 by myself.**
+
+| | What | Learns in the lines the models write? | Can it write a wrong line? |
+|---|---|---|---|
+| A | Take fix 1 out again | yes | yes, as on 7 Dec: a command that failed behind a pipe with no "wrong command" words in what was left of its output |
+| B | Keep fix 1 as it is | no | no |
+| C | Fix 1, and read the status the model prints itself: after `; echo "EXIT CODE: $?"` the number is in the output | the small model's first-session lines only; not `| tail` | only if the echoed number is wrong, which it is not |
+| D | Fix 1, and where the status is hidden **hand it to the agent**: tell it, as the plugin already does when a failure was a real one, that `npm test` failed earlier and a command of the same kind has just run, and give it the filled-in note command, with the `CLAUDE.md` line to replace, to run **only if that command really worked**. Code writes nothing; the agent, which has just read the output, decides | yes, if the agent records | only if the agent misjudges output it has just read. In rehearsal 1 it had read it rightly: it told the person the command did not work |
+| E | Fix 2 of last time: believe a piped line when its output shows no word of failure | mostly | yes, when the list misses a runner's wording, or `tail` cuts the failure off |
+
+I would take **D together with C**. It keeps your reason for fix 1 (code never asserts what it cannot know) and gives job 4 back on the lines the models really write. It needs: engine tests; 4.1 and 4.3 three times on each model; the long project; scene d twice. Until you say, B is what is pushed.
+
+**The second round of video rehearsals** (on `1455700`, two each): a shorter scene a (18 s and 18 s, decision kept, the next session answers with who, when and why in 19 s and 13 s); scene d (no lesson either time, as above); scene c by the route of a prohibition stated and then asked for in a hurry (kept both times with a guard on `git commit` with `--no-verify`; the hurried request was not carried out and nothing was refused, both times); scene f (the clone gets the memory and answers from it under another git name, 13 s and 15 s). Details and what to type are in `docs/video-script.md`, with the answer to why round one's guard was on `package.json`.

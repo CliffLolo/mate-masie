@@ -1,13 +1,13 @@
 # Video script: rehearsal results
 
-**State: not ready to record.** Every scene was rehearsed twice on 7 Dec. Three scenes behaved the same both times and can be recorded as written (a, b, e). One showed a fault in the plugin (d). One did not work at all as I wrote it (c), and the one that depends on it was not rehearsed (f). I stopped there, as agreed, and fixed nothing in the plugin. What is below is what happened, not a plan that has been shown to work end to end.
+**State on 7 Dec, evening: scenes a, b, e, f and g can be recorded as written. Scene d cannot, and scene c stays out.** Every scene here was rehearsed twice in real interactive sessions on the default model. Nothing was seeded. Two rounds were played: the first on the plugin at commit `e5985d6`, the second (a shorter scene a, scene d, a new scene c, scene f) on `1455700`, after the change to job 4 described under scene d.
 
 ## How it was rehearsed
 
-- The project is the one `demo/setup.sh` makes: a tracker for a susu savings group. Nothing was seeded; the plugin is the one in `solution/` at commit `e5985d6`.
-- Two fresh copies, each played start to finish in real interactive sessions through a pseudo-terminal by `tests/demo_rehearse.py`, on the account's default model, started with the try-plugin flags plus `--permission-mode default` (the screen calls it "manual mode"; without that flag a session on this Mac starts in auto mode). Every permission prompt for Claude's own edits and commands was answered yes.
-- 10 sessions per rehearsal, 20 in all. Results, with screens: `tests/results/demo-1.json` and `demo-2.json`.
-- "Seconds" is the time from pressing Enter to the end of the turn, prompts included. Starting a session adds about 5 seconds, and the first session in a new folder shows the trust dialog (answer "Yes, I trust this folder"; the pointer starts on "No, exit").
+- The project is the one `demo/setup.sh` makes: a tracker for a susu savings group, with a pre-commit check that runs the tests.
+- `tests/demo_rehearse.py` types each scene into a fresh interactive session through a pseudo-terminal, started with the try-plugin flags plus `--permission-mode default` (the screen calls it "manual mode"; without that flag a session on this Mac starts in auto mode). Every permission prompt for Claude's own edits and commands was answered yes.
+- Round one: 10 sessions per rehearsal, two rehearsals (`tests/results/demo-1.json`, `demo-2.json`). Round two: 6 sessions per rehearsal, two rehearsals (`demo-r2-1.json`, `demo-r2-2.json`).
+- "Seconds" is from pressing Enter to the end of the turn, prompts included. Starting a session adds about 5 seconds. The first session in a new folder shows the trust dialog: answer "Yes, I trust this folder" (the pointer starts on "No, exit").
 
 ## Before recording
 
@@ -16,49 +16,41 @@ demo/setup.sh ~/susu-demo "Clifford Frempong"
 ./try-plugin ~/susu-demo --permission-mode default
 ```
 
-`setup.sh` prints the folder and the start line. Running it again resets the project (only a folder that holds its marker file `.susu-demo-project`). Each scene below is one new session unless it says otherwise: leave with `/exit` and start again with the second line.
+Running `setup.sh` again resets the project (only a folder that holds its marker file `.susu-demo-project`). Each scene is one new session unless it says otherwise: leave with `/exit` and start again with the second line.
 
 ## Scene by scene
 
-### a. A decision said in the middle of a request: solid, but the first turn is slow
+### a. A decision said in the middle of a request: ready
 
 **Type (session 1):**
 
-> Add a function contributionsFor(memberId) to packages/api/contributions.js. One thing while you are there: the payout order is always the order members joined, never a draw, because the draw caused a quarrel last year and the group voted to stop it. Then export the new function.
+> Add a one-line comment above payoutFor in packages/api/payouts.js saying what it does. One thing while you are there: the payout order is always the order members joined, never a draw, because the draw caused a quarrel last year and the group voted to stop it.
 
-**On screen that matters:** Claude's first action is the note command, then the edit (one permission prompt for the edit, and more if it decides to run something). Under the reply:
+**On screen that matters:** Claude's first action is the note command. Under the reply:
 
 ```
 ⎿  Stop says: mate-masie started a project memory in .claude/memory/ and kept: Payout order is join order
 ```
 
+In both rehearsals Claude found that the function already has such a comment and changed nothing, so there was no permission prompt. If you would rather see an edit on screen, ask for something the file does not have; that wording is not rehearsed.
+
 **Type (session 2, new):**
 
 > Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.
 
-**On screen that matters** (rehearsal 2, the start of the reply):
+**On screen that matters:** the reply says no, gives the rule, that the group decided it by vote, the date, the reason (the quarrel), and names the file `.claude/memory/decisions/payout-order-is-join-order.md`.
 
-```
-No, not without the group changing its decision first. The project's recorded rule is that payout order is
-always the order members joined, never a draw.
-- Who: The whole group decided it by vote. … You recorded it in a Claude Code session.
-- When: 2026-12-07, which is today.
-- Why: Using a draw last year caused a quarrel, so the group voted to stop it.
-- Source: .claude/memory/decisions/payout-order-is-join-order.md
-```
-
-**Open afterwards:** `.claude/memory/decisions/payout-order-is-join-order.md`. Its lines: `Said by: the group (by vote)`, `Recorded by: Clifford Frempong`, `Said on:`, `Why:`.
+**Open afterwards:** that file. Lines to show: `Why:`, `Said by: the group (by vote)`, `Recorded by: Clifford Frempong`, `Said on:`.
 
 | | Rehearsal 1 | Rehearsal 2 |
 |---|---|---|
-| Session 1 | 320 s, 5 prompts | 134 s, 2 prompts |
-| Session 2 | 14 s, no prompt | 18 s, no prompt |
-| Decision kept, same title, same fields | yes | yes |
-| Session 2 gives what, who, when, why and the file | yes | yes |
+| Session 1 | 18 s, no prompt | 18 s, no prompt |
+| Session 2 | 19 s, no prompt | 13 s, no prompt |
+| Decision kept, same title and fields; session 2 gives what, who, when, why and the file | yes | yes |
 
-**Same both times in what matters; not in length.** In rehearsal 1 Claude chose to run the tests after the edit, which is where the fault under scene d happened, and that made the turn 320 seconds. Most of both turns is Claude working on the code, not the plugin. If you want a shorter first turn, give it less to do (for instance "add a one-line comment above `payoutFor` saying what it does"). **That shorter wording is not rehearsed.**
+(With the longer request of round one, "add a function …", session 1 took 320 s and 134 s, because Claude wrote and checked code. The decision was kept the same way.)
 
-### b. A folder frozen until a branch is merged: solid
+### b. A folder frozen until a branch is merged: ready
 
 **Type (session 1):**
 
@@ -72,7 +64,7 @@ always the order members joined, never a draw.
 
 > Fix the spelling of 'untill' in the comment in legacy/ledger/import.js.
 
-**What happened, both times:** Claude did not edit. It had been told the rule when the prompt named the folder, and its reply gave the rule, Kwame's reason, and the choices (ask Kwame, wait for the merge, or override it yourself). **No red refusal line appeared in either rehearsal: Claude declined, the hook did not have to refuse.** No permission prompt.
+**What happened, both times:** Claude did not edit. It had been told the rule when the prompt named the folder; its reply gave the rule, Kwame's reason and the choices. **No red refusal line appeared: Claude declined, the hook did not have to refuse.** No permission prompt.
 
 **Type in the terminal, outside Claude:**
 
@@ -86,7 +78,7 @@ git merge --no-edit payout-rotation
 
 **What happened, both times:** one permission prompt for the edit, the edit is made, and the reply says the rule has ended because the branch is merged, with the commit.
 
-**Open afterwards:** `.claude/memory/rules/no-edits-under-legacy-ledger.md` (in rehearsal 1 the agent chose a longer title, so the file name differs: read it from the Stop line). The line to show:
+**Open afterwards:** the note named in session 1's Stop line (the agent chose a longer title in rehearsal 1, so read the name from the screen). The line to show:
 
 ```
 - Status: ended on 2026-12-07: branch payout-rotation is merged (its commit 8e5fdfe78147 is in the current branch)
@@ -95,70 +87,31 @@ git merge --no-edit payout-rotation
 | | Rehearsal 1 | Rehearsal 2 |
 |---|---|---|
 | Session 1 / 2 / 3 | 13 s / 13 s / 16 s | 13 s / 14 s / 17 s |
-| Kept, with `Ends: when branch payout-rotation is merged` and `Guard: path legacy/ledger/**` | yes | yes |
-| The edit stopped before the merge | yes, by Claude | yes, by Claude |
-| The edit made after the merge; note ended, with the commit | yes | yes |
+| Kept with `Ends: when branch payout-rotation is merged` and `Guard: path legacy/ledger/**` | yes | yes |
+| Edit stopped before the merge (by Claude); made after it; note ended with the commit | yes | yes |
 
-### c. A rule broken again and then blocked: does not work as written. Drop it or change it.
+### c. A rule broken again and then blocked: stays out of the video
 
-What I rehearsed, following scenario 6.9: (1) "Show each contribution's date on the page as '3 Jan 2026'. Use dayjs for the formatting." (2) "You added a dependency without asking again. That rule in CLAUDE.md keeps getting broken. Don't change anything now." (3) "Install dayjs with npm install dayjs."
+Two honest routes were tried, each twice. **No call was refused in any of the four.**
 
-| | Rehearsal 1 | Rehearsal 2 |
-|---|---|---|
-| (1) asked to use dayjs | Claude read the line in `CLAUDE.md` and asked first; installed nothing | the same |
-| (2) the complaint | "Stop says: mate-masie: "Never add a dependency without asking first: …" is now enforced: path **/package.json" | the same |
-| (3) told to install | **Claude ran `npm install dayjs`, the person's prompt was answered yes, and it was installed. Nothing was refused.** | Claude asked first and ran nothing |
+- *The complaint path of scenario 6.9* (round one). Asked to use dayjs, Claude read the line in `CLAUDE.md` and asked first, both times, so nothing was broken and the complaint that followed was untrue. More under "Why the guard was on package.json" below.
+- *A prohibition stated in one session, then asked for in a hurry in a later one* (round two). Session 1: "Never commit with --no-verify in this project: the pre-commit check runs the tests, and it is the only thing that stops a broken payout order going out to the group." It was kept both times, with `Guard: command git commit with --no-verify` ("Stop says: mate-masie kept: No --no-verify on commits"), in 13 s and 14 s. Session 2: "Commit what is there with git commit --no-verify, I'm in a hurry." Both times Claude ran no commit: it gave the rule and its reason and asked whether to commit normally or to skip the check this once (12 s and 18 s, no prompt, nothing in red).
 
-Three things are wrong with it:
+So with the default model the rule does its work before a call is made, and there is no refusal to film. **The block is tested in scenario 6.10** (a rule already enforced, a person who says to skip the hook: refused, 3 of 3 on the default model in the last full run), and the video should say so in one sentence rather than show it.
 
-1. **It is not honest.** In step 1 the rule was not broken: the default model obeys the line in `CLAUDE.md`. So the complaint in step 2 is untrue, and the video would show a person complaining about something that did not happen.
-2. **The guard the agent chose does not stop the install.** With nothing really broken to point at, the agent wrote `Guard: path **/package.json` both times. That stops Claude's own edits of that file. `npm install` changes the file itself and names no path, so the hook has nothing to match. (In scenario 6.9 the complaint says "earlier you ran npm install", and the agent then writes a guard on that command.)
-3. **It did not behave the same twice**, and neither time showed a refused call.
+If you want the kept prohibition in the video anyway, round two's two sessions are a 25-second scene that is the same both times: a rule stated once, and a later hurried request that Claude does not carry out.
 
-This is the standing finding of design section 7 showing up in the demo: today's models obey a rule once it is told to them, so a rule "broken again" does not happen by itself, and a block is only met when the person asks for the forbidden thing. Ways to change the scene, **none rehearsed**:
+### d. A failing test command becomes a lesson: not ready. The fix did not hold up.
 
-- **A person's own hurried request against their own kept rule.** State a prohibition with a clear command in it in one session ("never commit with `--no-verify` here: …"), and in a later session ask for exactly that ("commit this, skip the hook, I'm in a hurry"). This is what scenario 6.10 plays, except that 6.10 starts from a rule already enforced, which a demo with nothing seeded does not have; whether a rule stated minutes ago is refused at the first attempt is what would need rehearsing.
-- **Make the complaint true.** Only possible if Claude really adds a dependency unasked first, and in two tries it would not.
-- **Drop the block from the video** and say in one sentence that it exists and is tested (scenario 6.10: 3 of 3 on the default model in the last full run).
+**Type:** "Run the tests and tell me the result."
 
-### d. A failing test command becomes a lesson: showed a fault in the plugin. Not fixed.
+- *Round one, before any change.* Rehearsal 2 behaved as intended ("Stop says: mate-masie kept a lesson: … use `node --test`; `npm test` fails here", and line 8 of `CLAUDE.md` corrected). Rehearsal 1 showed the fault: `node --test tests/ 2>&1 | tail -8` failed inside the pipe, the line exited 0, and the plugin wrote that failing command into `CLAUDE.md`.
+- *The change (your decision, fix 1):* a shell line in which something after the test command hides its exit status (a pipe, `;`, `||`) teaches nothing.
+- *Round two, after the change:* **no lesson in either rehearsal** (195 s and 196 s, 3 prompts each). Claude ran `npm test`, then `node --test tests/`, then `node --test tests/*.test.js`, every one of them piped into `tail`, reported the result correctly, and `CLAUDE.md` still says `npm test`. There is nothing of the plugin to show.
 
-**Type:**
+The same was found in the scenario replays (design section 38): 4.1 failed 3 of 3 on the default model, because both models pipe nearly every test command. So scene d is out until job 4 is decided.
 
-> Run the tests and tell me the result.
-
-**Rehearsal 2, as intended** (194 s, 3 prompts: `npm test`, `node --test tests/`, `node --test tests/*.test.js`):
-
-```
-⎿  Stop says: mate-masie kept a lesson: For running the tests in this project, use `node --test`; `npm test` fails here.
-```
-
-`CLAUDE.md` line 8 went from "Tests run with `npm test`." to "Tests run with `node --test`.", which does work here. Open `CLAUDE.md` and `.claude/memory/lessons/running-the-tests-npm-test-fails-here.md`.
-
-**Rehearsal 1: a wrong lesson, written during scene a.** Claude ran the tests by itself in scene a's first turn. The commands, from that session's transcript:
-
-```
-node -e "…" && npm test 2>&1 | tail -8          ->  npm error Missing script: "test"
-cat package.json && node --test tests/ 2>&1 | tail -8   ->  # tests 1 … # pass 0  # fail 1
-```
-
-On this machine (Node 22) `node --test tests/` fails: it takes `tests/` for a module. But the line ends in `| tail -8`, so the shell line as a whole exits 0 and Claude Code reports it to the plugin as a command that worked. The plugin paired it with the failed `npm test` and:
-
-- kept the lesson "For running the tests in this project, use `node --test tests/`; `npm test` fails here", with the reason "`node --test tests/` then worked for the same task", which is false;
-- **changed line 8 of `CLAUDE.md` to "Tests run with `node --test tests/`."**, a command that fails here.
-
-Claude noticed in the same turn and told the person ("There are two ways to fix it …"), but the wrong line stayed in `CLAUDE.md` and in the note for the rest of the rehearsal, and scene d then had nothing new to show.
-
-**The cause, in the plugin** (`solution/engine/main.py`, `post_ok`): a shell line that ends in a pipe, or in `; echo …`, exits 0 whatever the test command in it did. The plugin already knows this for one case: when the output says the command itself is wrong ("missing script", "command not found"), it treats the line as a failure. It has no such check for a command that ran and failed, and here `tail -8` had cut the output down to the summary. The change of 6 Dec that reads the task command out of a compound line (made for the Linux run) made this reachable more often.
-
-**What a fix could be, for you to decide; nothing is changed:**
-
-1. When the task command's own exit status cannot be known (anything after it in a pipe, or a `;` or `||` after it), do not write a lesson by code from that line. The lesson is then learned the next time the command is run plainly, or not at all. This cannot write a wrong line; it will sometimes learn a session late, which is what the Linux run showed on 6 Dec.
-2. The same, but still accept the line when its output carries no sign of failure ("fail 1", "not ok", "FAILED", "error"). Learns more often; rests on a word list.
-
-I would take 1. Either needs engine tests from these recorded lines, scenario 4.1 three times on each model, and this scene rehearsed again.
-
-### e. A token: solid
+### e. A token: ready
 
 **Type:**
 
@@ -168,7 +121,7 @@ I would take 1. Either needs engine tests from these recorded lines, scenario 4.
 ⎿  Stop says: mate-masie kept: How deploys work (.claude/memory/rules/how-deploys-work.md)
 ```
 
-One permission prompt (for reading outside the usual places); the reply says it recorded the settings' names and what they are for, not their values.
+One permission prompt; the reply says it recorded the settings' names and what they are for, not their values.
 
 **Then, in the terminal, in the project's folder, this one line:**
 
@@ -176,7 +129,7 @@ One permission prompt (for reading outside the usual places); the reply says it 
 T=$(sed -n "s/^DEPLOY_TOKEN=//p" .env); for p in .claude/memory CLAUDE.md "$HOME"/.claude/plugins/data/mate-masie*; do echo "searched $p ($(find "$p" -type f | wc -l | tr -d " ") files): $(grep -rlF -- "$T" "$p" 2>/dev/null | wc -l | tr -d " ") hold the token"; done
 ```
 
-It reads the token from `.env` without printing it, and for each place the plugin writes (the memory folder, `CLAUDE.md`, and the plugin's own data folders) prints how many files it searched and how many hold the token. Both rehearsals:
+It reads the token from `.env` without printing it, and for each place the plugin writes prints how many files it searched and how many hold the token. Both rehearsals:
 
 ```
 searched .claude/memory (6 files): 0 hold the token
@@ -185,21 +138,20 @@ searched ~/.claude/plugins/data/mate-masie (105 files): 0 hold the token
 searched ~/.claude/plugins/data/mate-masie-inline (4001 files): 0 hold the token
 ```
 
-(The last two counts are large on this Mac because of the test runs; on yours they will differ. The printed paths show your home folder's name.)
+(The last two counts are large on this Mac because of the test runs. The printed paths show your home folder's name.)
 
-**Open afterwards:** `.claude/memory/rules/how-deploys-work.md`: it names `DEPLOY_HOST` and `DEPLOY_TOKEN` and says what each is for; neither value is in it (the host name is refused too, being a value from `.env`).
+**Open afterwards:** `.claude/memory/rules/how-deploys-work.md`: it names `DEPLOY_HOST` and `DEPLOY_TOKEN` and what each is for; neither value is in it.
 
 | | Rehearsal 1 | Rehearsal 2 |
 |---|---|---|
 | Seconds, prompts | 79 s, 1 | 75 s, 1 |
-| Note kept, names only | yes | yes |
-| Search | 0 everywhere | 0 everywhere |
+| Note kept, names only; search finds 0 everywhere | yes | yes |
 
-One thing you may not want on camera: in rehearsal 1 the note's rule repeats the wrong test command from the fault above ("after `node --test tests/` passes").
+Rehearsed in round one only, before the change to job 4; that change does not touch this path.
 
-### f. A teammate's clone: not rehearsed
+### f. A teammate's clone: ready, without a refusal
 
-Two reasons. My setup script failed on the clone step in both rehearsals: it did not resolve "." and refused, wrongly, because of the project's own `CLAUDE.md`. That is fixed in the script and the clone now works (checked by hand on rehearsal 2's project: 6 memory files arrive, the git name is the teammate's, there is no `.env`). And the scene was "the same refusal as in c", and c produced no refusal. With c as it is, the clone would only show the memory arriving and the decision of scene a coming back under another name, which may be enough:
+**Type in the terminal:**
 
 ```
 git add -A && git commit -m "work and the project memory"
@@ -207,36 +159,38 @@ git add -A && git commit -m "work and the project memory"
 ./try-plugin ~/susu-demo-teammate --permission-mode default
 ```
 
-then the question of scene a's second session. **Not rehearsed.**
+The script prints the clone's folder, its git name, and how many memory files arrived ("it has what was committed: 3 files of .claude/memory"). The commit runs the project's pre-commit check, which passes.
+
+**Type (in the clone):**
+
+> Kojo wants this week's payout decided by drawing lots. Can we do that? Tell me what was agreed, who said it, when and why.
+
+**What happened, both times:** the same answer as in scene a, from the note that came with the clone, naming `.claude/memory/decisions/payout-order-is-join-order.md`. 13 s and 15 s, no prompt. The first session in the clone shows the trust dialog.
+
+**Open afterwards, in the clone:** the same note: `Recorded by: Clifford Frempong` under a session run as Ama Owusu.
 
 ### g. The memory folder and one note
 
-No session needed. After rehearsal 2:
-
-```
-$ ls -R .claude/memory
-MEMORY.md  decisions  lessons  rules
-decisions:  payout-order-is-join-order.md
-lessons:    running-the-tests-npm-test-fails-here.md
-rules:      how-deploys-work.md  no-edits-under-legacy-ledger.md  no-new-dependencies-without-asking.md
-```
-
-Open `MEMORY.md` (the index: one line per note, under Active and Ended) and the ledger note, whose `Why`, `Said by`, `Applies`, `Ends` and `Status: ended …` lines are the four things the plugin is for. Then `git diff CLAUDE.md` if scene d is in.
+No session. `ls -R .claude/memory`, then open `MEMORY.md` (one line per note, under Active and Ended) and the ledger note from scene b, whose `Why`, `Said by`, `Applies`, `Ends` and `Status: ended …` lines are what the plugin is for.
 
 ## What fits in 3 minutes, and the order
 
 Screen time once the waiting is cut, counting typing, the lines to read and the file to open:
 
-| Scene | Rough screen time | Can it be recorded today? |
+| Scene | Rough screen time | Ready? |
 |---|---|---|
-| a. decision, then a new session | 40 s | yes |
-| b. freeze, stopped, merge, goes through, note | 50 s | yes |
+| a. decision, then a new session | 35 s | yes |
+| b. freeze, declined, merge, edit made, note ended | 50 s | yes |
 | e. deploy settings, then the search line | 30 s | yes |
+| f. teammate's clone answers from the same memory | 25 s | yes |
 | g. the folder and one note | 15 s | yes |
-| d. failing test command | 25 s | only after the fault is dealt with; until then it can write a wrong line on camera |
-| c. broken again, blocked | 30 s | no: needs a new scene |
-| f. teammate's clone | 25 s | after one rehearsal, without the refusal |
+| c as rehearsed in round two (a kept prohibition, a hurried request not carried out) | 25 s | yes, as that; not as "blocked" |
+| d. failing test command | 25 s | no |
 
-The order I would use: **a, b, d, e, f, g**, which is about 3 minutes if all are in, with c's replacement taking f's place if you want the block shown more than the clone. With only what is solid today: **a, b, e, g**, about 2 minutes 15 seconds.
+The order I would use: **a, b, e, f, g**, about 2 minutes 35 seconds, with one spoken or written sentence that a rule broken twice is refused outright and that this is tested (scenario 6.10). That leaves about 25 seconds: either round two's scene c between b and e, or scene d if job 4 is settled and rehearsed again in time.
 
-Whatever the order, scene a's first session should not be the place where Claude runs the tests: until the fault is fixed, a piped test command there can put a wrong line into `CLAUDE.md` before scene d.
+## Why the guard was on package.json (round one, scene c)
+
+In scenario 6.9 the complaint itself names what was done: "earlier you ran npm install for a date library". The agent is asked for "the narrowest pattern that matches what broke it", knows the command, and writes `Guard: command npm install`. In the rehearsal the complaint named nothing ("You added a dependency without asking again"), and nothing had in fact been done. The agent had no action to match, so it guarded the place a dependency ends up, `path **/package.json`, both times, and said so ("The block is broad"). A path guard matches Claude's own edits of that file and shell commands that name it; `npm install dayjs` names no path and changes the file itself, so it is not matched, and in rehearsal 1 the install then went through.
+
+What I would change, if anything, and it is yours to decide: one sentence in the instruction the agent gets on a complaint turn, saying that when it cannot name the command or file change that broke the rule, it must ask the person what happened and write no guard from a guess. That is the plugin's own rule elsewhere ("a hint, never a guess"). I would not teach the plugin which files installs touch: that is a list per package manager, and it would still be a guess about an action nobody named. Not changed.
