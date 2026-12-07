@@ -129,6 +129,43 @@ def status_known(cmd):
     return False
 
 
+def printed_status(cmd, output):
+    """The task command's own exit status, when the line prints it: `npm test 2>&1; echo "EXIT CODE: $?"`.
+    The echo must be the very next command after the task command, joined with `;`, and the task
+    command must not be piped. The number is read from the output after the echo's own words
+    (the last time they occur). None when the line does not have that shape or the number is not there."""
+    cmd = re.sub(r"\d*[<>]&\d*-?|&>>?", lambda m: " " * len(m.group(0)), cmd or "")
+    task = _command(cmd)
+    if not task:
+        return None
+    text = re.sub(r"'[^']*'|\"(?:\\.|[^\"\\])*\"", lambda m: "Q" * len(m.group(0)), cmd)
+    if re.search(r"[()`]", text.replace("$?", "")) or "$(" in text:
+        return None
+    pieces = re.split(r"(\|\||&&|;|\||&|\n)", text)
+    at, spans = 0, []
+    for i in range(0, len(pieces), 2):
+        start = at
+        at += len(pieces[i])
+        op = pieces[i + 1] if i + 1 < len(pieces) else ""
+        spans.append((start, at, op))
+        at += len(op)
+    for n, (start, end, op) in enumerate(spans):
+        words = [w for w in guard.simple_commands(cmd[start:end]) if w]
+        if len(words) == 1 and words[0] == task:
+            if op != ";" or n + 1 >= len(spans):
+                return None
+            nxt = cmd[spans[n + 1][0]:spans[n + 1][1]].strip()
+            m = re.fullmatch(r"(?:echo|printf)\s+(?:-\w+\s+)?([\"']?)(.*?)\$\?(?:\\n)?\1", nxt)
+            if not m or m.group(1) == "'":            # in single quotes the shell prints $? as it stands
+                return None
+            label = m.group(2)
+            if len(label.strip()) < 3:                # a bare number in the output proves nothing
+                return None
+            found = re.findall(re.escape(label) + r"(\d{1,3})\b", output or "")
+            return int(found[-1]) if found else None
+    return None
+
+
 def _signature_of(words):
     out = [words[0]]
     for w in words[1:]:

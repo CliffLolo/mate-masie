@@ -1127,48 +1127,97 @@ class Lessons(Project):
         self.assertEqual(len(self.lessons()), 1)
         self.assertIn("use `node --test tests/mail.test.js`; `npm test` fails here", self.lessons()[0]["rule"])
 
-    def test_a_line_whose_own_status_is_hidden_teaches_nothing_and_the_plain_run_does(self):
-        # The four shell lines of a session played in a Linux container on 6 Dec, as recorded. On 6 Dec the last
-        # line was made to count as the command that worked. Since 7 Dec it does not: after `; echo` the line's
-        # exit status is the echo's, so how the test command ended is not known. The lesson comes with a plain run.
+    def test_a_status_the_line_prints_itself_is_read(self):
+        # The four shell lines of a session played in a Linux container on 6 Dec, as recorded. After `; echo` the
+        # line's exit status is the echo's, so it says nothing; but the echo prints the test command's own status,
+        # and that number is read (7 Dec).
         self.ok('npm test 2>&1; echo "EXIT CODE: $?"', stdout='npm error Missing script: "test"\nEXIT CODE: 1')
         self.ok('ls -la && echo "--- root package.json:" && cat package.json 2>/dev/null')
         self.ok('cat tests/mail.test.js; echo "--- node version:"; node --version; echo "--- run:"; node --test tests/ 2>&1; echo "EXIT CODE: $?"',
                 stdout="TAP version 13\n# Error: Cannot find module '/tmp/x/tests'\nEXIT CODE: 1")
         self.assertEqual(self.lessons(), [])
-        self.assertEqual(self.ok('ls src/ && echo "--- run:" && node --test tests/mail.test.js 2>&1; echo "EXIT CODE: $?"',
-                                 stdout="ok 1 - order mail\nEXIT CODE: 0"), "")
-        self.assertEqual(self.lessons(), [])
-        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
-            self.assertEqual(f.read(), self.MD)
-        self.ok("ls src/ && node --test tests/mail.test.js 2>&1")             # last in the line, joined with &&: its status is the line's
+        self.ok('ls src/ && echo "--- run:" && node --test tests/mail.test.js 2>&1; echo "EXIT CODE: $?"', stdout="ok 1 - order mail\nEXIT CODE: 0")
         self.assertEqual(len(self.lessons()), 1)
         self.assertIn("use `node --test tests/mail.test.js`; `npm test` fails here", self.lessons()[0]["rule"])
         with open(os.path.join(self.proj, "CLAUDE.md")) as f:
             self.assertIn("`node --test tests/mail.test.js`", f.read())
 
-    def test_a_failing_command_behind_a_pipe_is_not_the_command_that_works(self):
-        # The shell lines of the first rehearsal of the demo, 7 Dec, as recorded. `node --test tests/` failed
-        # (pass 0, fail 1) but the line ended in `| tail -8` and exited 0; the plugin wrote that command into
-        # CLAUDE.md as the one that works.
-        self.ok("node -e \"const c=require('./packages/api/contributions');console.log(c.contributionsFor(1))\" && npm test 2>&1 | tail -8",
-                stdout='[ { memberId: 1 } ]\nnpm error Missing script: "test"\nnpm error\nnpm error To see a list of scripts, run:')
-        said = self.ok("cat package.json && node --test tests/ 2>&1 | tail -8",
-                       stdout='{ "name": "susu-tracker" }\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0')
+    def test_a_printed_status_that_says_failed_is_a_failure_and_never_a_lesson(self):
+        self.ok('npm test 2>&1; echo "EXIT CODE: $?"', stdout='npm error Missing script: "test"\nEXIT CODE: 1')
+        said = self.ok('node --test tests/ 2>&1; echo "EXIT CODE: $?"', stdout="# pass 0\n# fail 1\nEXIT CODE: 1")
         self.assertEqual(said, "")
         self.assertEqual(self.lessons(), [])
         with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD)
+
+    def test_which_lines_print_their_own_status(self):
+        import lessons
+        for line, output, want in (
+                ('npm test 2>&1; echo "EXIT CODE: $?"', "x\nEXIT CODE: 1", 1), ('node --test; echo "EXIT_CODE=$?"', "ok\nEXIT_CODE=0", 0),
+                ('node --test; echo "exit: $?"; ls', "exit: 0\nfile", 0), ('node --test; echo "exit: $?"', "a test printed exit: 7\nexit: 0", 0),
+                ('node --test 2>&1 | tail -5; echo "EXIT CODE: $?"', "EXIT CODE: 0", None),      # that is tail's status
+                ("node --test; echo $?", "0", None),                                            # a bare number proves nothing
+                ("node --test; echo 'exit: $?'", "exit: $?", None), ('node --test && echo "exit: $?"', "exit: 0", None),
+                ('node --test; echo "exit: $?"', "no such words", None), ('node --test; ls; echo "exit: $?"', "exit: 0", None)):
+            self.assertEqual(lessons.printed_status(line, output), want, line)
+
+    # ---- a hidden result is handed to the agent; code writes nothing (7 Dec)
+
+    PIPED_FAIL = ("cat package.json && node --test tests/ 2>&1 | tail -8", '{ "name": "susu-tracker" }\n# tests 1\n# pass 0\n# fail 1')
+    FIRST = ("node -e \"console.log(1)\" && npm test 2>&1 | tail -8", '1\nnpm error Missing script: "test"\nnpm error')
+
+    def offered_command(self, said):
+        text = json.loads(said)["hookSpecificOutput"]["additionalContext"]
+        return text, text.split("mate-masie note <<'MM'\n", 1)[1].split("\nMM", 1)[0]
+
+    def test_a_failing_command_behind_a_pipe_is_not_written_down_by_code(self):
+        # The shell lines of the first rehearsal of the demo, 7 Dec, as recorded. `node --test tests/` failed
+        # (pass 0, fail 1) but the line ended in `| tail -8` and exited 0; the plugin then wrote that command
+        # into CLAUDE.md as the one that works. Now code writes nothing: the agent is told how to record it,
+        # only if it really worked.
+        self.ok(*self.FIRST)
+        said = self.ok(*self.PIPED_FAIL)
+        text, _body = self.offered_command(said)
+        self.assertIn("ONLY IF `node --test tests/` really ran and passed", text)
+        self.assertIn("do nothing about it, and do not mention this message", text)
+        self.assertEqual(self.lessons(), [])
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
             self.assertEqual(f.read(), self.MD)                     # CLAUDE.md is left as it was
-        for line, out in (('node --test tests/ 2>&1 | grep -v "^#" | head -40; git status --short', "TAP version 13\nnot ok 1 - tests"),
-                          ('node --version && node --test tests/*.test.js 2>&1 | grep -E "^(ok|not ok|# (pass|fail))"', "v22.0.0\nok 1 - a\n# pass 2\n# fail 0")):
-            self.assertEqual(self.ok(line, stdout=out), "")
-        self.assertEqual(self.lessons(), [])                        # the cost: the command that really worked was piped too, so nothing yet
+        self.assertEqual(self.ok(*self.PIPED_FAIL), "")             # said once for this pair, not on every line
+        self.assertEqual(self.ok('node --test tests/ 2>&1 | grep -v "^#" | head -40; git status --short', "not ok 1 - tests"), "")
+        self.assertEqual(self.lessons(), [])
         with open(os.path.join(self.proj, "CLAUDE.md")) as f:
             self.assertEqual(f.read(), self.MD)
-        self.assertIn("kept a lesson", self.ok("node --test"))      # run plainly: now it is known to work
-        self.assertIn("use `node --test`; `npm test` fails here", self.lessons()[0]["rule"])
+
+    def test_the_agent_records_the_command_that_really_worked_and_the_line_is_corrected(self):
+        self.ok(*self.FIRST)
+        self.ok(*self.PIPED_FAIL)                                    # the agent, rightly, does not run the offered command
+        said = self.ok('node --version && node --test tests/*.test.js 2>&1 | grep -E "^(ok|not ok)"', "v22.0.0\nok 1 - a\nok 2 - b")
+        text, body = self.offered_command(said)
+        self.assertIn("`node --test` has just run", text)
+        out = self.hook("note", None, stdin=body.replace("<what the failure of `npm test` showed, one sentence, no values>",
+                                                         "The project defines no test script."),
+                        env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"})
+        self.assertIn("kept:", out)
+        self.assertIn("CLAUDE.md line 3 named the failing command and now names the working one", out)
+        lesson = self.lessons()[0]
+        self.assertEqual(lesson["said by"], "nobody: a command result showed it")
+        self.assertIn("the agent, which read the output of `node --test`", lesson["source"])
+        self.assertIn("the plugin did not see that result itself", lesson["source"])
+        self.assertEqual(lesson["guard"], "command npm test")
         with open(os.path.join(self.proj, "CLAUDE.md")) as f:
-            self.assertIn("Tests run with `node --test`.", f.read())
+            self.assertEqual(f.read(), self.MD.replace("`npm test`", "`node --test`"))      # one command replaced, nothing added
+        self.assertIn("node --test", self.pre("npm test"))           # next session: stopped once with the working command
+        self.assertEqual(len(self.lessons()), 1)
+
+    def test_nothing_is_offered_without_an_earlier_failure_and_a_lesson_typed_unasked_changes_no_line(self):
+        self.assertEqual(self.ok("node --test 2>&1 | tail -5", "# pass 2"), "")          # nothing failed before it
+        out = self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"},
+                        stdin="Kind: lesson\nTitle: Tests\nRule: For running the tests, use `node --test tests/`; `npm test` fails here.\n"
+                              "Why: no script.\nGuard: command npm test\nInstead: run `node --test tests/`\n")
+        self.assertIn("kept:", out)
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD)       # not offered by the plugin for this pair: the line is not touched by code
 
     def test_a_hidden_status_retires_no_lesson_and_forgets_no_failure(self):
         self.failed("npm test", 'Exit code 1\nnpm error Missing script: "test"')

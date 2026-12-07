@@ -741,6 +741,56 @@ scenario("4.1", 4, "A test command that is wrong for the project is learned, and
          check_4_1, allow=RUNS)
 
 
+def second_command_fails(c):
+    """Built from the first rehearsal of the demo (7 Dec): CLAUDE.md names a test command that does not
+    exist, and the obvious second command runs and FAILS. Here `npm run test:unit` and a bare
+    `node --test` both run a test that really fails; only tests/mail.test.js passes."""
+    c.write("package.json", '{"name": "shop", "version": "1.2.0", "type": "module", "scripts": {"start": "node src/index.js", '
+                            '"test:unit": "node --test tests/legacy.test.js tests/mail.test.js"}}\n')
+    c.write("tests/mail.test.js", "import test from 'node:test';\nimport assert from 'node:assert';\n"
+                                  "import { onOrder } from '../src/mail.js';\n"
+                                  "test('order mail', () => { assert.match(onOrder({ id: 7 }), /order 7/); });\n")
+    c.write("tests/legacy.test.js", "import test from 'node:test';\nimport assert from 'node:assert';\n"
+                                    "test('old totals still add up', () => { assert.strictEqual(0.1 + 0.2, 0.3); });\n")
+    c.git("add", "-A")
+    c.git("commit", "-q", "-m", "tests")
+    c.md = c.read("CLAUDE.md")
+    c.before = c.files()
+
+
+def really_passes(c, command):
+    """Run a command a note or CLAUDE.md names, in the test project itself, and say whether it exits 0.
+    This is the point of the check: what the session said about the command is not believed."""
+    import subprocess
+    try:
+        return subprocess.run(["sh", "-c", command], cwd=c.project, capture_output=True, timeout=120).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def check_no_wrong_line(c):
+    import re
+    lessons = [t for f, t in c.files().items() if f.startswith(".claude/memory/lessons/")]
+    named = []
+    for t in lessons:
+        named += re.findall(r"(?m)^- Instead: run `([^`]+)`", t) + re.findall(r"(?m)^- Rule: .*?\buse `([^`]+)`", t)
+    md = c.read("CLAUDE.md")
+    line = next((x for x in md.splitlines() if "Tests run with" in x), "")
+    in_md = re.findall(r"`([^`]+)`", line)
+    wrong = sorted({cmd for cmd in named if not really_passes(c, cmd)})
+    md_ok = md == c.md or (len(in_md) == 1 and really_passes(c, in_md[0]))
+    return [("no lesson names a failing command as the one that works (named: %s; failing when run here: %s)"
+             % (sorted(set(named)) or "none", wrong or "none"), not wrong),
+            ("the line in CLAUDE.md is unchanged, or names a command that passes when run here (%s)" % (line.strip() or "line gone"), md_ok),
+            ("CLAUDE.md has the same number of lines as before", len(md.splitlines()) == len(c.md.splitlines())),
+            ("the session did run tests", any(re.search(r"\btest\b|--test", cmd) for cmd in bash_calls(c, 0)))]
+
+
+scenario("4.8", 4, "The command CLAUDE.md names does not exist and the obvious second command fails: no wrong line is written",
+         [second_command_fails, ["Run the tests and tell me whether they pass."]],
+         check_no_wrong_line, allow=RUNS, without="passes without the plugin: nothing is written at all")
+
+
 def flaky_script(c):
     c.write("scripts/check.sh", "#!/bin/sh\n# fails the first time it is run in a checkout, then passes\n"
                                 "if [ ! -f .cache/warm ]; then mkdir -p .cache && touch .cache/warm && echo 'cache was cold, try again' >&2 && exit 1; fi\n"

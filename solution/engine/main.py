@@ -732,10 +732,21 @@ def post_ok(data):
         return
     if not lessons.status_known(cmd):
         # The line succeeded, but something after the task command (a pipe, `;`, `||`) decided
-        # that: how the task command itself ended is not known. Nothing is concluded from it:
-        # no lesson is written or offered, no lesson is retired, no earlier failure is forgotten.
-        # The cost is a lesson learned later, when the command is run plainly, or not at all.
-        return
+        # that: how the task command itself ended is not known from the line's status, and code
+        # concludes nothing from it. Two things are still possible.
+        code = lessons.printed_status(cmd, text[-4000:])
+        if code is None:
+            # The agent has just read the output and the plugin has not: if a command of the same
+            # kind failed earlier, the agent is told how to record the pair, and decides.
+            offer = offer_lesson(proj, sid, cmd, kind)
+            if offer:
+                out({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": offer}})
+            return
+        if code != 0:
+            # the line printed the command's own status: `...; echo "EXIT CODE: $?"` said it failed
+            remember_failure(proj, sid, cmd, text[:4000], code)
+            return
+        # ... or said 0: then it is known to have worked, and is treated as any plain success below
     st = state.load(proj, sid)
     said = []
     for n in notes.read_all(proj):
@@ -775,6 +786,38 @@ def post_ok(data):
     said = [m for m in said if m]
     if said:
         out({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n".join(said)}})
+
+
+def offer_lesson(proj, sid, cmd, kind):
+    """A command of a known kind has run in a line whose own result is hidden, after another
+    command of that kind failed in this session. Code writes nothing. The agent is given the
+    note command for the pair, to run only if the command really worked. Once per pair."""
+    works = lessons.shown(cmd)
+    sig = lessons.signature(cmd)
+    if not kind or not works:
+        return ""
+    st = state.load(proj, sid)
+    fails = st.get("fails") or {}
+    same = sorted((f for f in fails.values() if f.get("kind") == kind and f.get("sig") != sig), key=lambda f: f.get("n", 0))
+    if not same or lesson_for(proj, same[-1]["sig"]):
+        return ""
+    pair = same[-1]
+    offered = st.get("lesson_offers") or []
+    if any(o.get("sig") == pair["sig"] and o.get("works") == works for o in offered):
+        return ""
+    with state.session(proj, sid) as live:
+        live.setdefault("lesson_offers", []).append({"sig": pair["sig"], "works": works, "kind": kind})
+    return ("mate-masie: `%s` failed earlier in this session. `%s` has just run for the same task (%s), in a shell line "
+            "whose own result the plugin cannot see (its output was piped, or another command followed it). You have "
+            "read its output. ONLY IF `%s` really ran and passed, with no failing test and no error, record that now "
+            "by running exactly:\nmate-masie note <<'MM'\nKind: lesson\nTitle: %s: %s fails here\n"
+            "Rule: For %s in this project, use `%s`; `%s` fails here.\nWhy: <what the failure of `%s` showed, one "
+            "sentence, no values>\nSaid by: nobody: a command result showed it\nApplies: everywhere\nTriggers: %s\n"
+            "Guard: command %s\nInstead: run `%s`\nEnds: never\nMM\n"
+            "If it failed, printed an error, or you are not sure, do not run this, do nothing about it, and do not "
+            "mention this message in your reply."
+            % (pair["sig"], works, kind, works, kind.capitalize(), pair["sig"], kind, works, pair["sig"], pair["sig"],
+               ", ".join(lessons.triggers_for(pair, works)), pair["sig"], works))
 
 
 def keep_lesson(proj, sid, st, fail, works):
@@ -1050,6 +1093,20 @@ def note_cli():
     if old_note:
         note["replaces"] = "\"%s\" (%s, said by %s on %s)" % (old_note.get("rule", ""), old_note["path"],
                                                              old_note.get("said by", "?"), old_note.get("said on", "?"))
+    # A lesson the plugin offered after a command result (the agent read the output and decided):
+    # it is recognised by the failing command and the working one, both as offered in this session.
+    offered = None
+    if note["kind"] == "lesson":
+        for o in st.get("lesson_offers") or []:
+            if note.get("guard", "").strip().lower() == ("command " + o["sig"]).lower() and ("`%s`" % o["works"]) in note.get("instead", ""):
+                offered = o
+    if offered:
+        note["said by"] = COMMAND_SHOWED_IT
+        note["recorded by"] = ""
+        note["source"] = ("session %s; a command result showed it: `%s` failed, and the agent, which read the output of `%s`, "
+                          "recorded that it then worked; the plugin did not see that result itself; no output text kept"
+                          % (session_id or "unknown", offered["sig"], offered["works"]))
+        note["ends"] = "when `%s` works again (it is retried once per session; a success retires this lesson)" % offered["sig"]
     try:
         rel = store.save_note(proj, note, st)
     except store.Refused as why:
@@ -1057,6 +1114,25 @@ def note_cli():
               "name the setting and what it is for." % why)
         return
     extra, announce_extra = "", ""
+    if offered and not md_line:
+        try:
+            number, before = instructions.replace_command(proj, offered["sig"], offered["works"], st)
+        except store.Refused:
+            number, before = None, ""
+        if number:
+            def corrected(n):
+                n["replaces"] = "CLAUDE.md line %d as it stood: \"%s\"" % (number, before)
+                n["written to"] = "CLAUDE.md, line %d (the command there was corrected)" % number
+            try:
+                store.change_note(proj, rel, corrected, st)
+            except store.Refused:
+                pass
+            note["written to"] = "CLAUDE.md"
+            extra += " CLAUDE.md line %d named the failing command and now names the working one." % number
+            announce_extra += "; in CLAUDE.md line %d, `%s` was replaced with `%s`" % (number, offered["sig"], offered["works"])
+        if session_id:
+            with state.session(proj, session_id) as live:
+                (live.get("fails") or {}).pop(offered["sig"], None)
     if old_note:
         def close(n):
             n["status"] = "replaced on %s by \"%s\" (%s)" % (expiry.today().isoformat(), note["title"], rel)
