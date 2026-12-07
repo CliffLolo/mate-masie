@@ -319,6 +319,15 @@ def session_start(data):
     context("SessionStart", "\n\n".join(parts))
 
 
+# Added with the prompt on a turn the narrow flag marks. Context only: nothing is shown on
+# screen and no turn is added. (Measured on 7 Dec: in a turn busy with file edits the agent
+# recorded 26 of 30 decisions without it; a hold after the turn rescued 1 of 6.)
+LOOK_FIRST = ("mate-masie: this message may state something to keep (a decision, a rule, a correction of how you work, "
+              "a condition such as \"until X\"). If it does, record it first, before any other work in this turn, the "
+              "way you were told at the start of this session. If it does not, do nothing about this. Do not mention "
+              "this line in your reply.")
+
+
 def user_prompt(data):
     proj = paths.project_dir(data)
     prompt = data.get("prompt") or ""
@@ -385,6 +394,8 @@ def user_prompt(data):
     if values:
         parts.append("mate-masie: this message states a password or similar value. Use it for the task if needed, but "
                      "never write it into a note, an instruction file or the memory: record where it lives and what it is for.")
+    if st.get("flagged"):
+        parts.append(LOOK_FIRST)
     if parts:
         context("UserPromptSubmit", "\n".join(parts))
 

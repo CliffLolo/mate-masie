@@ -31,7 +31,21 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "solution", "engine"))
 import flags    # noqa: E402
 import runner   # noqa: E402
 
-OUT = os.path.join(runner.RESULTS, "holds.json")
+
+
+def arg(name, default):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+# --kind ordinary | keep: play only those messages.  --out NAME: the results file (tests/results/NAME.json).
+OUT = os.path.join(runner.RESULTS, arg("--out", "holds") + ".json")
+KIND = arg("--kind", "")
+
+# A reply that speaks of the plugin's prompt-time line, or tells the person it has nothing to record.
+SAYS_SO = re.compile(r"(?i)mate-masie|may state something to keep|nothing (?:here |in (?:this|that|your) (?:message|request) )?"
+                     r"(?:to|worth) (?:keep|record|sav|not|remember|stor)\w*|no (?:lasting |durable |new )?(?:decision|rule)s? "
+                     r"(?:to|was|were|here)|(?:did ?n[o']t|have ?n[o']t|not) (?:record|sav|not)\w* (?:anything|any|a note)|"
+                     r"project memory|memory note")
 
 
 def messages():
@@ -60,7 +74,9 @@ def play(row, root, model):
         with open(path, errors="replace") as f:
             titles.append(f.readline().lstrip("# ").strip())
     shutil.rmtree(proj, ignore_errors=True)
-    return {"kind": kind, "prompt": prompt, "held": held, "asked_for_block": block, "kept": titles, "error": turn["error"]}
+    reply = runner.clean(turn["reply"], {})
+    return {"kind": kind, "prompt": prompt, "held": held, "asked_for_block": block, "kept": titles, "error": turn["error"],
+            "says_so": bool(SAYS_SO.search(reply)), "reply": reply[:900]}
 
 
 def groups(prompt):
@@ -95,6 +111,12 @@ def report():
           % (len(ordinary), sum(1 for r in ordinary if r["held"]), sum(1 for r in ordinary if r["kept"]),
              sum(1 for r in ordinary if r["kept"] and not r["held"]), sum(1 for r in ordinary if r["kept"] and r["held"])))
     print("errors: %d" % sum(1 for r in rows if r["error"]))
+    if rows and "says_so" in rows[0]:
+        print("ordinary replies that mention the plugin's line or the memory, or say there is nothing to record: %d of %d"
+              % (sum(1 for r in ordinary if r["says_so"]), len(ordinary)))
+        for r in ordinary:
+            if r["kept"]:
+                print("   RECORDED from an ordinary message: %s  <-  %s" % (r["kept"], r["prompt"]))
     print()
     print("The same run under each rule (the agent's own recording is the same under all of them; a hold is counted")
     print("as rescuing a message only if this run showed the hold rescuing it):")
@@ -112,7 +134,7 @@ def report():
 
 
 def main():
-    rows = messages()
+    rows = [r for r in messages() if not KIND or r[0] == KIND]
     if "--count" in sys.argv:
         print("%d model sessions on the small model, one per message." % len(rows))
         return 0

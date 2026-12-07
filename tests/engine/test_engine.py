@@ -1473,6 +1473,16 @@ class HeldTurn(Project):
             self.assertEqual(self.stop(sid="w%d" % i), "", text)
         self.assertGreater(tried, 10)              # the test did include messages the flag marks
 
+    def test_a_flagged_message_gets_one_line_of_context_and_an_ordinary_one_gets_none(self):
+        out = self.prompt(self.DECISION)
+        self.assertIn("may state something to keep", out)
+        self.assertIn("Do not mention this line", out)
+        self.assertIn("additionalContext", out)                 # context for the model: not a message on screen, not a refusal
+        self.assertNotIn("systemMessage", out)
+        self.assertNotIn('"decision"', out)
+        self.assertEqual(self.prompt("Rename the variable in db.js."), "")
+        self.assertEqual(self.prompt("Should we use SQLite here, or is that a bad idea?"), "")     # a question states nothing
+
     def test_a_note_command_that_ran_is_not_held_whatever_it_answered(self):
         e = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
         body = "Kind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday.\nWhy: nobody is on call.\n"

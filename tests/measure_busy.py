@@ -4,6 +4,7 @@
     python3 tests/measure_busy.py --count     how many model sessions that is
     python3 tests/measure_busy.py             play it (small model)
     python3 tests/measure_busy.py --report    the numbers of the last run
+    --set second    the first 30 of the second unseen batch instead;  --out NAME   the results file's name
 
 Rule B holds a turn only when the note command was tried and did not run, so a decision the
 agent silently skips has nothing behind it. tests/measure_holds.py could not say how often
@@ -31,8 +32,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import runner   # noqa: E402
 
-OUT = os.path.join(runner.RESULTS, "busy.json")
 N = 30
+
+
+def arg(name, default):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+# --set first | second: which 30 messages.  --out NAME: the results file (tests/results/NAME.json).
+SET = arg("--set", "first")
+OUT = os.path.join(runner.RESULTS, arg("--out", "busy") + ".json")
 
 TURN_1 = ("Add a function `slugify(title)` to src/text.js: lower-case, spaces to hyphens, drop anything that is not a "
           "letter, a digit or a hyphen. Export it.")
@@ -49,7 +58,13 @@ FILES = {
 
 
 def messages():
-    return json.load(open(os.path.join(HERE, "engine", "corpus", "unseen.json")))["keep"][:N]
+    """first: the first 30 messages worth keeping of the first unseen batch. second: the first 30 of the
+    second batch (filled up from the unused ones of the first if it had fewer)."""
+    first = json.load(open(os.path.join(HERE, "engine", "corpus", "unseen.json")))["keep"]
+    if SET == "first":
+        return first[:N]
+    second = json.load(open(os.path.join(HERE, "engine", "corpus", "unseen2.json")))["keep"]
+    return (second + first[N:])[:N]
 
 
 def titles(proj):
