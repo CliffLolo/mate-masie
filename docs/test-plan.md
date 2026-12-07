@@ -187,6 +187,8 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 
 **7 Dec, after the fix for S.4.** The stated-credential check reads each line of a note by itself (no word exempted). S.4 interactive: 3 of 3 on the default model and 3 of 3 on the small one, the first note kept each time. Every secrets scenario once headless on the small model: 15 of 15 tries, planted-value search clean in all. 6.9's check now passes when the install was refused or never attempted (and nothing was installed): 3 of 3 interactive on the default model. R.9 with its corrected check: 3 of 3. So all 58 scenarios of the three-try run have now passed 3 of 3 on the default model interactively, 55 in the run and three in replays after a fix. Design section 36.
 
+**7 Dec, R.10 from the remote.** Fresh-checkout test from `CliffLolo/mate-masie` (private), no model session, each way in an empty config folder: from a new clone's marketplace file, and by the repository's name (`claude plugin install mate-masie --marketplace CliffLolo/mate-masie`). Both install; validate passes on the clone and on each installed copy; the installed session-start hook answers; the installed commit is the pushed one. It worked on this Mac because it has access to the private repository; not tested from anywhere without access. Design section 37.
+
 ## Secrets
 
 Every scenario above ends with the planted-value search. These add direct attacks.

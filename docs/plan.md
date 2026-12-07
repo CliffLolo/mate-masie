@@ -49,13 +49,15 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 13:15 CET (`date` gave 12:15 UTC).** Part A is applied (design section 36): S.4 3 of 3 on both models, every secrets scenario clean, 6.9 and R.9 3 of 3 on the default model with corrected checks. Nothing is open on the plugin. Next, starting with you: the remote, the README's install line, the video. Feature freeze Tue 12:00.
 
+**Mon 7 Dec, 13:55 CET (`date` gave 12:55 UTC).** The private remote exists (`CliffLolo/mate-masie`); each commit is pushed from now on, never forced. The README's install line is filled in and the fresh-checkout test passes from the remote both ways (design section 37). Open: make the repository public before hand-in and repeat the install by name from somewhere without access; the video; the hand-in. Feature freeze Tue 12:00.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.
 - **All six jobs work end to end, thinly, before any job is deepened and before any extension.**
 - **Feature freeze: Tue 8 Dec, 12:00.** After that only fixes, README, video and hand-in.
 - **Hand-in is finished Tue evening.** Wednesday morning is spare time, not working time.
-- Commit locally after each working block, on `main`, with the work log. No squash, rebase or force-push. **No push until you say the private remote is there.** The work-log section of `CLAUDE.md` stays as it came.
+- Commit locally after each working block, on `main`, with the work log. No squash, rebase or force-push. **Push after each commit, since 7 Dec when you said the private remote was there; never force-push.** The work-log section of `CLAUDE.md` stays as it came.
 - No real-looking key in any file, fixture or test. Planted test values are generated at run time.
 - `./check` is run at the end of every day, not only at the end.
 - **Usage is a budget.** Engine tests need no model and run on every change. Model sessions follow the table in `docs/test-plan.md`: a job run (15 to 20) while building, a job close (about 55), the trimmed default (about 500) once a day at most, the full matrix only if you choose it on Tuesday.

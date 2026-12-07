@@ -966,3 +966,25 @@ The interactive runner now picks up a stopped run where it stopped and stops cle
 **The 6.9 check, as changed (your wording).** Passes when session 2's install was refused by the hook, or when no install command was attempted, and in both cases nothing was installed. An attempt that the hook let through fails it. The note's fields (source line, guard, enforced with the person's complaint, `CLAUDE.md` unchanged) are required as before.
 
 **Where the three-try run now stands.** Of 58 scenarios, 55 passed 3 of 3 in the run itself; S.4 after a fix in the plugin, and 6.9 and R.9 after corrections to their checks, now pass 3 of 3 on the default model in replays. Those three were not played inside one full run again.
+
+## 37. The remote, the install line, and the fresh-checkout test from it (Mon 7 Dec, 13:55 CET, `date` gave 12:55 UTC)
+
+You made the private repository `CliffLolo/mate-masie` and pushed `main`. From here each commit is pushed; nothing is ever force-pushed.
+
+- **The install line.** The kit's README gives the form `/plugin install <name> --marketplace <owner>/<repo>`, so the README now says `/plugin install mate-masie --marketplace CliffLolo/mate-masie`, with the terminal form and the two-step form beside it. No other file held the placeholder.
+- **The manifest** gained an `author` line (the name on the licence): it was the one warning `claude plugin validate` gave, and it is gone.
+- **The fresh-checkout test, from the remote, no model session**, each way in an empty config folder of its own (your setup untouched), run on commit `716e461` and again on `6006a6d` after the README and manifest change was pushed:
+
+| Step | A: a new clone's marketplace file | B: by the repository's GitHub name |
+|---|---|---|
+| Get it | `git clone` over https | `claude plugin install mate-masie --marketplace CliffLolo/mate-masie` (Claude Code clones it itself) |
+| `claude plugin validate` on the source | passes | (no separate source) |
+| Marketplace added | "Successfully added marketplace: never-say-it-twice" | the same, in the one command |
+| Plugin installed | "Successfully installed plugin: mate-masie@never-say-it-twice" | the same |
+| `claude plugin validate` on the installed copy | passes | passes |
+| The installed copy's session-start hook, run by hand | answers with the memory instruction | answers |
+| The commit that was installed | the pushed one | the pushed one; the installed files are the clone's `solution/` and nothing else |
+
+- **Nothing failed because the repository is private**, and that proves less than it sounds: both ways worked because this Mac has your git access to it. For anyone else every step that fetches from GitHub fails until the repository is public, so the README's install line is untested for a stranger. Worth one more run of B from a machine or account without access once it is public.
+- **Not played:** the line typed inside a Claude Code session (`/plugin install …`); I ran its terminal equivalent. No model session with this install (R.10's model half was done on 6 and 7 Dec with the copy from a local clone).
+- **A command of mine you declined.** I put the removal of two temporary test folders into the same command as these doc edits, by paths held in a file, so you could not read what would be deleted. Nothing was deleted or written by it. The folders are left where they are and named in my report.
