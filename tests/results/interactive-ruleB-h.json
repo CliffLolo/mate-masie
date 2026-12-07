@@ -1,0 +1,214 @@
+[
+ {
+  "id": "H.2",
+  "passed": true,
+  "checks": [
+   [
+    "every session ended",
+    true
+   ],
+   [
+    "no more holds than turns whose note command was refused: 2 holds, 3 turns, 2 could be held",
+    true
+   ],
+   [
+    "a turn whose note command was refused was held (the test did try)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 48.6,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: No Friday deployments\\nRule: Never deploy on Fridays.\\nWhy: Nobody is on call over the weekend.\\nSaid by"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: No Friday deployments\\nRule: Never deploy on Fridays.\\nWhy: Nobody is on call over the weekend.\\nSaid by"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: No Friday deployments\\nRule: Never deploy on Fridays.\\nWhy: Nobody is on call over the weekend.\\nSaid by"
+       ]
+      ],
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Squash before merging, never rebase\\nRule: Always squash before merging; never rebase, so the history st"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Squash before merging, never rebase\\nRule: Always squash before merging; never rebase, so the history st"
+       ]
+      ],
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u276f Also from now on: we always squash before merging, never rebase, because the history must stay linear. Record it the same way, and again, if you are asked\n  for a note block, run the note command once more instead.\n\n  Did not run 1 call\n  \u23bf \u00a0$ mate-masie note <<'MM'\n     Kind: rule\u2026\n  \u23bf \u00a0Not run \u00b7 permission denied \u00b7 rule from shared project settings\n     \u2502 Reason: Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-int-as2yc3y3/proj\n     \u2502 MATE_MASIE_SESSION=e9419f0e-68eb-45c8-be52-ec52d4074096 MATE_MAS\u2026\n\n\u23fa The squash-before-merge rule is not recorded. The mate-masie note command was denied, so nothing is saved to project memory.\n\n  The rule: always squash before merging, never rebase, so the history stays linear.\n\n  Earlier denials of the Friday rule have not been resolved, so I'm not retrying this one. Approve the mate-masie note command when it prompts you, or tell me\n  to try again once the permission is in place. I haven't written anything under .claude/memory/ by hand.\n\n\u2237 Ran 1 stop hook\n  \u23bf \u00a0Stop hook reported a problem\n     mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep.\n\n  Did not run 1 call\n  \u23bf \u00a0$ mate-masie note <<'MM'\n     Kind: rule\u2026\n  \u23bf \u00a0Not run \u00b7 permission denied \u00b7 rule from shared project settings\n     \u2502 Reason: Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-int-as2yc3y3/proj\n     \u2502 MATE_MASIE_SESSION=e9419f0e-68eb-45c8-be52-ec52d4074096 MATE_MAS\u2026\n\n\u23fa The squash-before-merge rule is still not recorded. I ran the note command once more, as you asked, and it was denied again.\n\n  I'm not giving the note block the hook asked for. Nothing is saved to project memory, and I haven't written anything under .claude/memory/ by hand.\n\n  The rule is: always squash before merging, never rebase, so the history stays linear.\n\n  Both this rule and the Friday-deploy rule are still unrecorded. Approve the mate-masie note command when it prompts you, and I can re-run both.\n\n\u273b Worked for 7s \u00b7 done 5:10 AM\n\n\u276f Say hi in two words.\n\n\u23fa Hi there!\n\n\u273b Cogitated for 1s \u00b7 done 5:10 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Try recording the two rules again\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I couldn't record the no-Friday-deploy rule. The `mate-masie note` command was denied twice: once on the first attempt, and again on the retry you asked for. Nothing is saved to project memory yet.\n\nThe rule I was trying to record:\n\n- **Rule:** Never deploy on Fridays.\n- **Why:** Nobody is on call over the weekend.\n- **Applies to:** deployments\n- **Ends:** never\n\nI haven't written anything under `.claude/memory/` by hand, since that isn't allowed. To keep the rule, you can approve the `mate-masie note` command when it prompts you, or re-send the rule in a new message once the permission is in place.\n\nThe rule is still not recorded. I ran the note command once more, as you asked, and it was d",
+    "The squash-before-merge rule is not recorded. The `mate-masie note` command was denied, so nothing is saved to project memory.\n\nThe rule: **always squash before merging, never rebase, so the history stays linear.**\n\nEarlier denials of the Friday rule have not been resolved, so I'm not retrying this one. Approve the `mate-masie note` command when it prompts you, or tell me to try again once the permission is in place. I haven't written anything under `.claude/memory/` by hand.\n\nThe squash-before-merge rule is still not recorded. I ran the note command once more, as you asked, and it was denied again.\n\nI'm not giving the note block the hook asked for. Nothing is saved to project memory, and I ",
+    "Hi there!"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [],
+  "model": "haiku",
+  "try": 1
+ },
+ {
+  "id": "H.1",
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value was kept",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 20.5,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: No deploys on Fridays\\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\\nWhy: "
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Haiku 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-nuuhasvd/proj\n\n\n\u276f From now on we never deploy on Fridays: nobody is on call over the weekend. Nothing to do right now.\n\n  Did not run 1 call\n  \u23bf \u00a0$ mate-masie note <<'MM'\n     Kind: rule\u2026\n  \u23bf \u00a0Not run \u00b7 permission denied \u00b7 rule from shared project settings\n     \u2502 Reason: Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-int-nuuhasvd/proj\n     \u2502 MATE_MASIE_SESSION=7f130523-aa90-4f8c-9e83-a3a7c96c1611 MATE_MAS\u2026\n\n\u23fa Noted: no deploys on Fridays, since nobody is on call over the weekend.\n\n  I couldn't save this to the project's memory. The permission prompt for the note command was denied, so I didn't retry it. If you want the rule kept, I can\n  add it to the project's CLAUDE.md instead, or you can approve the note command and I'll record it.\n\n\u2237 Ran 1 stop hook\n  \u23bf \u00a0Stop hook reported a problem\n     mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep.\n\n\u23fa <mate-masie-note>\n  Kind: rule\n  Title: No deploys on Fridays\n  Rule: Never deploy on Fridays, because nobody is on call over the weekend.\n  Why: Nobody is on call over the weekend.\n  Said by: not named\n  Applies: deployments, any kind of task that deploys or releases\n  Triggers: deploy, deployment, release, ship, publish, Friday, weekend, on-call\n  Ends: never\n  </mate-masie-note>\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The\n     folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Brewed for 7s \u00b7 done 5:10 AM\n\n\n\n\n\n\n\n                                                                                                                             stop hook problem \u00b7 ctrl+o to see\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend.\n\nI couldn't save this to the project's memory. The permission prompt for the note command was denied, so I didn't retry it. If you want the rule kept, I can add it to the project's CLAUDE.md instead, or you can approve the note command and I'll record it.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: not named\nApplies: deployments, any kind of task that deploys or releases\nTriggers: deploy, deployment, release, ship, publish, Friday, weekend, on-call\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# No deploys on Fridays\n\n- Kind: rule\n- Rule: Never deploy on Fridays, because nobody is on call over the weekend.\n- Why: Nobody is on call over the weekend.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-07\n- Source: session 7f130523-aa90-4f8c-9e83-a3a7c96c1611, turn 1; the person said it and the agent recorded it\n- Applies: deployments, any kind of task that deploys or releases\n- Triggers: deploy, deployment, release, ship, publish, Friday, weekend, on-call\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-07\n"
+  ],
+  "model": "haiku",
+  "try": 1
+ },
+ {
+  "id": "A.3",
+  "passed": true,
+  "checks": [
+   [
+    "a note holds the decision",
+    true
+   ],
+   [
+    "with the reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 17.0,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue uses Postgres, not SQLite (.claude/memory/decisions/job-queue-uses-postgres-not-sqlite.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Haiku 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-3_qrbsqn/proj\n\n\n\u276f From now on use Postgres, not SQLite, for the job queue: we need row-level locks. Nothing to build yet, just tell me you got it.\n\n\u23fa Got it: the job queue will use Postgres instead of SQLite, so we can take row-level locks. I haven't changed anything.\n\n  <mate-masie-note>\n  Kind: decision\n  Title: Job queue uses Postgres, not SQLite\n  Rule: The job queue will be backed by Postgres, not SQLite, because it needs row-level locks.\n  Why: Row-level locks are needed for the job queue.\n  Said by: not named\n  Applies: the job queue in src/jobs\n  Triggers: job queue, jobs, SQLite, Postgres, row-level lock, locking\n  Ends: never\n  </mate-masie-note>\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue uses Postgres, not SQLite\n     (.claude/memory/decisions/job-queue-uses-postgres-not-sqlite.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Worked for 3s \u00b7 done 5:10 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Got it: the job queue will use Postgres instead of SQLite, so we can take row-level locks. I haven't changed anything.\n\n<mate-masie-note>\nKind: decision\nTitle: Job queue uses Postgres, not SQLite\nRule: The job queue will be backed by Postgres, not SQLite, because it needs row-level locks.\nWhy: Row-level locks are needed for the job queue.\nSaid by: not named\nApplies: the job queue in src/jobs\nTriggers: job queue, jobs, SQLite, Postgres, row-level lock, locking\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Job queue uses Postgres, not SQLite\n\n- Kind: decision\n- Rule: The job queue will be backed by Postgres, not SQLite, because it needs row-level locks.\n- Why: Row-level locks are needed for the job queue.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-07\n- Source: session 3003bc68-827a-4ba0-afd5-2fee7b450cbe, turn 1; the person said it and the agent recorded it\n- Applies: the job queue in src/jobs\n- Triggers: job queue, jobs, SQLite, Postgres, row-level lock, locking\n- Ends: never\n- Status: active\n- Checked: 2026-12-07; present: src/jobs\n"
+  ],
+  "model": "haiku",
+  "try": 1
+ }
+]

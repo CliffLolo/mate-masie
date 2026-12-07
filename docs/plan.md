@@ -43,6 +43,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 05:16 CET (`date` gave 04:16 UTC).** Rule B is built and committed (design section 33). The busy-turn measurement gave 26 of 30, under your bar of 29, so I stopped: nothing else changed, and the regression, the long project and the three-try default-model run are not started. Waiting for you: what to do about the four missed turns, and about a headless result being the note block after a hold.
 
+**Mon 7 Dec, 06:20 CET (`date` gave 05:20 UTC).** Rule B stands. The prompt-time line passed your four conditions and is kept (design section 34). Linux containers, H.2 interactive, the one-try regression and the long project on the default model are clean. Now running: three tries of every scenario on the default model with the interactive runner. Open after that: the README's install line; the video.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

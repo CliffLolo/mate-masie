@@ -65,9 +65,9 @@ It has one fallback, and that fallback asks **the session's own model for one mo
 
 - A turn is never held twice: Claude Code's own "stop hook active" flag and a mark in the plugin's session state each prevent it.
 - What you see on a held turn: Claude Code's line "Stop hook reported a problem", the plugin's one line, and Claude's answer (the note block). The wording "reported a problem" is Claude Code's and cannot be changed by a plugin.
-- **In a headless run (`claude -p`) the answer to a held turn is what comes back as the session's result**: the note block, in place of Claude's real answer to you, which is still in the session's messages. Seen once, small model.
+- On the nine-session project, played interactively on the default model, **no turn was held** (10 turns).
 - Why only that case: an earlier version also held any turn whose message looked like a decision. Played on 100 unseen ordinary messages it held 27 turns and kept nothing; on 100 unseen messages worth keeping Claude recorded all 100 itself.
-- **What this gives up.** A decision Claude does not record by itself is lost. Said as the only message of a session that was 0 of 100. Said in the middle of a work request, in the third turn of a session busy editing files, it was **4 of 30** (small model, one try). The earlier version's hold was replayed on those four and rescued 1 of the 6 turns it held; in the other 5 Claude answered that there was nothing to keep.
+- **One line of context instead.** When your message has the wording of a decision or rule, the plugin adds one line of context with it, telling Claude that the message may state something to keep and to record it first if so. Nothing is shown on screen and no turn is added. Measured on 100 unseen ordinary messages: Claude recorded nothing from any of them with the line or without, and no reply mentioned it.
 - Where the project's settings refuse shell commands, Claude gives the note as a short marked block in its reply and the plugin reads it from there; that block is visible to you.
 - Switch the fallback off with `MATE_MASIE_FALLBACK=off` or `{"fallback": false}` in `.claude/mate-masie.json`.
 
@@ -77,8 +77,10 @@ Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with i
 
 ## Known limits
 
-- **Thin evidence on Linux and for an installed copy.** The engine's 122 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash). Played once: eight scenarios interactively in a Linux container (7 passed; the eighth showed an engine fault that is not about Linux and is fixed), and two scenarios with a copy installed from the marketplace file (both passed). Everything else was played on macOS with `--plugin-dir`.
+- **Thin evidence on Linux and for an installed copy.** The engine's 130 tests pass on macOS and in two Linux containers (Python 3.9 and 3.13, `sh` is dash). Played once: eight scenarios interactively in a Linux container (7 passed; the eighth showed an engine fault that is not about Linux and is fixed), and two scenarios with a copy installed from the marketplace file (both passed). Everything else was played on macOS with `--plugin-dir`.
 - **Under a token-only login** (`CLAUDE_CODE_OAUTH_TOKEN` in the environment and nothing else; Claude Code does not pass that variable to hooks) the fallback was played on 7 Dec with a real token, one try each on the small model: with the note command refused the turn was held once and the decision kept, with `--plugin-dir` and with the installed copy; with every shell command refused the decision was kept from the reply and no turn was held. Under an API key it has not been played.
+- **A decision said in passing during busy work can be missed, and nothing catches it afterwards.** Measured on the small model, one try each: 30 unseen messages worth keeping, each put unchanged in the middle of a work request in the third turn of a session busy editing files. Claude recorded 29 of 30 with the plugin's line of context (26 without it); on a second set of 30, 28 with the line (24 without). So about 1 in 20 was lost. A caveat that may make these figures too pessimistic: dropped into a request about something else, some of the messages point at nothing ("that approach fails on our Android 8 device" follows no approach). An earlier version held such turns open for a second look; replayed on four missed messages it rescued 1 of the 6 turns it held.
+- **In a headless run (`claude -p`), after a held turn the session's result is the note block**, in place of Claude's real answer, which is still in the session's messages. This needs a project whose own settings refuse the plugin's note command. Seen once, small model.
 - A project whose default password is its own name (`POSTGRES_PASSWORD=ledger` in a project called ledger) cannot have that word in a note.
 - In a project whose settings **deny every shell command**, Claude gives each note as a marked block at the end of its reply instead of running a command; and a rule that ends only on your word ("until the client signs off") **cannot be ended** there except by editing the note.
 - When the end command is refused by project settings and the plugin ends the rule itself, **Claude's reply may still say it could not record the ending**; the line under the reply ("Stop says: mate-masie ended …") is the true one.
@@ -91,7 +93,7 @@ Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with i
 
 ## Tests
 
-- `python3 tests/engine/test_engine.py`: 122 tests, no model.
+- `python3 tests/engine/test_engine.py`: 130 tests, no model.
 - `./tests/run`: 53 scenarios played headless as real sessions in a fresh fixture, each checked by code, each ending with a search for planted secret values, and each shown to fail without the plugin (or marked where it does not).
 - `./tests/interactive.py`: the same scenarios in a real interactive session through a pseudo-terminal, default permission mode, permission prompts answered. This is how the final round runs.
 

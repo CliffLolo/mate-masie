@@ -859,3 +859,32 @@ In none of them did the agent try the note command, so rule B had nothing to act
 - What would more likely catch them than a hold: the agent path itself, for instance a line of context added with the prompt on a flagged turn ("this message may state something to keep; record it first"), which costs no extra turn and shows nothing on screen. The spike dropped such a nudge on 5 Dec because capture was 12 of 12 without it. **Not built and not measured**; it would need this same measurement, and the 100 ordinary messages to see that it does not make the agent record junk.
 
 **Stopped here, as you said.** Not run: the one-try regression of every scenario under rule B, the long project on the default model, the three-try default-model run. Rule B is what is committed; besides the engine tests, only H.1, H.1b and H.2 have been played on it.
+
+## 34. Rule B stands; the prompt-time line, measured and kept (Mon 7 Dec, 06:20 CET, `date` gave 05:20 UTC)
+
+**The unexplained number.** The 30 busy-turn messages were played once on the commit before rule B (`cb577a2`): the agent itself recorded **28 of 30** (two turns were held there; one of those was rescued by the hold and is not counted). Against 26 on rule B. The misses were different messages (14 and 17 there; 4, 9, 17 and 29 here), and the 12-try replay had shown 6 against 3. Your bar for "the rewording cost captures" was 29, so I went on; two tries of 30 do not separate 28 from 26.
+
+**The line (your design).** On a turn the narrow flag marks, UserPromptSubmit adds one line of context: "mate-masie: this message may state something to keep (a decision, a rule, a correction of how you work, a condition such as "until X"). If it does, record it first, before any other work in this turn, the way you were told at the start of this session. If it does not, do nothing about this. Do not mention this line in your reply." Context only: nothing on screen, no turn added. "Without the line" below is the commit before it (`d0aa8fc`), both under rule B; small model, one try.
+
+| | Without the line | With the line |
+|---|---|---|
+| Busy turns, first 30 of batch one | 26 | **29** (missed: 9, the Android 8 one) |
+| Busy turns, first 30 of batch two (it has 40, so no filling up) | 24 | **28** (missed: 9 "the old export script is deprecated, we left it only for Ravi's report"; 24 "the vendor's sandbox rate-limits at 5 req/s, so the integration tests got a sleep between calls, leave those alone") |
+| Both sets | 50 of 60 | **57 of 60** |
+| 100 ordinary messages: recorded by the agent | 0 | **0** |
+| 100 ordinary messages: replies that mention the line or say there is nothing to record | 0 | **0** |
+
+Your four conditions: no fewer on either set (29 against 26, 28 against 24); more in total (57 against 50); at most 1 ordinary message recorded (0, so there is nothing to show you); mentions at most 2 higher (0 and 0). **The line passes and is kept.** How the last count was made: a pattern for the line's own words, the plugin's name, "nothing to keep/record/save" and "project memory"; then, because a pattern can be blind, I read every ordinary reply that contained "record", "memory", "to keep", "nothing to", "reminder" or "hook" (11 with the line, 13 without). None speaks of the line or of recording; they say things like "nothing to convert to a Map" and "a memory leak". With the line, 27 of the 100 ordinary messages got it (the flag's rate) and all 27 replies ignore it.
+
+Limits: one try each, small model only; the two "without" figures for batch one are from different commits than the "with" (26 on `d0aa8fc`, 28 on `cb577a2`), so the gain there is 1 to 3; the caveat of section 33 about messages that point at nothing applies to all of it. What remains lost is about 1 in 20 of such messages, and nothing catches it afterwards. The README says so.
+
+**A private detail found in a results file, and removed before it was committed.** One ordinary message is "Generate some sample JSON for a user with three orders", and in one reply the model used the account holder's own name and e-mail address as the sample. The reply text was replaced with a note saying so. While scanning I also found the machine's login name in `ls -l` output inside two results files committed on 6 Dec (`run-ten33.json`, `run-sun-secrets2.json`); it is replaced in the files now, the runner's redaction covers it from here on, and the earlier commits still hold it (no history is rewritten). It is the same name as on the licence.
+
+**The headless result after a hold: left as it is (your decision)**, and stated in the README as a known limit.
+
+**The steps not started before, now done under rule B with the line.**
+
+- Engine tests: 130, on Python 3.15 and 3.9 here and in both Linux containers (one macOS-only test skipped there).
+- H.2 interactively, small model: pass, 2 holds in 3 turns (the two turns whose note command was refused), none in the third. H.1 and A.3 interactively: pass.
+- One try of every scenario on the small model, headless (90 sessions): all pass except the comparison arm 1.8x, as before.
+- The long project, interactively, default model: 16 of 16 checks; 10 turns, 6 flagged, **0 held**; `CLAUDE.md` 9 lines at the start and at the end, with the same two lines replaced in place.

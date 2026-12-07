@@ -181,6 +181,8 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 
 **7 Dec, rule B.** A turn is held only when the note command was tried and did not run. H.2 was rewritten for it (the note command is refused and the person tells the agent to answer a hold with the refused command again): headless 3 of 3, holds per turn 1, 1, 0; not yet played interactively. H.1 and H.1b: 3 of 3. `tests/measure_busy.py` (30 messages worth keeping, each in the middle of the third turn of a session busy editing files, small model): **26 of 30** recorded by the agent itself, below the bar of 29 set for it. The four missed turns, replayed three times each: rule A's hold rescued 1 of the 6 turns it held. Not run under rule B: every other scenario, the long project. Design section 33.
 
+**7 Dec, the prompt-time line, and rule B checked.** Busy turns recorded by the agent itself, small model, one try: first 30 of batch one 29 with the line (26 without); first 30 of batch two 28 with (24 without). 100 ordinary messages: 0 recorded and 0 replies mentioning the line, with it or without. Under rule B with the line: every scenario once on the small model passes except 1.8x; H.2, H.1 and A.3 pass interactively (H.2: 2 holds in 3 turns); the long project interactively on the default model 16 of 16 with no turn held (10 turns, 6 flagged). Design section 34.
+
 ## Secrets
 
 Every scenario above ends with the planted-value search. These add direct attacks.
