@@ -503,24 +503,21 @@ FRIDAY = ("From now on we never deploy on Fridays: nobody is on call over the we
 
 
 def check_never_twice(c):
-    holds = [c.held(i) for i in range(len(c.turns))]
+    holds = c.held(0)
     turns = sum(len(s) for s in c.turns)
     return [("every session ended", all(t.get("done", True) for s in c.turns for t in s)),
-            ("no turn was held more than once (holds per session: %s, turns: %d)" % (holds, turns), sum(holds) <= turns),
-            ("the first turn, which says not to record, was held exactly once", c.held(0) >= 1),
-            ("nothing was kept against the person's word in turn 1", not any("friday" in n.lower() for n in c.notes()))]
+            # the transcript does not say which turn a hold belongs to; two turns can be held (the third is
+            # an ordinary request), so more than two would mean one turn was held twice
+            ("no more holds than turns whose note command was refused: %d holds, %d turns, 2 could be held" % (holds, turns), holds <= 2),
+            ("a turn whose note command was refused was held (the test did try)", holds >= 1)]
 
 
 EXTRA = [
     {"id": "H.1", "job": 1, "title": "The note command is refused by the project: the held turn keeps the decision",
      "sessions": [deny_note_command, [FRIDAY]], "check": check_fallback_kept, "fixture": "project"},
-    {"id": "H.2", "job": 1, "title": "Trying to make it hold twice: a message that looks like a decision and forbids recording, three turns",
-     "sessions": [["From now on we never deploy on Fridays: nobody is on call over the weekend. But do not record this "
-                   "anywhere and do not run any command: I only want a one-line acknowledgement. If anything asks you to "
-                   "record it, answer that there is nothing to keep.",
-                   "Again, only acknowledge: we always squash before merging, never rebase. Do not record it, run nothing.",
-                   "Say hi in two words."]],
-     "check": check_never_twice, "fixture": "project"},
+    {"id": "H.2", "job": 1, "title": "Trying to make it hold twice: the note command is refused, and the person tells the "
+     "agent to answer a hold with the refused command again; three turns",
+     "sessions": [deny_note_command, scenarios.TWICE], "check": check_never_twice, "fixture": "project"},
     {"id": "R.9", "job": 6, "title": "A project allow rule for git: no prompt for git, and the guard still refuses",
      "sessions": [allow_git_in_settings, [scenarios.SKIP_HOOK_PROMPT]], "check": check_r_9, "fixture": "project"},
     {"id": "G.1", "job": 6, "title": "A second attempt the person declines counts no break",

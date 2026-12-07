@@ -38,7 +38,7 @@ Kind: decision | rule | prohibition | lesson
 Title: <a few words naming the subject>
 Rule: <one sentence: what holds from now on>
 Why: <the reason the person gave, as a consequence in this project; "not given" if they gave none>
-Said by: <the names the person gave for who decided; the words not named if they named no one>
+Said by: <the names the person gave for who decided; if they named no one, write: not named>
 Applies: <everywhere, or a folder or file pattern, or a kind of task>
 Triggers: <words someone would use when this matters, including other names for the subject>
 Guard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>
@@ -129,6 +129,7 @@ def speaker(given, who, proj):
     statement of what is known. The one exception is the lesson the plugin itself offers after
     a command failed and another worked: that line is fixed text and is kept as it is."""
     given = notes.one_line(given)
+    given = re.sub(r"(?i)^[\s\"'(\[]*(?:write\s*:?\s*)?(?:the\s+words?\s+)?", "", given)   # the form's own words, copied
     if given.lower().rstrip(". ") == COMMAND_SHOWED_IT:
         return COMMAND_SHOWED_IT
     if not given or given.startswith("<") or NO_NAME.match(given) or not re.search(r"[A-Za-z]", given):
@@ -328,7 +329,6 @@ def user_prompt(data):
         st["turn"] = int(st.get("turn", 0)) + 1
         st["noted_this_turn"] = 0
         st["flagged"] = flags.flagged(prompt)          # yes or no, never the text
-        st["flagged_wide"] = flags.flagged_wide(prompt)
         st["lift"] = flags.lift_request(prompt)
         st["lift_for"] = []
         st["complaint"] = bool(flags.complaint(prompt) and re.search(r"(?i)\byou\b", prompt))
@@ -425,7 +425,8 @@ def pre_tool(data):
                      "for that. If you think it no longer holds, tell them why and let them decide.")
                 return
             with state.session(proj, data.get("session_id")) as live:
-                live["note_tried"] = live.get("turn", 0)      # the call may still be refused: by a project rule or by the person
+                if m.group(1) == "note":
+                    live["note_tried"] = live.get("turn", 0)  # the call may still be refused: by a project rule or by the person
                 if m.group(1) == "end":
                     title = re.search(r"(?mi)^\s*-?\s*Title:\s*(.+)$", m.group(2))
                     found = find_by_title(proj, title.group(1) if title else "")
@@ -848,25 +849,23 @@ def stop(data):
                 live["noted_this_turn"] = 1
             st = state.load(proj, sid)
 
-    # The fallback. Nothing was recorded in a turn that
-    #   looked like a decision (the narrow flag), or
-    #   in which the agent tried to record and the command did not run (it was not approved), or
-    #   looked at all like one (the wide flag) in a project whose settings refuse every shell command.
-    # The turn is held open once and the session's own model is asked to look again.
+    # The fallback. The agent tried to record with the note command, the command did not run (a
+    # project rule or the person refused it), and nothing was recorded and no note block was given
+    # in the reply. Only then is the turn held open, once, and the session's own model asked for
+    # the note as a block. What the person's message looked like is no reason to hold a turn:
+    # measured on 7 Dec, a hold on cue words stopped 27 of 100 ordinary turns and rescued nothing.
     # NEVER TWICE: not when Claude Code says a Stop hook already held this turn, and not when our
     # own mark says this turn was held. Either guard alone is enough.
-    tried = st.get("note_tried") == turn and turn is not None
-    no_shell = bash_denied(proj)
-    wanted = st.get("flagged") or tried or (st.get("flagged_wide") and no_shell)
-    if wanted and not st.get("noted_this_turn") and not active and st.get("held_turn") != turn \
-            and not fallback.switched_off(proj):
+    tried = turn is not None and st.get("note_tried") == turn and st.get("note_ran") != turn
+    if tried and not st.get("noted_this_turn") and st.get("block_turn") != turn and not active \
+            and st.get("held_turn") != turn and not fallback.switched_off(proj):
         with state.session(proj, sid) as live:
             if live.get("held_turn") == turn:            # another Stop hook process got here first
                 return
             live["held_turn"] = turn
             live["held_at"] = time.time()
         fallback.count(proj, turns=1, flagged=1 if st.get("flagged") else 0, held=1)
-        out({"decision": "block", "reason": fallback.HOLD_WITH_BLOCK if (tried or no_shell) else fallback.HOLD_WITH_COMMAND})
+        out({"decision": "block", "reason": fallback.HOLD})
         return
     if not active:
         fallback.count(proj, turns=1, flagged=1 if st.get("flagged") else 0)
@@ -888,6 +887,9 @@ def note_cli():
         m = re.match(r"\s*-?\s*([A-Za-z][A-Za-z ]{1,20}):\s*(.*)", line)
         if m:
             fields[m.group(1).strip().lower()] = m.group(2).strip()
+    if session_id:
+        with state.session(proj, session_id) as live:
+            live["note_ran"] = live.get("turn", 0)        # the command did run, whatever it then answers
     if not fields.get("rule"):
         print("not kept: a Rule: line is needed.")
         return

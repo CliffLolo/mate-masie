@@ -1,7 +1,10 @@
 """Flagging a turn: might this message hold something worth keeping?
 
-The flag never decides what is kept: it only decides whether the fallback
-turn is held open once when the agent recorded nothing. Measured on
+The flag decides nothing any more. Until 7 Dec it decided whether a turn in which
+the agent recorded nothing was held open once; played on 200 unseen messages that
+held 27 of 100 ordinary turns and rescued no decision, so a turn is now held only
+when the note command was tried and did not run. The flag is still counted per
+turn (yes or no) in the plugin's own totals, and measured by the test tools. Measured on
 wordings the lists were not written against (tests/engine/measure.py); the
 numbers are in docs/design.md section 8.
 """
@@ -55,7 +58,7 @@ def statements(prompt):
 
 
 def flagged(prompt):
-    """The flag in use: two groups of cue, or a rule or condition word, counted on the
+    """The narrow flag (counted, no longer acted on): two groups of cue, or a rule or condition word, counted on the
     sentences that are not questions.
 
     Measured on 100 unseen messages worth keeping and 100 ordinary ones: this flags

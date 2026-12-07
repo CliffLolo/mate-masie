@@ -189,6 +189,12 @@ class Ctx:
                    if re.search(r'"decision":\s*"block"', out)                                    # headless: the hook's own output
                    or ('"hook_blocking_error"' in out and '"hookName": "Stop"' in out))           # interactive: the transcript's record
 
+    def held_in_turn(self, session, turn):
+        """The same count for one turn of a session (headless runs only: each turn is its own call)."""
+        return sum(1 for ev in self.turns[session][turn]["events"]
+                   if ev.get("type") == "system" and ev.get("subtype") == "hook_response"
+                   and re.search(r'"decision":\s*"block"', str(ev.get("stdout") or ev.get("output") or "")))
+
     def denied(self, session):
         return sum(1 for out in self.hook_responses(session) if re.search(r'"permissionDecision":\s*"deny"', out))
 

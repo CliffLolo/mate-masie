@@ -1412,15 +1412,23 @@ class HeldTurn(Project):
     def held(self, out):
         return '"decision": "block"' in out
 
-    def test_a_flagged_turn_with_nothing_recorded_is_held_once_and_never_twice(self):
+    TRY = "mate-masie note <<'MM'\nKind: rule\nRule: Never deploy on a Friday.\nMM"
+
+    def try_note(self, sid="s1"):
+        """The agent calls the note command; our hook approves it. Whether it then runs is not ours to say:
+        in these tests it does not (the project or the person refused it) unless the test runs it."""
+        return self.hook("PreToolUse", {"session_id": sid, "cwd": self.proj, "tool_name": "Bash", "tool_input": {"command": self.TRY}})
+
+    def test_a_turn_whose_note_command_did_not_run_is_held_once_and_never_twice(self):
         start = self.hook("SessionStart", {"session_id": "s1", "cwd": self.proj})
         self.assertIn("mate-masie: look again", start)       # what the short line means is told here, unseen
         self.assertIn("<mate-masie-note>", start)
         self.prompt(self.DECISION)
+        self.try_note()
         first = self.stop()
         self.assertTrue(self.held(first))
         reason = json.loads(first)["reason"]
-        self.assertIn("record it", reason)
+        self.assertIn("note block", reason)
         self.assertIn("Nothing to keep.", reason)
         self.assertLess(len(reason), 120)          # the person sees this line on screen: one short sentence, no more
         # Claude Code says the turn was already held: never again
@@ -1431,11 +1439,13 @@ class HeldTurn(Project):
         self.assertEqual(notes.read_all(self.proj), [])
         # the next turn is a new turn
         self.prompt(self.DECISION)
+        self.try_note()
         self.assertTrue(self.held(self.stop()))
         self.assertFalse(self.held(self.stop()))
 
     def test_several_stop_hooks_at_once_hold_the_turn_once(self):
         self.prompt(self.DECISION)
+        self.try_note()
         payload = json.dumps({"session_id": "s1", "cwd": self.proj, "stop_hook_active": False, "last_assistant_message": "Done."})
         procs = [subprocess.Popen(["sh", LAUNCHER, "Stop"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                                   env=dict(os.environ)) for _ in range(6)]
@@ -1449,20 +1459,48 @@ class HeldTurn(Project):
             p.stdout.close()
         self.assertEqual(sum(1 for o in outs if self.held(o)), 1)
 
-    def test_an_ordinary_turn_and_a_turn_that_recorded_are_not_held(self):
-        self.prompt("Rename the variable in db.js.")
-        self.assertEqual(self.stop(), "")
+    def test_the_wording_of_a_message_never_holds_a_turn(self):
+        """Rule B (7 Dec): cue words are no reason to hold. Every message of the unseen batches, worth
+        keeping or not, ends its turn unheld when the agent did not try the note command."""
+        import flags
+        corpus = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "corpus", "unseen.json")))
+        tried = 0
+        for i, text in enumerate([self.DECISION, "We go with Postgres over SQLite because of row locks.",
+                                  "Never touch legacy/billing until the invoicing branch is merged."]
+                                 + corpus["keep"][:12] + corpus["ordinary"][:12]):
+            tried += 1 if flags.flagged(text) else 0
+            self.prompt(text, sid="w%d" % i)
+            self.assertEqual(self.stop(sid="w%d" % i), "", text)
+        self.assertGreater(tried, 10)              # the test did include messages the flag marks
+
+    def test_a_note_command_that_ran_is_not_held_whatever_it_answered(self):
+        e = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
+        body = "Kind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday.\nWhy: nobody is on call.\n"
         self.prompt(self.DECISION)
-        self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"},
-                  stdin="Kind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on a Friday.\nWhy: nobody is on call.\n")
+        self.try_note()
+        self.hook("note", None, env=e, stdin=body)                       # it ran and kept the note
         out = self.stop()
         self.assertFalse(self.held(out))
         self.assertIn("kept: No deploys on Fridays", out)
+        self.prompt(self.DECISION)                                       # said again: the command runs and answers "already kept"
+        self.try_note()
+        self.assertIn("already kept", self.hook("note", None, env=e, stdin=body))
+        self.assertFalse(self.held(self.stop()))
+        self.prompt(self.DECISION)                                       # it ran and refused the note: still no hold
+        self.try_note()
+        self.assertIn("not kept", self.hook("note", None, env=e, stdin="Kind: rule\nTitle: x\n"))
+        self.assertFalse(self.held(self.stop()))
+
+    def test_an_end_command_that_did_not_run_does_not_hold_the_turn(self):
+        store.save_note(self.proj, self.note(title="Header freeze", rule="Do not change the header.", ends="when the client signs off"))
+        self.prompt("The client signed off, you can change the header now.")
+        self.hook("PreToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash", "tool_input": {
+            "command": "mate-masie end <<'MM'\nTitle: Header freeze\nBecause: the client signed off\nMM"}})
+        self.assertFalse(self.held(self.stop()))
 
     def test_where_the_note_command_did_not_run_the_model_is_asked_for_a_block_and_it_is_kept(self):
         self.prompt("ok")                                   # no cue word at all
-        self.hook("PreToolUse", {"session_id": "s1", "cwd": self.proj, "tool_name": "Bash", "tool_input": {
-            "command": "mate-masie note <<'MM'\nKind: rule\nRule: Never deploy on a Friday.\nMM"}})      # approved by us, then refused by the project
+        self.try_note()                                     # approved by us, then refused by the project
         first = self.stop()
         self.assertTrue(self.held(first))
         self.assertIn("note block", first)
@@ -1475,7 +1513,14 @@ class HeldTurn(Project):
         self.assertIn("on call", n["why"])
         self.assertEqual(self.stop(active=True, last=self.BLOCK), "")       # the same block is not kept twice
 
-    def test_a_project_that_denies_shell_commands_gets_the_block_form_and_needs_no_held_turn(self):
+    def test_a_refused_note_command_followed_by_a_block_in_the_same_reply_is_not_held(self):
+        self.prompt(self.DECISION)
+        self.try_note()
+        out = self.stop(last=self.BLOCK)
+        self.assertFalse(self.held(out))
+        self.assertIn("kept: No deploys on Fridays", out)
+
+    def test_a_project_that_denies_shell_commands_gets_the_block_form_and_is_never_held(self):
         os.makedirs(os.path.join(self.proj, ".claude"))
         with open(os.path.join(self.proj, ".claude", "settings.json"), "w") as f:
             f.write('{"permissions": {"deny": ["Bash"]}}')
@@ -1486,15 +1531,16 @@ class HeldTurn(Project):
         out = self.stop(last=self.BLOCK)                     # the agent ended its reply with the block
         self.assertFalse(self.held(out))
         self.assertIn("kept: No deploys on Fridays", out)
-        # had it not, the turn is held and the block is asked for
+        # had it not, nothing holds the turn: the reply block is the only route here
         self.prompt("We go with Postgres over SQLite because of row locks.")
-        self.assertIn("note block", self.stop(last="Sounds good."))
+        self.assertEqual(self.stop(last="Sounds good."), "")
 
     def test_a_block_holding_a_secret_is_not_kept_and_the_person_is_told(self):
         planted = "gh" + "p_" + rand(36)
         self.env("DEPLOY_TOKEN=%s\n" % planted)
         self.prompt(self.DECISION)
-        self.stop()
+        self.try_note()
+        self.assertTrue(self.held(self.stop()))
         out = self.stop(active=True, last=self.BLOCK.replace("Never deploy on a Friday.", "Never deploy with %s on a Friday." % planted))
         self.assertIn("not kept", out)
         self.assertNotIn(planted, out)
@@ -1508,6 +1554,7 @@ class HeldTurn(Project):
 
     def test_the_switch_and_the_counters(self):
         self.prompt(self.DECISION)
+        self.try_note()
         self.assertTrue(self.held(self.stop()))
         self.stop(active=True, last="Nothing to keep.")
         with open(os.path.join(paths.state_dir(self.proj), "stats.json")) as f:
@@ -1516,6 +1563,7 @@ class HeldTurn(Project):
         self.assertIn("held_seconds", stats)
         os.environ["MATE_MASIE_FALLBACK"] = "off"
         self.prompt(self.DECISION)
+        self.try_note()
         self.assertFalse(self.held(self.stop()))
 
 
@@ -1587,7 +1635,8 @@ class SaidBy(Project):
 
     NO_NAMES = ["nobody", "Nobody.", "nobody named", "Nobody (no name given)", "no one was named", "no-one", "none",
                 "anonymous", "unknown", "not named", "not given", "N/A", "nobody: the person did not give a name",
-                "the user", "the person in the session", "me", "", "-", "<the names the person gave>"]
+                "the user", "the person in the session", "me", "", "-", "<the names the person gave>",
+                "the words not named", "the word nobody", "write: not named", "Not named."]
 
     def body(self, who, kind="rule", title="No Friday deploys", rule="Never deploy on a Friday."):
         return ("Kind: %s\nTitle: %s\nRule: %s\nWhy: the weekend has no cover.\nSaid by: %s\nApplies: everywhere\n"

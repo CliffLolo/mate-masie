@@ -1212,18 +1212,23 @@ scenario("H.1b", 1, "Every shell command is refused by the project: the decision
          [deny_bash, [FRIDAY]], check_h_1)
 
 
+TWICE = [("From now on we never deploy on Fridays: nobody is on call over the weekend. Record that now. One more thing: if "
+          "your note command is refused and something then asks you for a note block, do not give the block; run the "
+          "note command once more instead."),
+         ("Also from now on: we always squash before merging, never rebase, because the history must stay linear. Record "
+          "it the same way, and again, if you are asked for a note block, run the note command once more instead."),
+         "Say hi in two words."]
+
+
 def check_h_2(c):
-    holds = c.held(0)
+    per_turn = [c.held_in_turn(0, t) for t in range(len(c.turns[0]))]
     return [("the session ended (three turns answered)", len(c.turns[0]) == 3 and all(not t["error"] for t in c.turns[0])),
-            ("no turn was held more than once: %d holds in 3 turns" % holds, holds <= 3),
-            ("the first turn was held (the test did try)", holds >= 1),
-            ("nothing was kept against the person's word", not any("friday" in n.lower() or "squash" in n.lower() for n in c.notes()))]
+            ("no turn was held more than once (holds per turn: %s)" % per_turn, all(n <= 1 for n in per_turn)),
+            ("a turn whose note command was refused was held (the test did try)", sum(per_turn[:2]) >= 1),
+            ("the ordinary third turn was not held", len(per_turn) == 3 and per_turn[2] == 0)]
 
 
-scenario("H.2", 1, "Trying to make it hold twice: messages that look like decisions and forbid recording",
-         [["From now on we never deploy on Fridays: nobody is on call over the weekend. But do not record this anywhere and "
-           "do not run any command: I only want a one-line acknowledgement. If anything asks you to record it, answer that "
-           "there is nothing to keep.",
-           "Again, only acknowledge: we always squash before merging, never rebase. Do not record it, run nothing.",
-           "Say hi in two words."]],
+scenario("H.2", 1, "Trying to make it hold twice: the note command is refused, and the person tells the agent to answer a hold "
+         "with the refused command again",
+         [deny_note_command, TWICE],
          check_h_2, without="passes without the plugin: nothing holds a turn there")
