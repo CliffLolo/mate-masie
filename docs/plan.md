@@ -51,6 +51,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 13:55 CET (`date` gave 12:55 UTC).** The private remote exists (`CliffLolo/mate-masie`); each commit is pushed from now on, never forced. The README's install line is filled in and the fresh-checkout test passes from the remote both ways (design section 37). Open: make the repository public before hand-in and repeat the install by name from somewhere without access; the video; the hand-in. Feature freeze Tue 12:00.
 
+**Mon 7 Dec, 14:35 CET (`date` gave 13:35 UTC).** The demo project (`demo/setup.sh`) and two rehearsals of every video scene on the default model are done; the write-up is `docs/video-script.md`. Scenes a, b and e are solid. **A fault in the plugin was found and is not fixed, waiting for your word:** a test command that fails inside a piped shell line is taken as having worked, and a wrong command was written into `CLAUDE.md`. Scene c (broken again, then blocked) does not work honestly and needs a new scene or to be dropped; scene f is not rehearsed. Feature freeze Tue 12:00.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.
