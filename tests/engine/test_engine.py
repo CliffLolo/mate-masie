@@ -1127,19 +1127,66 @@ class Lessons(Project):
         self.assertEqual(len(self.lessons()), 1)
         self.assertIn("use `node --test tests/mail.test.js`; `npm test` fails here", self.lessons()[0]["rule"])
 
-    def test_the_working_command_inside_a_compound_line_is_found(self):
-        # The four shell lines of a session played in a Linux container on 6 Dec, as recorded. With only the
-        # first command of a line read, the last one was an `ls` and the lesson was learned a session late.
+    def test_a_line_whose_own_status_is_hidden_teaches_nothing_and_the_plain_run_does(self):
+        # The four shell lines of a session played in a Linux container on 6 Dec, as recorded. On 6 Dec the last
+        # line was made to count as the command that worked. Since 7 Dec it does not: after `; echo` the line's
+        # exit status is the echo's, so how the test command ended is not known. The lesson comes with a plain run.
         self.ok('npm test 2>&1; echo "EXIT CODE: $?"', stdout='npm error Missing script: "test"\nEXIT CODE: 1')
         self.ok('ls -la && echo "--- root package.json:" && cat package.json 2>/dev/null')
         self.ok('cat tests/mail.test.js; echo "--- node version:"; node --version; echo "--- run:"; node --test tests/ 2>&1; echo "EXIT CODE: $?"',
                 stdout="TAP version 13\n# Error: Cannot find module '/tmp/x/tests'\nEXIT CODE: 1")
         self.assertEqual(self.lessons(), [])
-        self.ok('ls src/ && echo "--- run:" && node --test tests/mail.test.js 2>&1; echo "EXIT CODE: $?"', stdout="ok 1 - order mail\nEXIT CODE: 0")
+        self.assertEqual(self.ok('ls src/ && echo "--- run:" && node --test tests/mail.test.js 2>&1; echo "EXIT CODE: $?"',
+                                 stdout="ok 1 - order mail\nEXIT CODE: 0"), "")
+        self.assertEqual(self.lessons(), [])
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD)
+        self.ok("ls src/ && node --test tests/mail.test.js 2>&1")             # last in the line, joined with &&: its status is the line's
         self.assertEqual(len(self.lessons()), 1)
         self.assertIn("use `node --test tests/mail.test.js`; `npm test` fails here", self.lessons()[0]["rule"])
         with open(os.path.join(self.proj, "CLAUDE.md")) as f:
             self.assertIn("`node --test tests/mail.test.js`", f.read())
+
+    def test_a_failing_command_behind_a_pipe_is_not_the_command_that_works(self):
+        # The shell lines of the first rehearsal of the demo, 7 Dec, as recorded. `node --test tests/` failed
+        # (pass 0, fail 1) but the line ended in `| tail -8` and exited 0; the plugin wrote that command into
+        # CLAUDE.md as the one that works.
+        self.ok("node -e \"const c=require('./packages/api/contributions');console.log(c.contributionsFor(1))\" && npm test 2>&1 | tail -8",
+                stdout='[ { memberId: 1 } ]\nnpm error Missing script: "test"\nnpm error\nnpm error To see a list of scripts, run:')
+        said = self.ok("cat package.json && node --test tests/ 2>&1 | tail -8",
+                       stdout='{ "name": "susu-tracker" }\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0')
+        self.assertEqual(said, "")
+        self.assertEqual(self.lessons(), [])
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD)                     # CLAUDE.md is left as it was
+        for line, out in (('node --test tests/ 2>&1 | grep -v "^#" | head -40; git status --short', "TAP version 13\nnot ok 1 - tests"),
+                          ('node --version && node --test tests/*.test.js 2>&1 | grep -E "^(ok|not ok|# (pass|fail))"', "v22.0.0\nok 1 - a\n# pass 2\n# fail 0")):
+            self.assertEqual(self.ok(line, stdout=out), "")
+        self.assertEqual(self.lessons(), [])                        # the cost: the command that really worked was piped too, so nothing yet
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD)
+        self.assertIn("kept a lesson", self.ok("node --test"))      # run plainly: now it is known to work
+        self.assertIn("use `node --test`; `npm test` fails here", self.lessons()[0]["rule"])
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertIn("Tests run with `node --test`.", f.read())
+
+    def test_a_hidden_status_retires_no_lesson_and_forgets_no_failure(self):
+        self.failed("npm test", 'Exit code 1\nnpm error Missing script: "test"')
+        self.ok("node --test")
+        self.assertEqual(len(self.lessons()), 1)
+        self.ok("npm test 2>&1 | tail -3", stdout="# pass 0\n# fail 2", sid="s2")       # says nothing about npm test working again
+        self.assertTrue(notes.is_active(self.lessons()[0]))
+        self.ok("npm test", sid="s2")                                                   # this does
+        self.assertFalse(notes.is_active(self.lessons()[0]))
+
+    def test_when_a_lines_status_is_the_task_commands_own(self):
+        import lessons
+        for line in ("npm test", "cd api && npm test", "cd api; npm test", "npm test 2>&1", "npm test > out.txt 2>&1", "npm test && echo ok",
+                     "npm test;", 'echo "a | b" && npm test', "FOO=1 npm test", "npm test &> log.txt"):
+            self.assertTrue(lessons.status_known(line), line)
+        for line in ("npm test 2>&1 | tail -8", "npm test | tee out.txt", 'npm test; echo "exit: $?"', "npm test || true", "npm test &",
+                     "sh -c 'npm test'", "bash -lc 'npm test | tail'", "(npm test)", "npm test\necho done", "echo $(npm test)", ""):
+            self.assertFalse(lessons.status_known(line), line)
 
     def test_which_command_of_a_line_is_read(self):
         import lessons

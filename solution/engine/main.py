@@ -730,6 +730,12 @@ def post_ok(data):
         # `npm test 2>&1 | tail` exits 0 whatever npm said: read what it printed, once, here
         remember_failure(proj, sid, cmd, text[:4000], None)
         return
+    if not lessons.status_known(cmd):
+        # The line succeeded, but something after the task command (a pipe, `;`, `||`) decided
+        # that: how the task command itself ended is not known. Nothing is concluded from it:
+        # no lesson is written or offered, no lesson is retired, no earlier failure is forgotten.
+        # The cost is a lesson learned later, when the command is run plainly, or not at all.
+        return
     st = state.load(proj, sid)
     said = []
     for n in notes.read_all(proj):

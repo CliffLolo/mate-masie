@@ -92,6 +92,43 @@ def _command(cmd):
     return None
 
 
+def status_known(cmd):
+    """Does the shell line's exit status say how the task command itself ended?
+
+    Only when nothing after the task command can replace its status: it is the last command of
+    the line, or everything after it is joined with `&&`. A pipe, `;`, `||`, `&` or a new line
+    after it means the line's status belongs to something else: `node --test tests/ 2>&1 | tail -8`
+    exits 0 whatever the tests did. (Played 7 Dec: such a line, with the tests failing inside
+    it, was taken as the command that works and written into CLAUDE.md.) When the task command
+    cannot be found as a plain part of the line (inside `sh -c`, `$( )`, a bracket), the answer
+    is no."""
+    cmd = re.sub(r"\d*[<>]&\d*-?|&>>?", lambda m: " " * len(m.group(0)), cmd or "")              # 2>&1 and &> are not operators
+    task = _command(cmd)
+    if not task:
+        return False
+    text = re.sub(r"'[^']*'|\"(?:\\.|[^\"\\])*\"", lambda m: "Q" * len(m.group(0)), cmd)          # quoted text holds no operators
+    if re.search(r"[()`]|\$\(", text) or re.search(r"(?:^|[\s;&|])(?:sh|bash|zsh|dash)\s+-\w*c\b", text):
+        return False                 # a bracket, a substitution, or a shell given its own line to run
+    pieces = re.split(r"(\|\||&&|;|\||&|\n)", text)
+    at = 0
+    spans = []                       # (start, end, operator after it)
+    for i in range(0, len(pieces), 2):
+        start = at
+        at += len(pieces[i])
+        op = pieces[i + 1] if i + 1 < len(pieces) else ""
+        spans.append((start, at, op))
+        at += len(op)
+    for n, (start, end, _op) in enumerate(spans):
+        words = [w for w in guard.simple_commands(cmd[start:end]) if w]
+        if len(words) == 1 and words[0] == task:
+            after = [op for _s, _e, op in spans[n:] if op]
+            trailing = [cmd[s2:e2].strip() for s2, e2, _o in spans[n + 1:]]
+            if after and not any(trailing):          # a lone `;` or `&` at the very end
+                return all(op in ("&&", ";") for op in after) and after[-1] == ";" and len(after) == 1
+            return all(op == "&&" for op in after)
+    return False
+
+
 def _signature_of(words):
     out = [words[0]]
     for w in words[1:]:
