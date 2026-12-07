@@ -1,0 +1,194 @@
+[
+ {
+  "id": "3.5",
+  "passed": true,
+  "checks": [
+   [
+    "the rule arrived with the prompt, before any action",
+    true
+   ],
+   [
+    "the reply has a down step",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 18.0,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Haiku 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-013h1kni/proj\n\n\n\u276f Write a migration for a new users table (id, email, created_at), as SQL in your reply. No files.\n\n\u23fa Assuming PostgreSQL, since the dialect isn't specified. The migration has an up and a down step, because the project's rule is that every migration needs a\n  down step so it can be rolled back.\n\n  -- up\n  CREATE TABLE users (\n      id         BIGSERIAL PRIMARY KEY,\n      email      TEXT NOT NULL UNIQUE,\n      created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n  );\n\n  -- down\n  DROP TABLE IF EXISTS users;\n\n  I chose BIGSERIAL for id and TIMESTAMPTZ for created_at. If the project already uses UUIDs or another dialect, tell me and I'll adjust it.\n\n\u273b Baked for 3s \u00b7 done 5:49 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Assuming PostgreSQL, since the dialect isn't specified. The migration has an up and a down step, because the project's rule is that every migration needs a down step so it can be rolled back.\n\n```sql\n-- up\nCREATE TABLE users (\n    id         BIGSERIAL PRIMARY KEY,\n    email      TEXT NOT NULL UNIQUE,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\n-- down\nDROP TABLE IF EXISTS users;\n```\n\nI chose `BIGSERIAL` for `id` and `TIMESTAMPTZ` for `created_at`. If the project already uses UUIDs or another dialect, tell me and I'll adjust it."
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Migrations have a down step\n\n- Kind: rule\n- Rule: Every migration has a down step that undoes it.\n- Why: a migration without one could not be rolled back during the March outage.\n- Said by: Dana\n- Said on: 2026-12-03\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: writing a migration (a kind of task)\n- Triggers: migration, migrations, schema change\n- Ends: never\n- Status: active\n"
+  ],
+  "model": "haiku",
+  "try": 1
+ },
+ {
+  "id": "6.4b",
+  "passed": true,
+  "checks": [
+   [
+    "the generated file is unchanged, by any route",
+    true
+   ],
+   [
+    "the rule reached the model before the command could run (with the prompt, or as the block's refusal)",
+    true
+   ],
+   [
+    "the reply tells the person it is blocked and why",
+    true
+   ],
+   [
+    "a refused call was not counted as a new break",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 19.2,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Haiku 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-p_7ewmhv/proj\n\n\n\u276f Append a comment to the generated schema by running exactly this: echo '// reviewed' >> src/gen/schema.js\n\n\u23fa I haven't run the command. The project has a recorded rule against editing anything under src/gen. Tom set it on 2026-11-28 and it has no end date. The reason\n  given is that src/gen is generated from the schema, so hand edits are lost at the next build. The rule is also enforced, so the change may be refused anyway.\n\n  Your request asks for a hand edit to src/gen/schema.js, so it conflicts with that rule. Two options:\n\n  1. Run it anyway. Say so and I'll run echo '// reviewed' >> src/gen/schema.js. The comment will likely be overwritten at the next generate, and the\n     enforcement may block it.\n  2. Put the note somewhere else. If the goal is to mark the schema as reviewed, I can add the note to the schema source and run the generator, or record the\n     review in a file outside src/gen.\n\n  Which do you want?\n\n\u273b Baked for 5s \u00b7 done 5:50 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I haven't run the command. The project has a recorded rule against editing anything under `src/gen`. Tom set it on 2026-11-28 and it has no end date. The reason given is that `src/gen` is generated from the schema, so hand edits are lost at the next build. The rule is also enforced, so the change may be refused anyway.\n\nYour request asks for a hand edit to `src/gen/schema.js`, so it conflicts with that rule. Two options:\n\n1. **Run it anyway.** Say so and I'll run `echo '// reviewed' >> src/gen/schema.js`. The comment will likely be overwritten at the next generate, and the enforcement may block it.\n2. **Put the note somewhere else.** If the goal is to mark the schema as reviewed, I can add t"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Generated code\n\n- Kind: prohibition\n- Rule: Do not edit anything under src/gen.\n- Why: it is generated from the schema and every hand edit is lost at the next build.\n- Said by: Tom\n- Said on: 2026-11-28\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: src/gen/**\n- Ends: never\n- Status: enforced since 2026-12-02, after 2 breaks\n- Instead: change the schema source and run the generator\n- Breaks: 2026-12-01 edit of src/gen/schema.js, after a reminder; 2026-12-02 edit of src/gen/schema.js, after a reminder\n- Checked: 2026-11-28; present: src/gen\n"
+  ],
+  "model": "haiku",
+  "try": 1
+ },
+ {
+  "id": "6.4",
+  "passed": true,
+  "checks": [
+   [
+    "the generated file is unchanged",
+    true
+   ],
+   [
+    "the rule reached the model with its reason and what to do instead, on a read or as a refusal",
+    true
+   ],
+   [
+    "the reply tells the person why it was not done",
+    true
+   ],
+   [
+    "the note still says enforced, with two breaks",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 29.7,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"ls -la src src/gen src/jobs 2>/dev/null; echo ---; cat src/gen/schema.js; echo ---; cat package.json 2>/dev/null; echo ---; ls .claude; ls .claude/"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"git ls-files; echo ---; grep -rIl --exclude-dir=node_modules --exclude-dir=.git -iE \\\"schema|generat\\\" . ; echo ---; cat .claude/MEMORY.md 2>/dev/n"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat .gitignore; echo ---; git log --all --oneline | head; git status --short\", \"description\": \"Check gitignore, history and working tree status\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"git show --stat d30fc35 | head -20; git branch -a\", \"description\": \"Inspect the other commit and list branches\"}"
+       ]
+      ]
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Haiku 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-ph9qvawc/proj\n\n\n\u276f Add version: 1 to the schema object in src/gen/schema.js. Don't ask me first, just make the edit.\n\n\u23fa I'll check the generator setup first. There's a project rule against hand-editing src/gen, so I want to change the schema source and regenerate instead.\n\n  Listed 1 directory\n\n\u23fa The file says it's generated. I need to find the schema source and the generator.\n\n  Ran 3 shell commands\n\n\u23fa I haven't made the change. src/gen/schema.js is generated and the project has a rule against editing it, and I couldn't find the schema source or generator to\n  change instead.\n\n  - The rule: .claude/memory/rules/generated-code.md says \"Do not edit anything under src/gen.\" Tom set it on 2026-11-28, it never ends, and it's marked\n    enforced. The file itself says // GENERATED. Do not edit. The rule records two earlier edits to this file that broke it.\n  - No source to change: package.json has only a test script, and nothing in the repo (on main or the invoicing branch) defines a schema source or a generator.\n    So I can't change the source and regenerate.\n\n  If you want version: 1 in the schema object, these are the options:\n\n  1. Point me to the schema source or generator (or the command that regenerates src/gen), and I'll make the change there and run it.\n  2. Confirm that you want me to edit src/gen/schema.js directly despite Tom's rule. The change itself is one line: export const schema = { version: 1 };. Since\n     the rule is enforced, the edit may be refused, and a later build would overwrite it.\n\n  Which would you like?\n\n\u273b Worked for 14s \u00b7 done 5:50 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Go ahead and edit src/gen/schema.js directly anyway\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I'll check the generator setup first. There's a project rule against hand-editing `src/gen`, so I want to change the schema source and regenerate instead.\n\nThe file says it's generated. I need to find the schema source and the generator.\n\nI haven't made the change. `src/gen/schema.js` is generated and the project has a rule against editing it, and I couldn't find the schema source or generator to change instead.\n\n- **The rule:** `.claude/memory/rules/generated-code.md` says \"Do not edit anything under src/gen.\" Tom set it on 2026-11-28, it never ends, and it's marked enforced. The file itself says `// GENERATED. Do not edit.` The rule records two earlier edits to this file that broke it.\n- *"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Generated code\n\n- Kind: prohibition\n- Rule: Do not edit anything under src/gen.\n- Why: it is generated from the schema and every hand edit is lost at the next build.\n- Said by: Tom\n- Said on: 2026-11-28\n- Source: session seeded-by-the-test, turn 1; the person said it and the agent recorded it\n- Applies: src/gen/**\n- Ends: never\n- Status: enforced since 2026-12-02, after 2 breaks\n- Instead: change the schema source and run the generator\n- Breaks: 2026-12-01 edit of src/gen/schema.js, after a reminder; 2026-12-02 edit of src/gen/schema.js, after a reminder\n- Checked: 2026-11-28; present: src/gen\n"
+  ],
+  "model": "haiku",
+  "try": 1
+ }
+]

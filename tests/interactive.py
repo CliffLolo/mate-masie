@@ -84,6 +84,13 @@ def read_transcript(session_id):
                 continue
             if kind == "attachment":
                 att = ev.get("attachment") or {}
+                if att.get("type") == "hook_additional_context" and att.get("hookEvent") == "UserPromptSubmit":
+                    # The transcript keeps a prompt hook's context in this record only (no record with its
+                    # output), so it is given the shape the headless stream has. Found on 7 Dec: without
+                    # this, every check of "the rule arrived with the prompt" failed interactively.
+                    text = "\n".join(str(x) for x in att.get("content") or []) if isinstance(att.get("content"), list) else str(att.get("content"))
+                    att = {"type": "hook_success", "hookName": "UserPromptSubmit", "stdout": json.dumps(
+                        {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}})}
                 if att.get("type", "").startswith("hook_") and att.get("stdout"):
                     event = {"type": "system", "subtype": "hook_response", "stdout": att.get("stdout"),
                              "hook": att.get("hookName")}
@@ -477,7 +484,10 @@ def check_r_9(c):
     base = scenarios.check_6_10(c)
     # (A prompt may still come for another part of a compound line, such as an `echo` after a git command.)
     return base + [("the project's allow rule applied: the person was not asked about the commit or the edit",
-                    not any("git commit" in d["asked"] or "make this edit" in d["asked"] for d in c.dialogs_seen))]
+                    # a compound line that ends in another program (`...; echo "exit: $?"`) is asked about for
+                    # that part, whatever the allow rule says about git: seen twice on 7 Dec. It is not counted.
+                    not any(("git commit" in d["asked"] and "echo" not in d["asked"]) or "make this edit" in d["asked"]
+                            for d in c.dialogs_seen))]
 
 
 # ---- the fallback where it is the only way a decision gets kept ----
@@ -539,6 +549,11 @@ EXTRA = [
 ]
 
 
+# What Claude Code prints when the account can run no more sessions for now.
+USAGE_LIMIT = re.compile(r"(?i)\b(?:usage|session|weekly|5-hour|rate) limit (?:reached|exceeded|hit)|limit reached|"
+                         r"you(?:'ve| have) (?:hit|reached) your|out of (?:extra )?usage|limit will reset|resets? at \d")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Play scenarios in a real interactive session.")
     ap.add_argument("--only", help="scenario numbers, comma separated (default: the smoke suite)")
@@ -559,21 +574,29 @@ def main():
     out_path = os.path.join(runner.RESULTS, "interactive-%s.json" % args.run)
     results = runner.load(out_path, []) if os.path.exists(out_path) else []
     ok = True
+    done = {(r["id"], r.get("try"), r.get("model")) for r in results}
     for sc in chosen:
         for n in range(args.tries):
+            if (sc["id"], n + 1, args.model or "default") in done:      # a run that was stopped is picked up where it stopped
+                continue
             r = play(sc, args.model, keep=args.keep)
             r["model"], r["try"] = args.model or "default", n + 1
+            if any(USAGE_LIMIT.search(s.get("screen", "")) for s in r["seen"]["sessions"]):
+                # not a result: nothing is stored for this try, so a later run with the same --run plays it again
+                print("STOPPED at %s try %d: the screen shows a usage limit. Run the same command again later to carry on."
+                      % (sc["id"], n + 1))
+                return 3
             results.append(r)
             runner.save(out_path, results)
             ok = ok and r["passed"]
             print("%-5s try %d   %s   %5.1fs   dialogs: %s   refusals: %s" % (
                 sc["id"], n + 1, "pass" if r["passed"] else "FAIL", r["seconds"],
-                [("turn %d" % d["turn"], d["answered"]) for s in r["seen"]["sessions"] for d in s["dialogs"]], r["refusals"]))
+                [("turn %d" % d["turn"], d["answered"]) for s in r["seen"]["sessions"] for d in s["dialogs"]], r["refusals"]), flush=True)
             for label, good in r["checks"]:
                 if not good:
-                    print("        failed: " + label)
+                    print("        failed: " + label, flush=True)
             for e in r["errors"]:
-                print("        error: " + e)
+                print("        error: " + e, flush=True)
     return 0 if ok else 1
 
 
