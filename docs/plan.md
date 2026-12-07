@@ -57,6 +57,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 16:29 CET (`date` gave 15:29 UTC).** C and D are built and pushed (design section 39). The safety test is clean: scenario 4.8, no wrong line in 8 of 8, and the check fails on the old plugin. But 4.1 on the default model is 1 of 3 (the agent recorded the lesson in two of five offers), under your bar, so I stopped before the complaint sentence, 6.9 and scene d. Waiting for your word on three ways on. Feature freeze Tue 12:00.
 
+**Mon 7 Dec, 19:07 CET, `date` gave 18:07 UTC.** 4.1 now runs on a project that never had a `test` script; the old history is kept as 4.9. New 4.1: 3 of 3 on the default model (the agent recorded every time), 2 of 3 on the small one (in one try it took the offer for text it should not obey). C and D stay as built. The complaint sentence was tried (6.9: 2 of 3) and taken out. Scene d: a lesson in both rehearsals, but in one the note was not recognised as the offered lesson, so its source line is wrong and `CLAUDE.md` was not corrected; a fault, not fixed, waiting for a decision (design section 40).
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

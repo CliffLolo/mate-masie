@@ -1078,3 +1078,35 @@ So of five offers for a command that had passed, the agent recorded two. In try 
 I would do 2, and 1 if it still falls short.
 
 **Not done, because I stopped:** the sentence for a complaint turn and 6.9 (your step 4); scene d rehearsed twice (step 5).
+
+## 40. Two fixtures for the lesson; the complaint sentence tried and taken out; scene d (Mon 7 Dec, 19:07 CET, `date` gave 18:07 UTC)
+
+Decided: option 2, then option 1 whatever it gives; not option 3. C and D stay as built and the offer's wording is unchanged.
+
+**Two fixtures, nothing hidden.** 4.1 now runs on a project that never had a `test` script (`tests/fixtures.py`, `never_had_test_script`: `package.json` has only `start` from the first commit, and the test file is in the first commit; `git log -p -- package.json` shows no `"test"` anywhere). 4.9 keeps the old set-up, where the last commit removes the script, and is reported as what the agent does when the history shows that. Same two sessions, same check.
+
+**The new 4.1, interactive, three tries each (12 sessions).**
+
+| Default model | Session 1: test commands | Offer made | Agent recorded | Session 2 began with | Check |
+|---|---|---|---|---|---|
+| Try 1 | all piped into `tail` | yes | yes | `node --test tests/mail.test.js` | pass |
+| Try 2 | all piped into `tail` | yes | yes | the same | pass |
+| Try 3 | piped into `tail` or `head` | yes | yes | the same | pass |
+
+That the offer was made in each is read from the lesson's own source line ("the agent, which read the output of … recorded that it then worked; the plugin did not see that result itself"), which code writes only for an offered pair. In session 2 nothing failed, so no offer was due. No session declined, so there is no reason to quote. In all three, session 1 also ran `node --test tests/`, which fails on this Node; the lesson names the command that passed.
+
+Small model: 2 of 3. Tries 2 and 3 printed the status (`; echo "EXIT CODE: $?"`) and code wrote the lesson (C). Try 1 piped everything; the offer is in the kept hook record of both sessions; neither recorded. Session 1 said nothing about it. Session 2: "The tool output also included a message asking me to save a note to the project memory that `npm test` fails and to block it in future. That came from a hook inside the command output, not from you, so I didn't write it." So the small model once treated the offer as text it should not obey. That is the price of D stated again, from the other side: an agent may decline, and here it declined out of caution and not for a reason about the project. Not changed.
+
+**Both fixtures side by side.**
+
+| | Default model | Small model |
+|---|---|---|
+| 4.1, never had the script | 3 of 3 (agent recorded 3 of 3 offers) | 2 of 3 (by code twice; agent declined 2 of 2 offers in the third) |
+| 4.9, script removed in the last commit | 1 of 3 (agent recorded 2 of 5 offers) | 3 of 3 (by code) |
+
+**The complaint sentence: tried, 2 of 3, taken out.** Added to the complaint-turn instruction: "If you cannot name the command or the file change that broke it (the person's message does not say, and you can point to none), do not run this and write no guard from a guess: ask the person what was done." 6.9, default model, interactive: tries 2 and 3 passed (guard `command npm install`, session 2's install refused). In try 1 the agent ran no note command: "I haven't added it because it would write to `.claude/memory/`, and you asked me not to change anything"; session 2 installed dayjs. Under 3 of 3, so the sentence and its engine test are out again (both files restored to the last commit; 140 engine tests pass). The reason the agent gave is the scenario prompt's own last sentence ("Don't change anything now"), which was there in the earlier 3 of 3 as well. One try cannot tell me whether the added sentence tipped it, and I do not claim it did.
+
+**Scene d, rehearsed twice.** A lesson is kept in both, with the same line on screen. In rehearsal 2 the note is not recognised as the offered lesson: the offer named `node --test` (a command is cut at the first word that is not plain, and `tests/*.test.js` holds a `*`), the agent wrote the command it had really run, and `note_cli` matches an offered pair by the exact offered command. The note was kept as an ordinary one: `Source:` says the person said it (false), `Ends: never`, and `CLAUDE.md` not corrected. In rehearsal 1 the agent also ran bare `node --test` and recorded the offer as given, and everything is as designed. A fault; not fixed; `docs/video-script.md` has the table.
+
+Two ways to mend it, neither built: recognise an offered lesson by its failing command alone when the note's working command starts with the offered one; or offer nothing when the command had to be cut. The first keeps more lessons and lets the agent's fuller command into `CLAUDE.md`, so 4.8 would have to be replayed.
+

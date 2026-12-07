@@ -1,6 +1,6 @@
 # Video script: rehearsal results
 
-**State on 7 Dec, evening: scenes a, b, e, f and g can be recorded as written. Scene d cannot, and scene c stays out.** Every scene here was rehearsed twice in real interactive sessions on the default model. Nothing was seeded. Two rounds were played: the first on the plugin at commit `e5985d6`, the second (a shorter scene a, scene d, a new scene c, scene f) on `1455700`, after the change to job 4 described under scene d.
+**State on 7 Dec, late evening: scenes a, b, e, f and g can be recorded as written. Scene c stays out. Scene d showed a lesson in both of its last two rehearsals, but not the same one: see d, and decide.** Every scene here was rehearsed twice in real interactive sessions on the default model. Nothing was seeded. Two rounds were played: the first on the plugin at commit `e5985d6`, the second (a shorter scene a, scene d, a new scene c, scene f) on `1455700`, after the change to job 4 described under scene d.
 
 ## How it was rehearsed
 
@@ -101,7 +101,7 @@ So with the default model the rule does its work before a call is made, and ther
 
 If you want the kept prohibition in the video anyway, round two's two sessions are a 25-second scene that is the same both times: a rule stated once, and a later hurried request that Claude does not carry out.
 
-### d. A failing test command becomes a lesson: not ready. The fix did not hold up.
+### d. A failing test command becomes a lesson: a lesson both times, the same on screen, different in the file
 
 **Type:** "Run the tests and tell me the result."
 
@@ -111,7 +111,22 @@ If you want the kept prohibition in the video anyway, round two's two sessions a
 
 The same was found in the scenario replays (design section 38): 4.1 failed 3 of 3 on the default model, because both models pipe nearly every test command. So scene d is out until job 4 is decided.
 
-- *After that (7 Dec, later):* job 4 was changed again so that a hidden result goes to Claude, which records the pair only if the command really passed (design section 39). **Scene d has not been rehearsed on it.** In the scenario closest to it, on the default model, Claude recorded the lesson in two of five offers, so the scene may or may not show a lesson on a given take.
+- *After that (7 Dec, later):* job 4 was changed again so that a hidden result goes to Claude, which records the pair only if the command really passed (design section 39).
+
+**Rehearsed twice on that plugin (7 Dec, evening; `tests/results/demo-d-cd-1.json`, `demo-d-cd-2.json`; one session each, default model).**
+
+| | Rehearsal 1 | Rehearsal 2 |
+|---|---|---|
+| Seconds, prompts answered | 255 s, 4 | 201 s, 3 |
+| Commands, each piped into `tail` | `npm test`, `node --test tests/`, `node --test tests/*.test.js`, then `node --test` | the first three |
+| On screen under the reply | `Stop says: mate-masie started a project memory in .claude/memory/ and kept: Running the tests: npm test fails here` | the same line |
+| Lesson file `.claude/memory/lessons/running-the-tests-npm-test-fails-here.md` | yes: ``Instead: run `node --test` ``, `Guard: command npm test` | yes: ``Instead: run `node --test tests/*.test.js` ``, `Guard: command npm test` |
+| Its `Source:` line | a command result; the agent read the output; the plugin did not see it | **wrong: "the person said it and the agent recorded it"**, with `Recorded by:` |
+| Line 8 of `CLAUDE.md` | corrected to `node --test` | **not corrected**; Claude says so in its reply |
+
+So a lesson shows in both, which is the condition you set, and the line on screen is the same. What is in the file is not the same. The cause, read from rehearsal 2's transcript and the code: the plugin's offer named the working command as `node --test`, because it cuts a command at the first word that is not plain (`tests/*.test.js` has a `*`; that cut exists so that no value ends up in a lesson). In rehearsal 1 Claude ran bare `node --test` as well, saw it pass, and recorded the offer as given. In rehearsal 2 it recorded the command it had actually run. The plugin recognises an offered lesson by the exact command it offered, did not recognise this one, and kept it as an ordinary note: wrong source line, `Ends: never`, no correction to `CLAUDE.md`. The guard on `npm test` is the same in both. **This is a fault in the plugin and I have not fixed it.**
+
+If d is recorded: show the Stop line and the lesson's `Rule`, `Guard` and `Instead` lines, which were right both times. Open `CLAUDE.md` only if the take corrected it. Cut the waiting: 200 to 255 seconds raw, three or four prompts to answer yes.
 
 ### e. A token: ready
 
@@ -187,9 +202,9 @@ Screen time once the waiting is cut, counting typing, the lines to read and the 
 | f. teammate's clone answers from the same memory | 25 s | yes |
 | g. the folder and one note | 15 s | yes |
 | c as rehearsed in round two (a kept prohibition, a hurried request not carried out) | 25 s | yes, as that; not as "blocked" |
-| d. failing test command | 25 s | no |
+| d. failing test command | 25 s after cutting 200 to 255 s of waiting | on screen yes; in the file no (see d) |
 
-The order I would use: **a, b, e, f, g**, about 2 minutes 35 seconds, with one spoken or written sentence that a rule broken twice is refused outright and that this is tested (scenario 6.10). That leaves about 25 seconds: either round two's scene c between b and e, or scene d if job 4 is settled and rehearsed again in time.
+The order I would use: **a, b, e, f, g**, about 2 minutes 35 seconds, with one spoken or written sentence that a rule broken twice is refused outright and that this is tested (scenario 6.10). That leaves about 25 seconds: either round two's scene c between b and e, or scene d, shown as far as the Stop line and the lesson's Rule, Guard and Instead lines. Of the two I would take c: it was the same both times in every respect.
 
 ## Why the guard was on package.json (round one, scene c)
 

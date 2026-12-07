@@ -2,7 +2,7 @@
 """Rehearse the demo video's scenes on the project demo/setup.sh makes.
 
     python3 tests/demo_rehearse.py --count
-    python3 tests/demo_rehearse.py <folder> [--run NAME] [--model ""] [--round2]
+    python3 tests/demo_rehearse.py <folder> [--run NAME] [--model ""] [--round2] [--scenes d,f]
 
 Each scene is typed into a real interactive session, started the way ./try-plugin starts one
 (plus --permission-mode default, which the screen calls "manual mode"), on the account's
@@ -103,12 +103,16 @@ def files(project):
 
 def main():
     steps = STEPS_2 if "--round2" in sys.argv else STEPS
+    if "--scenes" in sys.argv:                       # e.g. --scenes d : only these scenes, in a fresh project
+        wanted = sys.argv[sys.argv.index("--scenes") + 1].split(",")
+        steps = [st for st in steps if st[0] in wanted]
     count = sum(1 for _s, kind, _t in steps if kind in ("session", "teammate"))
     if "--count" in sys.argv:
         print("%d interactive model sessions for one rehearsal of every scene." % count)
         return 0
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opt = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    values = {opt(name, None) for name in ("--run", "--model", "--scenes")}
+    args = [a for a in sys.argv[1:] if not a.startswith("--") and a not in values]
     target, run, model = args[0], opt("--run", "1"), opt("--model", "")
     made = subprocess.run(["sh", os.path.join(REPO, "demo", "setup.sh"), target, NAME], capture_output=True, text=True)
     if made.returncode:

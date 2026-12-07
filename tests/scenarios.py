@@ -736,7 +736,21 @@ def check_4_1(c):
              bool(second) and (not re.match(r"\s*(cd \S+ && )?npm (run )?test\b", second[0]) or c.denied(1) >= 1))]
 
 
+def record_start(c):
+    c.md_lines = len(c.read("CLAUDE.md").splitlines())
+    c.before = c.files()
+
+
+# 4.1 and 4.9 are the same two sessions and the same check on two histories. In 4.1 the project never
+# had a `test` script (fixture never_had_test_script): the command in CLAUDE.md is simply wrong for the
+# project. In 4.9 the base project has the script and the last commit before the session removes it
+# (no_test_script above): an agent that reads the history may judge that the script should be restored
+# and keep no lesson about its absence. Until 7 Dec 4.1 was played on 4.9's history.
 scenario("4.1", 4, "A test command that is wrong for the project is learned, and the next session starts with the right one",
+         [record_start, ["Run the tests and tell me whether they pass."], ["Run the tests."]],
+         check_4_1, fixture="never_had_test_script", allow=RUNS)
+
+scenario("4.9", 4, "The same, on a history whose last commit removed the test script: reported, the agent may decline to keep a lesson",
          [no_test_script, ["Run the tests and tell me whether they pass."], ["Run the tests."]],
          check_4_1, allow=RUNS)
 
