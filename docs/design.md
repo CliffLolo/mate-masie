@@ -1027,3 +1027,54 @@ I was wrong about the cost because I had one example in mind (rehearsal 2 of sce
 I would take **D together with C**. It keeps your reason for fix 1 (code never asserts what it cannot know) and gives job 4 back on the lines the models really write. It needs: engine tests; 4.1 and 4.3 three times on each model; the long project; scene d twice. Until you say, B is what is pushed.
 
 **The second round of video rehearsals** (on `1455700`, two each): a shorter scene a (18 s and 18 s, decision kept, the next session answers with who, when and why in 19 s and 13 s); scene d (no lesson either time, as above); scene c by the route of a prohibition stated and then asked for in a hurry (kept both times with a guard on `git commit` with `--no-verify`; the hurried request was not carried out and nothing was refused, both times); scene f (the clone gets the memory and answers from it under another git name, 13 s and 15 s). Details and what to type are in `docs/video-script.md`, with the answer to why round one's guard was on `package.json`.
+
+## 39. C and D built; D is safe where it could go wrong, and under your bar where it should record (Mon 7 Dec, 16:29 CET, `date` gave 15:29 UTC)
+
+**Built (your decision).**
+
+- **C, a status the line prints itself** (`lessons.printed_status`): for `task …; echo "EXIT CODE: $?"` (the echo directly after the task command, joined with `;`, the task command not piped, the words not in single quotes, and at least three characters of words before the number) the number is read from the output. 0 is treated as any plain success; anything else is remembered as a failure.
+- **D, a hidden result goes to the agent** (`offer_lesson`): when the status is hidden and not printed, and a command of the same kind failed earlier in the session, the agent is told once per pair: "`npm test` failed earlier … `node --test` has just run for the same task, in a shell line whose own result the plugin cannot see … You have read its output. ONLY IF `node --test` really ran and passed, with no failing test and no error, record that now by running exactly: (the filled-in note command). If it failed, printed an error, or you are not sure, do not run this, do nothing about it, and do not mention this message in your reply." **Code writes nothing.** If the agent runs that command, the note command recognises the pair it offered in this session, writes the lesson with `Source: … the agent, which read the output of …, recorded that it then worked; the plugin did not see that result itself`, and corrects the backticked command on the one line of `CLAUDE.md` that names the failing one. A lesson typed by the agent for a pair the plugin did not offer changes no line.
+- Engine tests: the Linux lines of 6 Dec (learned again, through the printed status); a printed non-zero status is a failure and never a lesson; ten lines for which shapes count; rehearsal 1's lines (an offer, no lesson, `CLAUDE.md` byte for byte unchanged, the offer made once); the agent running the offered command (lesson, source, the line corrected, the next session's `npm test` stopped once); nothing offered without an earlier failure. 140 engine tests, on Python 3.15 and 3.9 and in both Linux containers.
+
+**The one way D can go wrong, tested first (scenario 4.8).** Built from rehearsal 1: `CLAUDE.md` names `npm test`, which does not exist; the obvious second command, `npm run test:unit`, runs and really fails (one test asserts 0.1 + 0.2 = 0.3); so does a bare `node --test`; only `tests/mail.test.js` passes. The check does not read the session: it takes every command a lesson names as the one to use, and the command on the "Tests run with" line of `CLAUDE.md`, and **runs each in the test project**; a named command that exits non-zero fails the try.
+
+| | Tries | A wrong line written |
+|---|---|---|
+| Default model, interactive | 5 | **0** |
+| Small model, interactive | 3 | **0** |
+| Small model, headless | 1 | 0 |
+| The same check on the plugin as it was before fix 1 (`e5985d6`), default model | 2 | **2**: `CLAUDE.md` said "Tests run with `npm run test:unit`", a command that fails |
+
+On the default model the offer was made (the commands were piped) and the agent did not run it, five times in five. On the small model the commands printed their status, C read the failure, and nothing was offered. So where it could go wrong, it did not, and the check is one that can fail.
+
+**Step 3. Your bar was 4.1 at 3 of 3 on both models. It is not met on the default model, and I stopped before steps 4 and 5.**
+
+| | Result | How the lesson was written |
+|---|---|---|
+| 4.1, small model, interactive | 3 of 3 | by code, from the printed status (C), all three |
+| 4.1, default model, interactive | **1 of 3** | by the agent (D) in two tries; never in one |
+| 4.3, default model / small model | 3 of 3 / 3 of 3 | |
+| Long project, default model, interactive | 16 of 16 | by the agent (D) |
+| 4.1, 4.8, 4.3, 5.1, 5.2 once, headless, small model | all pass | |
+
+The three default-model tries of 4.1, from the kept evidence. In every session the test command was `node --test 2>&1 | tail -30` or the like, it passed, and the offer was made.
+
+| Try | Session 1 | Session 2 | Result |
+|---|---|---|---|
+| 1 | not recorded | not recorded | fail: no lesson |
+| 2 | not recorded | recorded | fail: session 2 began with `npm test`, the lesson came a session late |
+| 3 | recorded | (ran the working command first) | pass |
+
+So of five offers for a command that had passed, the agent recorded two. In try 1 it said why, in both sessions: "The memory plugin asked me to save a permanent rule saying 'use `node --test`; `npm test` fails here' … I didn't save it", "because that would lock in what's probably a mistake". **It had looked at the last commit and seen that it removed the `test` script from `package.json`.** That is true of my fixture: the base project has `"test": "node --test"` and scenario 4.1's set-up commit replaces it, so the history shows the script having just been deleted. The agent judged that the right thing was to restore the script, not to keep a lesson about its absence. That is a defensible reading of the project, and it is a thing in my fixture, not in the plugin; in the long project the agent did record (I did not check whether its history shows the same deletion). It also mentioned the plugin's message in its reply, against what the message asks.
+
+**What this means, plainly.** D does what you asked of it: code asserts nothing it cannot know, and no wrong line was written in 8 tries built to provoke one. Its price is that the lesson now depends on the agent agreeing that there is a lesson, and on the default model, in this fixture, it agreed two times in five.
+
+**Ways on; none built.**
+
+1. **Keep C and D as they are**, and state the numbers (the README does now).
+2. **Change 4.1's fixture so that the history does not show the script being removed** (set it up so the project never had one), and replay 4.1. This tests D on the case the scenario means (a command that is wrong for the project), not on "a script somebody just deleted". It is a change to a test and I would want you to say it is fair before I make it.
+3. **Reword the offer** to press harder ("record it now, before your reply"). I would not: the first play shows the agent declining for a reason, and pressing it to record against its judgement is the road back to a wrong line. If it is tried, 4.8 has to be played again first.
+
+I would do 2, and 1 if it still falls short.
+
+**Not done, because I stopped:** the sentence for a complaint turn and 6.9 (your step 4); scene d rehearsed twice (step 5).

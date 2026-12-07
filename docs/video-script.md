@@ -111,6 +111,8 @@ If you want the kept prohibition in the video anyway, round two's two sessions a
 
 The same was found in the scenario replays (design section 38): 4.1 failed 3 of 3 on the default model, because both models pipe nearly every test command. So scene d is out until job 4 is decided.
 
+- *After that (7 Dec, later):* job 4 was changed again so that a hidden result goes to Claude, which records the pair only if the command really passed (design section 39). **Scene d has not been rehearsed on it.** In the scenario closest to it, on the default model, Claude recorded the lesson in two of five offers, so the scene may or may not show a lesson on a given take.
+
 ### e. A token: ready
 
 **Type:**

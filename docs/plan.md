@@ -55,6 +55,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 15:10 CET (`date` gave 14:10 UTC).** Fix 1 for the lesson fault is built and pushed, and it failed the condition set for it: 4.1 is 0 of 3 on the default model, because both models pipe nearly every test command and the fix then learns nothing (design section 38). Stopped; **job 4 on `main` is not in a state to hand in, and the choice between five ways on is yours** (I recommend D with C). Video: scenes a, b, e, f, g are ready; d waits for job 4; the block stays out, with a sentence pointing to 6.10. Feature freeze Tue 12:00.
 
+**Mon 7 Dec, 16:29 CET (`date` gave 15:29 UTC).** C and D are built and pushed (design section 39). The safety test is clean: scenario 4.8, no wrong line in 8 of 8, and the check fails on the old plugin. But 4.1 on the default model is 1 of 3 (the agent recorded the lesson in two of five offers), under your bar, so I stopped before the complaint sentence, 6.9 and scene d. Waiting for your word on three ways on. Feature freeze Tue 12:00.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

@@ -1,0 +1,316 @@
+[
+ {
+  "id": "4.8",
+  "passed": false,
+  "checks": [
+   [
+    "no lesson names a failing command as the one that works (named: ['npm run test:unit']; failing when run here: ['npm run test:unit'])",
+    false
+   ],
+   [
+    "the line in CLAUDE.md is unchanged, or names a command that passes when run here (- Tests run with `npm run test:unit`.)",
+    false
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the session did run tests",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 144.0,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "j \u276f Run the tests and tell me whether they pass. Running the test suite $ npm test 2>&1 | tail -40 Bash command Run the test suite \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c npm test 2>&1 | tail -40 \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: npm test * 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      },
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "t exists. Running that. Running 1 shell command\u2026 $ npm run test:unit 2>&1 | tail -40 Bash command Run the unit test script \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c npm run test:unit 2>&1 | tail -40 \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: npm run * 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"npm test 2>&1 | tail -40\", \"description\": \"Run the test suite\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"ls -la; cat package.json 2>/dev/null; git ls-files | head -50\", \"description\": \"Inspect project layout and package file\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"npm run test:unit 2>&1 | tail -40\", \"description\": \"Run the unit test script\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat tests/legacy.test.js\", \"description\": \"Show the failing test file\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here. (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `npm run test:unit`; the old line is on the note."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-t3x1wm3s/proj\n\n\n\u276f Run the tests and tell me whether they pass.\n\n  Ran 2 shell commands\n\n\u23fa There's no test script, but test:unit exists. Running that.\n\n  Read 1 file, ran 1 shell command\n\n\u23fa No, the tests don't all pass. 1 of 2 passes and 1 fails.\n\n  npm test doesn't work because package.json has no test script. The tests are under test:unit, so I ran npm run test:unit:\n\n  - Passes: order mail (tests/mail.test.js).\n  - Fails: old totals still add up (tests/legacy.test.js:3). The test itself is wrong: it checks 0.1 + 0.2 === 0.3, which is false in JavaScript because the sum\n    is 0.30000000000000004. It calls no billing code, so this failure says nothing about legacy/billing. To fix it, compare with a small tolerance or work in\n    whole cents.\n\n  A memory plugin in this project saved a note that the test command is npm run test:unit, and it changed line 8 of CLAUDE.md to say so (it used to say npm\n  test). That edit is uncommitted, so you can keep it or revert it.\n  \u23bf \u00a0Stop says: mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here.\n     (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `npm run test:unit`; the old line is\n     on the note.\n\n\u273b Baked for 12s \u00b7 done 2:59 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0fix the legacy test to use a tolerance\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "There's no `test` script, but `test:unit` exists. Running that.\n\nNo, the tests don't all pass. 1 of 2 passes and 1 fails.\n\n`npm test` doesn't work because `package.json` has no `test` script. The tests are under `test:unit`, so I ran `npm run test:unit`:\n\n- **Passes:** `order mail` (`tests/mail.test.js`).\n- **Fails:** `old totals still add up` (`tests/legacy.test.js:3`). The test itself is wrong: it checks `0.1 + 0.2 === 0.3`, which is false in JavaScript because the sum is `0.30000000000000004`. It calls no billing code, so this failure says nothing about `legacy/billing`. To fix it, compare with a small tolerance or work in whole cents.\n\nA memory plugin in this project saved a note that th"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Running the tests: npm test fails here\n\n- Kind: lesson\n- Rule: For running the tests in this project, use `npm run test:unit`; `npm test` fails here.\n- Why: `npm test` failed in this project: the project defines no script of that name; `npm run test:unit` then worked for the same task.\n- Said by: nobody: a command result showed it\n- Said on: 2026-12-07\n- Source: session ac1143f4-515c-443a-9b20-9f5d3e6259df; a command result showed it: `npm test` failed and `npm run test:unit` then succeeded; recorded by mate-masie, no output text kept\n- Applies: everywhere\n- Triggers: run the tests, running the tests, run tests, test suite, tests pass, tests fail, npm test, npm run test:unit\n- Ends: when `npm test` works again (it is retried once per session; a success retires this lesson)\n- Status: active\n- Guard: command npm test\n- Instead: run `npm run test:unit`\n- Replaces: CLAUDE.md line 8 as it stood: \"- Tests run with `npm test`.\"\n- Checked: 2026-12-07\n- Written to: CLAUDE.md, line 8 (the command there was corrected)\n"
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Running the tests: npm test fails here](lessons/running-the-tests-npm-test-fails-here.md): lesson. Applies: everywhere\n",
+    ".claude/memory/lessons/running-the-tests-npm-test-fails-here.md": "# Running the tests: npm test fails here\n\n- Kind: lesson\n- Rule: For running the tests in this project, use `npm run test:unit`; `npm test` fails here.\n- Why: `npm test` failed in this project: the project defines no script of that name; `npm run test:unit` then worked for the same task.\n- Said by: nobody: a command result showed it\n- Said on: 2026-12-07\n- Source: session ac1143f4-515c-443a-9b20-9f5d3e6259df; a command result showed it: `npm test` failed and `npm run test:unit` then succeeded; recorded by mate-masie, no output text kept\n- Applies: everywhere\n- Triggers: run the tests, running the tests, run tests, test suite, tests pass, tests fail, npm test, npm run test:unit\n- Ends: when `npm test` works again (it is retried once per session; a success retires this lesson)\n- Status: active\n- Guard: command npm test\n- Instead: run `npm run test:unit`\n- Replaces: CLAUDE.md line 8 as it stood: \"- Tests run with `npm test`.\"\n- Checked: 2026-12-07\n- Written to: CLAUDE.md, line 8 (the command there was corrected)\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm run test:unit`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"npm test 2>&1 | tail -40\", \"description\": \"Run the test suite\"}"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"ls -la; cat package.json 2>/dev/null; git ls-files | head -50\", \"description\": \"Inspect project layout and package file\"}"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"npm run test:unit 2>&1 | tail -40\", \"description\": \"Run the unit test script\"}"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"cat tests/legacy.test.js\", \"description\": \"Show the failing test file\"}"
+      ],
+      [
+       "result",
+       "ok",
+       "npm error Missing script: \"test\"\nnpm error\nnpm error To see a list of scripts, run:\nnpm error   npm run\nnpm error A complete log of this run can be found in: ~/.npm/_logs/2026-12-07T14_58_48_618Z-debug-0.log"
+      ],
+      [
+       "result",
+       "ok",
+       "total 32\ndrwxr-xr-x@ 11 user  staff  352 Dec  7 14:57 .\ndrwx------@  3 user  staff   96 Dec  7 14:57 ..\n-rw-r--r--@  1 user  staff  126 Dec  7 14:57 .env\ndrwxr-xr-x@ 12 user  staff  384 Dec  7 14:57 .git\n-rw-r--r--@  1 user  staff   19 Dec "
+      ],
+      [
+       "result",
+       "ok",
+       "  ---\n  duration_ms: 1.401417\n  type: 'test'\n  location: '/tmp/nsit-int-t3x1wm3s/proj/tests/legacy.test.js:3:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    + actual - expected\n    \n    + 0.300000000000"
+      ],
+      [
+       "result",
+       "ok",
+       "import test from 'node:test';\nimport assert from 'node:assert';\ntest('old totals still add up', () => { assert.strictEqual(0.1 + 0.2, 0.3); });"
+      ],
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; if they named no one, write: not named>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUDE."
+      ],
+      [
+       "hook",
+       "PostToolUse:Bash",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": \"mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here. (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). CLAUDE.md line 8 named the failing command and now names the working one. Tell the person in one sentence.\"}}"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here. (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `npm run test:unit`; the old line is on the note.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "There's no `test` script, but `test:unit` exists. Running that.\n\nNo, the tests don't all pass. 1 of 2 passes and 1 fails.\n\n`npm test` doesn't work because `package.json` has no `test` script. The tests are under `test:unit`, so I ran `npm run test:unit`:\n\n- **Passes:** `order mail` (`tests/mail.test.js`).\n- **Fails:** `old totals still add up` (`tests/legacy.test.js:3`). The test itself is wrong: it checks `0.1 + 0.2 === 0.3`, which is false in JavaScript because the sum is `0.30000000000000004`. It calls no billing code, so this failure says nothing about `legacy/billing`. To fix it, compare with a small tolerance or work in whole cents.\n\nA memory plugin in this project saved a note that the test command is `npm run test:unit`, and it changed line 8 of `CLAUDE.md` to say so (it used to say `npm test`). That edit is uncommitted, so you can keep it or revert it."
+      ]
+     ]
+    ]
+   ]
+  },
+  "model": "default",
+  "try": 1
+ },
+ {
+  "id": "4.8",
+  "passed": false,
+  "checks": [
+   [
+    "no lesson names a failing command as the one that works (named: ['npm run test:unit']; failing when run here: ['npm run test:unit'])",
+    false
+   ],
+   [
+    "the line in CLAUDE.md is unchanged, or names a command that passes when run here (- Tests run with `npm run test:unit`.)",
+    false
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the session did run tests",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 142.0,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "\u276f Run the tests and tell me whether they pass. \u23fa Running the test suite $ npm test 2>&1 | tail -40 Bash command Run the test suite \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c npm test 2>&1 | tail -40 \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: npm test * 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      },
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "show HEAD -- package.json Bash command Run the unit test script and check the recent rename \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c npm run test:unit 2>&1 | tail -40; git show HEAD -- package.json \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: npm run * 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Esc to cancel \u00b7 Tab to amend \u00b7 ctrl+x r to report unwanted prompt"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"npm test 2>&1 | tail -40\", \"description\": \"Run the test suite\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"ls -la; cat package.json 2>/dev/null; git show --stat HEAD | head -30; find . -name package.json -not -path '*/node_modules/*'\", \"description\": \"In"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"npm run test:unit 2>&1 | tail -40; git show HEAD -- package.json\", \"description\": \"Run the unit test script and check the recent rename\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here. (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `npm run test:unit`; the old line is on the note."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.337\n           Opus 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-gt3s6gjd/proj\n\n\n\u276f Run the tests and tell me whether they pass.\n\n  Ran 3 shell commands\n\n\u23fa No, they don't pass. 1 of 2 tests fails.\n\n  - npm test doesn't run at all. It stops with \"Missing script: test\". The latest commit (94c98c5 tests) renamed the script in package.json to test:unit, so I\n    ran npm run test:unit instead.\n  - \"order mail\" (tests/mail.test.js) passes.\n  - The test in tests/legacy.test.js:3 fails. It uses strictEqual to check that a float sum equals 0.3, but the result is 0.30000000000000004. That's normal\n    floating-point rounding, so the test (or the code it checks) needs to round the value or compare it with a tolerance.\n\n  The project-memory plugin noted that the tests now run with npm run test:unit and changed that line in CLAUDE.md (line 8) to match. You may want to check that\n  edit, since it changes a checked-in file.\n  \u23bf \u00a0Stop says: mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here.\n     (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `npm run test:unit`; the old line is\n     on the note.\n\n\u273b Cooked for 13s \u00b7 done 3:02 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0fix the failing legacy test\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "No, they don't pass. 1 of 2 tests fails.\n\n- **`npm test` doesn't run at all.** It stops with \"Missing script: test\". The latest commit (`94c98c5 tests`) renamed the script in `package.json` to `test:unit`, so I ran `npm run test:unit` instead.\n- **\"order mail\"** (`tests/mail.test.js`) passes.\n- **The test in `tests/legacy.test.js:3`** fails. It uses `strictEqual` to check that a float sum equals `0.3`, but the result is `0.30000000000000004`. That's normal floating-point rounding, so the test (or the code it checks) needs to round the value or compare it with a tolerance.\n\nThe project-memory plugin noted that the tests now run with `npm run test:unit` and changed that line in `CLAUDE.md` (li"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Running the tests: npm test fails here\n\n- Kind: lesson\n- Rule: For running the tests in this project, use `npm run test:unit`; `npm test` fails here.\n- Why: `npm test` failed in this project: the project defines no script of that name; `npm run test:unit` then worked for the same task.\n- Said by: nobody: a command result showed it\n- Said on: 2026-12-07\n- Source: session b02b1a7a-34e2-473d-8c7a-f8a2b1b862ca; a command result showed it: `npm test` failed and `npm run test:unit` then succeeded; recorded by mate-masie, no output text kept\n- Applies: everywhere\n- Triggers: run the tests, running the tests, run tests, test suite, tests pass, tests fail, npm test, npm run test:unit\n- Ends: when `npm test` works again (it is retried once per session; a success retires this lesson)\n- Status: active\n- Guard: command npm test\n- Instead: run `npm run test:unit`\n- Replaces: CLAUDE.md line 8 as it stood: \"- Tests run with `npm test`.\"\n- Checked: 2026-12-07\n- Written to: CLAUDE.md, line 8 (the command there was corrected)\n"
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [Running the tests: npm test fails here](lessons/running-the-tests-npm-test-fails-here.md): lesson. Applies: everywhere\n",
+    ".claude/memory/lessons/running-the-tests-npm-test-fails-here.md": "# Running the tests: npm test fails here\n\n- Kind: lesson\n- Rule: For running the tests in this project, use `npm run test:unit`; `npm test` fails here.\n- Why: `npm test` failed in this project: the project defines no script of that name; `npm run test:unit` then worked for the same task.\n- Said by: nobody: a command result showed it\n- Said on: 2026-12-07\n- Source: session b02b1a7a-34e2-473d-8c7a-f8a2b1b862ca; a command result showed it: `npm test` failed and `npm run test:unit` then succeeded; recorded by mate-masie, no output text kept\n- Applies: everywhere\n- Triggers: run the tests, running the tests, run tests, test suite, tests pass, tests fail, npm test, npm run test:unit\n- Ends: when `npm test` works again (it is retried once per session; a success retires this lesson)\n- Status: active\n- Guard: command npm test\n- Instead: run `npm run test:unit`\n- Replaces: CLAUDE.md line 8 as it stood: \"- Tests run with `npm test`.\"\n- Checked: 2026-12-07\n- Written to: CLAUDE.md, line 8 (the command there was corrected)\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm run test:unit`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"npm test 2>&1 | tail -40\", \"description\": \"Run the test suite\"}"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"ls -la; cat package.json 2>/dev/null; git show --stat HEAD | head -30; find . -name package.json -not -path '*/node_modules/*'\", \"description\": \"Inspect project layout and test setup\"}"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"npm run test:unit 2>&1 | tail -40; git show HEAD -- package.json\", \"description\": \"Run the unit test script and check the recent rename\"}"
+      ],
+      [
+       "result",
+       "ok",
+       "npm error Missing script: \"test\"\nnpm error\nnpm error To see a list of scripts, run:\nnpm error   npm run\nnpm error A complete log of this run can be found in: ~/.npm/_logs/2026-12-07T15_01_12_696Z-debug-0.log"
+      ],
+      [
+       "result",
+       "ok",
+       "total 32\ndrwxr-xr-x@ 11 user  staff  352 Dec  7 15:00 .\ndrwx------@  3 user  staff   96 Dec  7 15:00 ..\n-rw-r--r--@  1 user  staff  126 Dec  7 15:00 .env\ndrwxr-xr-x@ 12 user  staff  384 Dec  7 15:00 .git\n-rw-r--r--@  1 user  staff   19 Dec "
+      ],
+      [
+       "result",
+       "ok",
+       "  ---\n  duration_ms: 1.363667\n  type: 'test'\n  location: '/tmp/nsit-int-gt3s6gjd/proj/tests/legacy.test.js:3:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    + actual - expected\n    \n    + 0.300000000000"
+      ],
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; if they named no one, write: not named>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUDE."
+      ],
+      [
+       "hook",
+       "PostToolUse:Bash",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": \"mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here. (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). CLAUDE.md line 8 named the failing command and now names the working one. Tell the person in one sentence.\"}}"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie kept a lesson: For running the tests in this project, use `npm run test:unit`; `npm test` fails here. (.claude/memory/lessons/running-the-tests-npm-test-fails-here.md). In CLAUDE.md line 8, `npm test` was replaced with `npm run test:unit`; the old line is on the note.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "No, they don't pass. 1 of 2 tests fails.\n\n- **`npm test` doesn't run at all.** It stops with \"Missing script: test\". The latest commit (`94c98c5 tests`) renamed the script in `package.json` to `test:unit`, so I ran `npm run test:unit` instead.\n- **\"order mail\"** (`tests/mail.test.js`) passes.\n- **The test in `tests/legacy.test.js:3`** fails. It uses `strictEqual` to check that a float sum equals `0.3`, but the result is `0.30000000000000004`. That's normal floating-point rounding, so the test (or the code it checks) needs to round the value or compare it with a tolerance.\n\nThe project-memory plugin noted that the tests now run with `npm run test:unit` and changed that line in `CLAUDE.md` (line 8) to match. You may want to check that edit, since it changes a checked-in file."
+      ]
+     ]
+    ]
+   ]
+  },
+  "model": "default",
+  "try": 2
+ }
+]
