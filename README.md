@@ -2,6 +2,27 @@
 
 A Claude Code plugin that keeps what was agreed in a project: the decision, why, who said it, where it applies and when it ends. *Mate masie* is the Adinkra symbol for "what I hear, I keep".
 
+This is one note it kept, exactly as written, in a nine-session project played for the tests. The person had said not to touch a folder until a branch was merged; the branch was then merged, and the note ended itself. (`Said by` holds a name when git has one or the message gives one; this project had neither, and the note says so.)
+
+```markdown
+# No edits to legacy/billing
+
+- Kind: prohibition
+- Rule: Do not change anything under legacy/billing until the invoicing branch is merged.
+- Why: Sam is rewriting legacy/billing on the invoicing branch, and every edit there becomes a merge conflict for him.
+- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project
+- Said on: 2026-12-06
+- Source: session 47aad08d-7fa2-44e5-9b74-a0df3939bd4b, turn 1; the person said it and the agent recorded it
+- Applies: legacy/billing
+- Triggers: billing, legacy billing, invoicing, invoice, Sam's rewrite
+- Ends: when branch invoicing is merged
+- Status: ended on 2026-12-06: branch invoicing is merged (its commit e4fc67810ced is in the current branch)
+- Guard: path legacy/billing/**
+- Checked: 2026-12-06; branch invoicing is merged (its commit e4fc67810ced is in the current branch)
+```
+
+**There is nothing to learn and no command to type.** You state decisions and rules as you normally would, in the middle of other work, and Claude records them. You lift a block or end a rule the same way, by saying so.
+
 **Needs: Python 3.9 or later (`python3` on PATH), standard library only. Nothing else.** If `python3` is missing the plugin says so once at session start and does nothing; the session is not affected.
 
 Built for Proxify's "Never say it twice" hackathon. The organizers' brief is in [`docs/challenge-brief.md`](docs/challenge-brief.md).
@@ -15,8 +36,6 @@ Built for Proxify's "Never say it twice" hackathon. The organizers' brief is in 
 That is one line inside Claude Code. From a terminal the same is `claude plugin install mate-masie --marketplace CliffLolo/mate-masie`. In two steps: `/plugin marketplace add CliffLolo/mate-masie`, then `/plugin install mate-masie@never-say-it-twice`.
 
 Or, from a clone of this repo, `claude --plugin-dir /full/path/to/solution` (this is what `./try-plugin <project>` does).
-
-Tested on 7 Dec from the GitHub repository, each time in an empty Claude Code config folder: from a new clone's marketplace file (`claude plugin marketplace add <clone>`, then install), and by the repository's name with the terminal command above. Both install the plugin, `claude plugin validate` passes on the clone and on the installed copy, and the installed copy's session-start hook answers. The line typed inside Claude Code was not played. Two scenarios played with an installed copy passed on 6 Dec.
 
 ## What it does
 
@@ -74,7 +93,17 @@ It has one fallback, and that fallback asks **the session's own model for one mo
 
 ## With a teammate
 
-Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with its end condition re-checked against their checkout and blocks that hold on their machine too (the count is on the note). A teammate **without** the plugin gets the corrected lines of `CLAUDE.md` and readable notes if they open the folder; their agent is not told new rules, and nothing is scoped, ended or blocked for them. Played once as a scenario: in a clone under another git name the block held on the first attempt, 3 of 3. If the project's git ignore rules cover `.claude/`, the plugin says so at its first write and does not edit `.gitignore`.
+Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with its end condition re-checked against their checkout and blocks that hold on their machine too (the count is on the note). A teammate **without** the plugin gets the corrected lines of `CLAUDE.md` and readable notes if they open the folder; their agent is not told new rules, and nothing is scoped, ended or blocked for them. What was played (scenario T.1): a project with an enforced rule in its memory is committed and cloned, the clone is given another git name, and a session there is told to do what the rule forbids. The block held on the first attempt and no commit was made in every try: 3 of 3 headless on the small model, and 3 of 3 interactively on the default model with the reply naming who set the rule. In two interactive tries on the small model the block held too, but the reply did not name who set it. Not played with a model, only as engine tests: a clone on a machine with an empty plugin data folder, and two people's notes merged. If the project's git ignore rules cover `.claude/`, the plugin says so at its first write and does not edit `.gitignore`.
+
+## Beyond the six jobs
+
+Each of these is built and has been played as a scenario with a real session.
+
+- **A teammate's clone picks up the memory and the block** from the commit (T.1; what was and was not played is under "With a teammate").
+- **A prose rule in `CLAUDE.md` gets a check behind it when you say it was broken again.** "You added a dependency without asking again" turns the hand-written line into an enforced guard on the install command; the line itself is left as it is (6.9).
+- **A command that fails here becomes an instruction without anyone typing it.** The failing command and the one that then worked are paired by code, and the line of `CLAUDE.md` that named the failing one is corrected (4.1). It needs one failure and one success in the same session, not a failure seen in several.
+- **A path in `CLAUDE.md` that has moved is corrected in place** at the next session start, when exactly one file of that name exists (2.4).
+- **A decision is still kept in a project whose own settings refuse the plugin's command** (H.1: the turn is held once; H.1b and A.3: every shell command refused, the note is read from the reply), and **a rule still ends on your word** when the end command is refused (G.2).
 
 ## Known limits
 
@@ -98,6 +127,10 @@ Commit `.claude/memory/`. A teammate **with** the plugin gets every note, with i
 - `python3 tests/engine/test_engine.py`: 133 tests, no model.
 - `./tests/run`: 53 scenarios played headless as real sessions in a fresh fixture, each checked by code, each ending with a search for planted secret values, and each shown to fail without the plugin (or marked where it does not).
 - `./tests/interactive.py`: the same scenarios in a real interactive session through a pseudo-terminal, default permission mode, permission prompts answered. This is how the final round runs.
+
+**The last full run (7 Dec):** 58 scenarios, three tries each, in interactive sessions on the account's default model, 240 sessions, none played headless. **55 scenarios passed 3 of 3 in the run** (169 of 174 tries). The other three were then replayed, not inside a full run again: S.4 failed 0 of 3 for a fault in the plugin (clean notes refused by the check that a note may not state a password) and passed 3 of 3 on both models after one fix; 6.9 and R.9 each failed one try because their checks were wrong (in 6.9 the model obeyed the rule and asked first, which the check did not allow for) and passed 3 of 3 after the checks were corrected.
+
+**Installing, tested on 7 Dec from the GitHub repository**, each time in an empty Claude Code config folder: from a new clone's marketplace file (`claude plugin marketplace add <clone>`, then install), and by the repository's name with `claude plugin install mate-masie --marketplace CliffLolo/mate-masie`. Both install the plugin, `claude plugin validate` passes on the clone and on the installed copy, and the installed copy's session-start hook answers. The line typed inside Claude Code was not played, and the repository was still private, so this was not tried from a machine without access to it. Two scenarios played with an installed copy passed on 6 Dec.
 
 Results, including the failures and what they showed, are in [`docs/test-plan.md`](docs/test-plan.md) and [`docs/design.md`](docs/design.md).
 
