@@ -9,13 +9,14 @@ Built for Proxify's "Never say it twice" hackathon. The organizers' brief is in 
 ## Install
 
 ```
-/plugin marketplace add OWNER/REPO
-/plugin install mate-masie@never-say-it-twice
+/plugin install mate-masie --marketplace CliffLolo/mate-masie
 ```
 
-or, from a clone of this repo, `claude --plugin-dir /full/path/to/solution` (this is what `./try-plugin <project>` does).
+That is one line inside Claude Code. From a terminal the same is `claude plugin install mate-masie --marketplace CliffLolo/mate-masie`. In two steps: `/plugin marketplace add CliffLolo/mate-masie`, then `/plugin install mate-masie@never-say-it-twice`.
 
-`OWNER/REPO` is filled in when the repository is public. Tested on 6 Dec from a fresh clone in an empty Claude Code config folder: `claude plugin marketplace add <clone>` and `claude plugin install mate-masie` both succeed, and two scenarios played with the installed copy passed.
+Or, from a clone of this repo, `claude --plugin-dir /full/path/to/solution` (this is what `./try-plugin <project>` does).
+
+Tested on 7 Dec from the GitHub repository, each time in an empty Claude Code config folder: from a new clone's marketplace file (`claude plugin marketplace add <clone>`, then install), and by the repository's name with the terminal command above. Both install the plugin, `claude plugin validate` passes on the clone and on the installed copy, and the installed copy's session-start hook answers. The line typed inside Claude Code was not played. Two scenarios played with an installed copy passed on 6 Dec.
 
 ## What it does
 
