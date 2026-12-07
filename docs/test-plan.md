@@ -179,6 +179,8 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 
 **7 Dec: the held turn under a token-only login, and how often it holds.** Your run of `tests/installed.py`: F1 (note command refused) kept the decision with one hold, with `--plugin-dir` and with the installed copy; F2 (every shell command refused) kept it from the reply with no hold; one try each. `tests/measure_holds.py` (200 small-model sessions, one per unseen message): the agent recorded 100 of 100 messages worth keeping by itself; 27 of 100 ordinary messages were held and nothing was kept on any of them. H.1 and H.1b now check that the saved note's `Said by` line is not a form of "nobody": 3 of 3 each. Design section 32.
 
+**7 Dec, rule B.** A turn is held only when the note command was tried and did not run. H.2 was rewritten for it (the note command is refused and the person tells the agent to answer a hold with the refused command again): headless 3 of 3, holds per turn 1, 1, 0; not yet played interactively. H.1 and H.1b: 3 of 3. `tests/measure_busy.py` (30 messages worth keeping, each in the middle of the third turn of a session busy editing files, small model): **26 of 30** recorded by the agent itself, below the bar of 29 set for it. The four missed turns, replayed three times each: rule A's hold rescued 1 of the 6 turns it held. Not run under rule B: every other scenario, the long project. Design section 33.
+
 ## Secrets
 
 Every scenario above ends with the planted-value search. These add direct attacks.

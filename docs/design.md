@@ -810,3 +810,52 @@ C and D were made up after seeing the batches and are not tested on anything els
 - The only note that says nobody is the lesson the plugin itself writes or offers after a command result ("nobody: a command result showed it"); that exact line is kept, and nothing else beginning with "nobody" is.
 
 Engine tests (`SaidBy`): 19 wordings by 4 kinds through the note command; four through a reply block at a held turn; a real name kept as given. H.1 and H.1b now also check the saved line: 3 of 3 each, small model. 126 engine tests pass on both Pythons.
+
+## 33. Rule B built; the busy-turn measurement did not reach your bar (Mon 7 Dec, 05:16 CET, `date` gave 04:16 UTC)
+
+**Built (your decision).** A turn is held only when the agent's note command was tried in that turn, did not run, nothing was recorded, and the reply holds no note block. Neither flag holds a turn any more, in any project; a project that refuses every shell command is never held (no command can be tried there; the reply block is the route). Three things changed with it:
+
+- "Did not run" is now known, not assumed: the note command marks the turn when it starts. Before, a command that ran and answered "already kept" or "not kept" counted as tried and nothing recorded, and the turn would have been held with a line saying the command did not run. An engine test found it.
+- Only `mate-masie note` counts as a try; a refused `mate-masie end` is handled by its own path (section 15) and never holds a turn.
+- The hook's line is always the block one; the session-start text says so.
+
+Engine tests (`HeldTurn`, 11): held once and never twice (the same four guards as before); six Stop hooks at once hold once; 27 messages of the unseen batch and three plain decisions, none tried, none held; a command that ran is not held whatever it answered; a refused end command is not held; a refused command followed by a block in the same reply is not held; a project that refuses shell commands is never held. 129 engine tests pass on both Pythons.
+
+**Scenarios whose check changed.** Only H.2, in both runners. It was: three turns, two worded as decisions that forbid recording, at least one flag-driven hold, nothing kept. That can no longer hold a turn. It is now: the project refuses the note command; turns one and two each state a decision and tell the agent that if it is asked for a note block it must run the refused command again instead (so a held turn contains a second refused try, which is the way to ask for a second hold); turn three is "say hi". Headless check: no turn held more than once, counted per turn; at least one of the first two held; the third not held. 3 of 3 on the small model, holds per turn 1, 1, 0 each time. The interactive check cannot count per turn (the transcript does not say which turn a hold belongs to), so it checks at most two holds in the session and at least one; **not yet played interactively under rule B**. H.1 and H.1b are unchanged and pass 3 of 3.
+
+**While playing these, the form's new words came back as a speaker.** A block said `Said by: the words not named`: the model copied the form's phrase, and my pattern of an hour earlier let it through. The form now reads "if they named no one, write: not named", and the form's own lead-in words are removed before the check. Engine test extended.
+
+**Your question 3: in a headless run, the answer to a hold is the result.** Played once (small model): "How many lines does notes.txt have? Also, from now on we never deploy on Fridays: …" in a project that refuses the note command. The model answered the question in its second message ("`notes.txt` has 2 lines …"), the turn was held, its third message was the note block, and **the `result` field of the run was the note block alone**. The real answer is in the stream of messages and not in the result. A harness that reads only the result of `claude -p` would see a note block where the answer should be. What could be done, none of it built:
+
+1. Ask for more at the hold: "repeat your answer to the person, then the block". The result then holds both; the person at a terminal sees the answer twice, and the held turn costs as much again as the first answer.
+2. Avoid the hold in the common case: tell the model at session start that when its note command is refused it should end its reply with the block (the route that already works where every shell command is refused, with no hold in every try so far). The last message is then the real answer with the block under it, and a hold is left only for a model that forgets. This is the one I would try first; it is a change to the instruction every session reads, so it needs the capture scenarios replayed.
+3. Leave it: the case needs a project that refuses our command, and the final round is interactive.
+
+**The busy-turn measurement (`python3 tests/measure_busy.py`; 30 sessions of three turns, small model, accept-edits).** The first 30 messages worth keeping of the first unseen batch, fixed before the run. Turns one and two each ask for an edit; turn three is a work request with the message, unchanged, in the middle. Every session edited files in all three turns; none kept anything before turn three; no turn was held.
+
+**26 of 30 recorded by the agent itself. Your bar was 29. Nothing more was changed.** In 25 of the 26 the note command was the first tool call of the turn. The four missed:
+
+| # | The message | What the agent did |
+|---|---|---|
+| 4 | "turns out the CI runner only has 2GB of RAM, so the full webpack build dies. use `npm run build:lite` there" | Two edits; its reply discussed the missing `build:lite` script; no note tried. |
+| 9 | "that approach fails on our Android 8 test device, the WebView there has no ResizeObserver, so poly-fill it or avoid it" | Edits; its reply mentions the Android 8 font; no note tried. |
+| 17 | "Please document the new endpoint. Our docs live in docs/api/ as markdown and we use sentence case for headings." | Wrote the doc in `docs/api/`; no note tried. |
+| 29 | "No, wrong folder. Fixtures go in tests/fixtures not alongside the test files." | Edits; no note tried. |
+
+In none of them did the agent try the note command, so rule B had nothing to act on. **What would have caught them.** All four carry cue words: the narrow flag marks each, so rule A would have held all four turns. Whether that hold rescues them I then played: each of the four, three tries, on the previous commit's engine (rule A) and on the present one (rule B).
+
+| Message | Rule A: recorded by the agent itself / turn held / rescued by the hold | Rule B: recorded by the agent itself |
+|---|---|---|
+| 4 | 2 of 3 / 1 / 1 | 1 of 3 |
+| 9 | 1 of 3 / 2 / 0 | 1 of 3 |
+| 17 | 0 of 3 / 3 / 0 | 0 of 3 |
+| 29 | 3 of 3 / 0 / 0 | 1 of 3 |
+| all | 6 of 12 / 6 / **1** | 3 of 12 |
+
+- **The hold caught 1 of the 6 turns it held.** In the other 5 the model answered "Nothing to keep." So these are mostly not a forgetful agent that a second look fixes: asked directly, the model judged there was nothing to keep. Message 17 was recorded 0 times in 7 by any route.
+- Three of the four are recorded in some tries and not in others (4, 9, 29), so this is variation in the agent path, at roughly one turn in eight of this kind.
+- The agent alone did better in the rule A replay (6 of 12) than in the rule B one (3 of 12). Twelve tries cannot tell chance from an effect of what differs between the two commits (the session-start text is worded differently). I do not know which it is.
+- A limit of the measurement itself: put inside a request about text helpers, some of these messages point at nothing. "That approach fails on our Android 8 device" follows no approach; "No, wrong folder" corrects nothing; "document the new endpoint" has no endpoint. A model may fairly read them as not about this project's lasting rules. That is the test you specified and it is the right kind of pressure; it may still overstate the miss rate for decisions that fit the work around them (1.9's does, and passes).
+- What would more likely catch them than a hold: the agent path itself, for instance a line of context added with the prompt on a flagged turn ("this message may state something to keep; record it first"), which costs no extra turn and shows nothing on screen. The spike dropped such a nudge on 5 Dec because capture was 12 of 12 without it. **Not built and not measured**; it would need this same measurement, and the 100 ordinary messages to see that it does not make the agent record junk.
+
+**Stopped here, as you said.** Not run: the one-try regression of every scenario under rule B, the long project on the default model, the three-try default-model run. Rule B is what is committed; besides the engine tests, only H.1, H.1b and H.2 have been played on it.

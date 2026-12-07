@@ -41,6 +41,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 04:29 CET (`date` gave 03:29 UTC).** Your token run of the held turn is read: the decision was kept under a token-only login in all three cases (design section 32). The token work is finished. Measured on 200 messages: as built, 27 of 100 ordinary turns are held and no hold rescued anything; waiting for your choice of rule (A to D in section 32; I recommend B). `Said by` can no longer be a form of "nobody" for a person's rule. Open: that choice; a three-try default-model run of everything; the README's install line; the video.
 
+**Mon 7 Dec, 05:16 CET (`date` gave 04:16 UTC).** Rule B is built and committed (design section 33). The busy-turn measurement gave 26 of 30, under your bar of 29, so I stopped: nothing else changed, and the regression, the long project and the three-try default-model run are not started. Waiting for you: what to do about the four missed turns, and about a headless result being the note block after a hold.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.
