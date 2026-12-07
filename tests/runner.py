@@ -253,10 +253,18 @@ def redact(text, planted):
     return text
 
 
+try:
+    import getpass
+    LOGIN = getpass.getuser()
+except Exception:                                    # no login name to be had: nothing to replace
+    LOGIN = ""
+
+
 def clean(text, planted):
     """Text that may be stored in this repo: no planted value, no home folder, no temp path."""
     text = redact(str(text), planted)
     text = text.replace(os.path.expanduser("~"), "~")
+    text = text.replace(LOGIN, "user") if len(LOGIN) > 3 else text      # `ls -l` output names the machine's login
     return re.sub(r"/(?:private/)?var/folders/\S*?/T/", "/tmp/", text)
 
 
