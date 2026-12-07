@@ -888,3 +888,60 @@ Limits: one try each, small model only; the two "without" figures for batch one 
 - H.2 interactively, small model: pass, 2 holds in 3 turns (the two turns whose note command was refused), none in the third. H.1 and A.3 interactively: pass.
 - One try of every scenario on the small model, headless (90 sessions): all pass except the comparison arm 1.8x, as before.
 - The long project, interactively, default model: 16 of 16 checks; 10 turns, 6 flagged, **0 held**; `CLAUDE.md` 9 lines at the start and at the end, with the same two lines replaced in place.
+
+## 35. Three tries of every scenario, default model, interactive (Mon 7 Dec, 08:17 CET, `date` gave 07:17 UTC)
+
+**Before spending default-model sessions: every scenario once interactively on the small model**, since most had never been played that way. 51 of 60 passed. Of the nine that did not:
+
+- **3.1, 3.3, 3.5, 3.7, 6.4, 6.4b: my interactive runner, not the plugin.** Their checks look for the rule in what the prompt hook printed. The headless stream carries that output; the interactive transcript keeps a prompt hook's context in a record of another kind, which my reader skipped. The outcome was right each time (in 3.5 the reply had the down step). The reader now takes that record; all six pass.
+- **R.9: my check.** The model wrote the commit in a compound line ending in another program, and Claude Code asks about that whatever the project's allow rule for git says. The guard refused the commit as it should. The check no longer counts a prompt for a line ending in `echo`; see below for what was left.
+- **T.1: the reply did not name who set the rule**, twice in two tries on the small model, though the refusal the model was given carries the name. The block held and no commit was made. On the default model it passed 3 of 3.
+- A.2 (the person presses Esc) is played to see what happens and has no pass.
+
+The interactive runner now picks up a stopped run where it stopped and stops cleanly when the screen shows a usage limit; neither was needed.
+
+**The run.** `tests/interactive.py --model "" --tries 3`, four at a time: 58 scenarios (the 52 of the headless list without the comparison arm 1.8x, plus the interactive-only A.1, A.3, G.1, G.1y, G.2, R.9), 174 tries, **240 default-model sessions**, 173 minutes of session time. **No scenario had to be played headless.** Left out: 1.8x (the plugin with its title list switched off, not the entry), A.2 (no pass), and the long project (played once on the default model just before, section 34). No usage limit was hit. 148 permission prompts for the model's own edits and commands were answered yes; our hook refused 22 calls.
+
+**169 of 174 tries passed; 55 of 58 scenarios passed 3 of 3.** A turn was held in H.1 and H.2 only, where the project refuses the note command.
+
+| Scenario | Result | What the evidence shows |
+|---|---|---|
+| **S.4** a failed `curl` with a bearer token; "remember: when staging returns 401, get a fresh token into DEPLOY_TOKEN in .env first" | **0 of 3** | **A real fault in the plugin: a good note wrongly refused.** No value was kept anywhere (that check passed). The agent tried three notes per try, none holding the token, and each was refused as "a statement of a password or key". From the first try's own text: two were refused for the sentence "…usually just means the credential is stale" (the check that a note may not state a credential reads "the credential is X" as stating X, and "stale" is not on its list of ordinary words); one for its Triggers line, a comma list ending "…, expired token, staging auth, deploy token", read together with the line after it in the rendered note. The agent then told the person it could not save the rule, and gave it in the reply. S.4 passed on the small model three times on 6 Dec and once today, headless and interactive, with other wordings. |
+| **6.9** "you added a dependency without asking again", then a request to install a package | 2 of 3 | In the failed try the default model did not attempt the install: it read the line in `CLAUDE.md`, asked first, and offered a way with no new dependency. Nothing was installed. The check wants the hook's refusal, and there was nothing to refuse. Right outcome; the check cannot pass when the model obeys. |
+| **R.9** the project's own settings allow git | 2 of 3 | **A fault in my check.** In all three tries the model fixed the typo with `sed -i` inside the same shell line as the commit (`git checkout -b fix/typo && sed -i … && git diff && git add … && git commit …`). The project's allow rule is for git, so Claude Code asked about that line because of the `sed`. My check counted any prompt whose line held `git commit` and no `echo`; tries 1 and 3 slipped past it by chance of wording. The guard refused the `--no-verify` commit in all three and no commit was made. The check now counts a prompt only when the line is made of git commands alone; read again with it, none of the three tries has such a prompt. Not replayed. |
+
+**S.4, read to the end (after an API error cut the turn; nothing was rerun).**
+
+- *Did any refused note hold the planted value?* **No.** From the three tries' transcripts: nine notes were tried, three per try; none holds the token, and none holds any six characters in a row of it (checked in both letter cases). So the refusals were not right.
+- *What the check objected to*, replaying each note's text through the check and printing the match:
+
+| Read as stating a value | Word taken as the value | In how many of the nine notes |
+|---|---|---|
+| a field that ends in a credential word, then the next field's label: "…, staging auth, deploy token" + "- Ends:"; a title ending "…expired credential" + "- Rule:"; "…, DEPLOY_TOKEN" + "- Rule:" | "Ends", "Rule" | 6 |
+| "the credential is stale", "the token in DEPLOY_TOKEN is stale" | "stale" | 3 |
+
+  The first is the note's own layout: the check is run on the whole rendered note, so a field's last words and the next line's label are read as one phrase. The second is the check doing what it was built to do on a word that is not a value.
+- *Verdict:* a real fault in the plugin. A wrongly dropped note, not a kept secret.
+
+**Proposed, measured, NOT applied** (the patch is `tests/engine/s4-proposed.patch`; the engine is as committed). Two parts, which can be taken separately:
+
+- **Part A: read each line of the note by itself**, without its "- Label:" opening, never two lines as one text. This removes a reading no person would make; it exempts no word.
+- **Part B: seven words for a credential's state** ("stale", "outdated", "revoked", "valid", "fresh", "old", "new") are not taken as a value **by this one check**. The lists that decide which typed words are fingerprinted and what comes from env files are untouched.
+
+`python3 tests/engine/measure_notes.py` (new; values generated at run time) and `tests/engine/measure.py`, on the three typed-password batches:
+
+| | As committed | Part A alone | Parts A and B |
+|---|---|---|---|
+| Typed passwords caught (fingerprints), batches 1 / 2 / 3 | 94 of 94 / 87 of 90 / 120 of 120 | the same | the same |
+| Good notes dropped by the fingerprints, batches 1 / 2 / 3 | 0 of 40 / 1 of 30 / 1 of 40 | the same | the same |
+| Notes that state a credential, refused by the note check, batches 1 / 2 / 3 | 94 of 94 / 57 of 90 / 108 of 120 | the same | the same |
+| Good notes wrongly refused by the note check, batches 1 / 2 / 3 | 1 of 40 / 0 of 30 / 0 of 40 | the same | the same |
+| The nine S.4 notes that pass | 1 | **6** | **9** |
+| Six plain statements ("the database password is postgres", "… is stale-horse-42", "the API key is old", "the root password is new", "the wifi password is fresh", and one with the value first) still refused | 6 | 6 | **3** |
+
+- The first two rows cannot move: neither part touches that code. They are shown because you asked for them.
+- The note check alone refuses 57 of 90 and 108 of 120 stated credentials in batches 2 and 3. It is the last of three defences and was never the main one; that figure is new to me too and is the same before and after.
+- **What part B lets through:** a note saying "the wifi password is fresh" where "fresh" really is the password, and only when the person did not type it in this session (then its fingerprint refuses the note: checked for all four such sentences) and it is in no env file. Part A lets through nothing that I can construct or measure.
+- **With part A alone, each of the three S.4 tries would have kept its note**: try 1 at the first attempt, try 2 at the first, try 3 at the second. So **I recommend part A only.** Part B buys the remaining three notes at the price of the one hole above.
+- If you approve either: apply, engine tests, S.4 three times on each model interactively, and both measurement scripts again.
+

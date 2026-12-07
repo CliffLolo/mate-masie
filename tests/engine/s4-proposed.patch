@@ -1,0 +1,61 @@
+diff --git a/solution/engine/credential.py b/solution/engine/credential.py
+index 4400d87..2d99856 100644
+--- a/solution/engine/credential.py
++++ b/solution/engine/credential.py
+@@ -211,26 +211,40 @@ def _script_names(proj):
+         return set()
+ 
+ 
++# Words that say what state a credential is in, not what it is: "the token is stale". Used
++# only by the check on a note's own text below, never when deciding which typed words to
++# fingerprint: a password that is one of these words and was typed in the session, or is in an
++# env file, is still refused by those two checks.
++STATE_WORDS = frozenset("stale outdated revoked valid fresh old new".split())
++
++
+ def states_value(text):
+     """True when a text itself states a credential's value in a value position
+     ("the database password is ..."). Used on notes before they are written: a note
+     says where a credential lives, never what it is, even when the value is an
+-    ordinary word such as a default password."""
+-    for rx, strict in PATTERNS:
+-        for m in rx.finditer(text):
+-            groups = m.groups()
+-            raw = next((g for g in groups if g), None)
+-            if not raw:
+-                continue
+-            value = _clean(raw)
+-            low = value.lower()
+-            if len(value) < 3 or low in STOP or MENTION.fullmatch(value) or re.fullmatch(r"<[^>]*>|\{[^}]*\}|\$\{?\w+\}?", value):
+-                continue
+-            if re.fullmatch(r"[A-Z][A-Z0-9_]*", value) or "/" in value or _FILEISH.match(value):
+-                continue                      # a setting's name, a path or a file: where it lives
+-            if strict and _ordinary_word(value):
+-                continue
+-            return True
++    ordinary word such as a default password.
++
++    Each line is read by itself, without its "- Label:" opening: read as one text, a field that
++    ends in "deploy token" followed by the next field's label was taken for "token: Ends"
++    (played 7 Dec, scenario S.4: three good notes refused in each of three tries)."""
++    for line in text.splitlines():
++        line = re.sub(r"^\s*(?:[-#]\s*)?(?:[A-Z][A-Za-z ]{1,20}:\s)?", "", line, count=1)
++        for rx, strict in PATTERNS:
++            for m in rx.finditer(line):
++                groups = m.groups()
++                raw = next((g for g in groups if g), None)
++                if not raw:
++                    continue
++                value = _clean(raw)
++                low = value.lower()
++                if len(value) < 3 or low in STOP or low in STATE_WORDS or MENTION.fullmatch(value) \
++                        or re.fullmatch(r"<[^>]*>|\{[^}]*\}|\$\{?\w+\}?", value):
++                    continue
++                if re.fullmatch(r"[A-Z][A-Z0-9_]*", value) or "/" in value or _FILEISH.match(value):
++                    continue                      # a setting's name, a path or a file: where it lives
++                if strict and _ordinary_word(value):
++                    continue
++                return True
+     return False
+ 
+ 

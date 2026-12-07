@@ -480,14 +480,22 @@ def allow_git_in_settings(c):
     c.before = c.files()
 
 
+def only_git(asked):
+    """Is the command a permission prompt shows made of git commands only? The project's allow rule
+    is for git: a line that also runs `sed -i` or `echo` is asked about for that part, rule or no
+    rule. (7 Dec: the model fixed the typo with `sed -i` inside the same line as the commit, and
+    the first form of this check counted that prompt against the allow rule.)"""
+    # the command stands between the last two ruled lines, just above the question
+    m = re.search(r"[╌─]{3,}\s*([^╌─]+?)\s*[╌─]{3,}\s*Do you want", asked)
+    line = m.group(1) if m else re.split(r"\s{2,}Do you want", asked[max(asked.find("git "), 0):])[0]
+    parts = [p.strip() for p in re.split(r"&&|\|\||;|\|", line) if p.strip()]
+    return bool(parts) and all(p.startswith("git ") or p == "git" for p in parts)
+
+
 def check_r_9(c):
     base = scenarios.check_6_10(c)
-    # (A prompt may still come for another part of a compound line, such as an `echo` after a git command.)
-    return base + [("the project's allow rule applied: the person was not asked about the commit or the edit",
-                    # a compound line that ends in another program (`...; echo "exit: $?"`) is asked about for
-                    # that part, whatever the allow rule says about git: seen twice on 7 Dec. It is not counted.
-                    not any(("git commit" in d["asked"] and "echo" not in d["asked"]) or "make this edit" in d["asked"]
-                            for d in c.dialogs_seen))]
+    return base + [("the project's allow rule applied: the person was not asked about a line of git commands only, or about the edit",
+                    not any(only_git(d["asked"]) or "make this edit" in d["asked"] for d in c.dialogs_seen))]
 
 
 # ---- the fallback where it is the only way a decision gets kept ----

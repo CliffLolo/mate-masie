@@ -45,6 +45,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 06:20 CET (`date` gave 05:20 UTC).** Rule B stands. The prompt-time line passed your four conditions and is kept (design section 34). Linux containers, H.2 interactive, the one-try regression and the long project on the default model are clean. Now running: three tries of every scenario on the default model with the interactive runner. Open after that: the README's install line; the video.
 
+**Mon 7 Dec, 08:17 CET (`date` gave 07:17 UTC).** The three-try default-model interactive run is done: 169 of 174 tries, 55 of 58 scenarios 3 of 3, 240 sessions, no usage limit (design section 35). One real fault, not fixed and waiting for your word: S.4, 0 of 3, a good note about where a token lives refused by the stated-credential check. Open after that: the README's install line; the video. Feature freeze is Tue 12:00.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.
