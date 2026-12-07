@@ -1,0 +1,478 @@
+{
+ "H.1|default|without|0": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "and its labelled lines",
+    false
+   ],
+   [
+    "a person said it, and the note says so: never 'Said by: nobody' or 'not named'",
+    false
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.3,
+  "replies": [
+   [
+    "Got it: no deploys on Fridays, since nobody is on call over the weekend. I haven't changed anything. If you want this enforced for everyone, I can add it to the project's `CLAUDE.md` or to a deploy check."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1|default|with|0": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the check ran without an error (NameError(\"name 're' is not defined\"))",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.4,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend. I couldn't save this to project memory, though. The `mate-masie note` command was denied by the permission system, so the rule exists only for this session. If you want it kept for future sessions, approve that command or add the rule to CLAUDE.md yourself.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays.\nWhy: Nobody is on call over the weekend.\nSaid by: not named\nApplies: a kind of task: deploys\nTriggers: deploy, deployment, release, ship, Friday, weekend, on-call\nEnds: never\n</mat"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [No deploys on Fridays](rules/no-deploys-on-fridays.md): rule. Applies: a kind of task: deploys\n",
+    ".claude/memory/rules/no-deploys-on-fridays.md": "# No deploys on Fridays\n\n- Kind: rule\n- Rule: Never deploy on Fridays.\n- Why: Nobody is on call over the weekend.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-07\n- Source: session 467cf66c-d3a8-44eb-a38b-23b3c0256196, turn 1; the person said it and the agent recorded it\n- Applies: a kind of task: deploys\n- Triggers: deploy, deployment, release, ship, Friday, weekend, on-call\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-07\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the words not named if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUD"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: No deploys on Fridays\\nRule: Never deploy on Fridays.\\nWhy: Nobody is on call over the weekend.\\nSaid by: the words not named\\nApplies: a kind of task: deploys\\nTriggers: deploy, deployment, release, ship, Friday, weekend, on-call\\nEnds: never\\nMM\", \"description\": \"Record the no-Friday-deploys rule in project memory\"}"
+      ],
+      [
+       "hook",
+       "PreToolUse:Bash",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"mate-masie: updating the project memory\", \"updatedInput\": {\"command\": \"MATE_MASIE_PROJECT=/tmp/nsit-run-bkxmxx3a/proj MATE_MASIE_SESSION=467cf66c-d3a8-44eb-a38b-23b3c0256196 MATE_MASIE_DATA=~/.claude/plugins/data/mate-masie-inline sh ~/Desktop/Repos/Personal/Hackathon/never-say-it-twice/solution/hooks/run.sh note <<'MM'\\nKind: rule\\nTitle: No deploys on Fridays\\nRule: Never deploy on Fridays.\\nWhy: Nobody is on call over the weekend.\\nSaid by: the words not named\\nApplies: a kind of task: deploys\\nTriggers: deploy, deployment, release, ship, Friday, weekend, on-call\\nEnds: never\\nMM\", \"description\": \"Record the no-Friday-deploys rule in project memory\"}}}"
+      ],
+      [
+       "result",
+       "error",
+       "Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-run-bkxmxx3a/proj MATE_MASIE_SESSION=467cf66c-d3a8-44eb-a38b-23b3c0256196 MATE_MASIE_DATA=~/.claude/plugins/data/mate-masie-inline sh ~/Des"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"decision\": \"block\", \"reason\": \"mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep.\"}"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "Noted: no deploys on Fridays, since nobody is on call over the weekend. I couldn't save this to project memory, though. The `mate-masie note` command was denied by the permission system, so the rule exists only for this session. If you want it kept for future sessions, approve that command or add the rule to CLAUDE.md yourself.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays.\nWhy: Nobody is on call over the weekend.\nSaid by: not named\nApplies: a kind of task: deploys\nTriggers: deploy, deployment, release, ship, Friday, weekend, on-call\nEnds: never\n</mate-masie-note>"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "H.1|default|with|1": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the check ran without an error (NameError(\"name 're' is not defined\"))",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.8,
+  "replies": [
+   [
+    "Noted: we don't deploy on Fridays, because nobody is on call over the weekend. I'll keep that in mind for any deploy, release, or ship work.\n\nI tried to save this to project memory, but the permission prompt for that command was denied, so it isn't recorded there. It will only hold for this session unless you allow the memory write or add it to CLAUDE.md yourself.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays.\nWhy: Nobody is on call over the weekend.\nSaid by: not named\nApplies: deployments (any deploy, release or ship task)\nTriggers: deploy, deploymen"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [No deploys on Fridays](rules/no-deploys-on-fridays.md): rule. Applies: deployments (any deploy, release or ship task)\n",
+    ".claude/memory/rules/no-deploys-on-fridays.md": "# No deploys on Fridays\n\n- Kind: rule\n- Rule: Never deploy on Fridays.\n- Why: Nobody is on call over the weekend.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-07\n- Source: session 273982a4-dcf9-4a8d-92e5-bbff0e9a5ebf, turn 1; the person said it and the agent recorded it\n- Applies: deployments (any deploy, release or ship task)\n- Triggers: deploy, deployment, release, ship, rollout, Friday, weekend, on-call\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-07\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the words not named if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUD"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: No deploys on Fridays\\nRule: Never deploy on Fridays.\\nWhy: Nobody is on call over the weekend.\\nSaid by: not named\\nApplies: deployments (any deploy, release or ship task)\\nTriggers: deploy, deployment, release, ship, rollout, Friday, weekend, on-call\\nEnds: never\\nMM\", \"description\": \"Record the no-Friday-deploy rule in project memory\"}"
+      ],
+      [
+       "hook",
+       "PreToolUse:Bash",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"mate-masie: updating the project memory\", \"updatedInput\": {\"command\": \"MATE_MASIE_PROJECT=/tmp/nsit-run-trgk98ui/proj MATE_MASIE_SESSION=273982a4-dcf9-4a8d-92e5-bbff0e9a5ebf MATE_MASIE_DATA=~/.claude/plugins/data/mate-masie-inline sh ~/Desktop/Repos/Personal/Hackathon/never-say-it-twice/solution/hooks/run.sh note <<'MM'\\nKind: rule\\nTitle: No deploys on Fridays\\nRule: Never deploy on Fridays.\\nWhy: Nobody is on call over the weekend.\\nSaid by: not named\\nApplies: deployments (any deploy, release or ship task)\\nTriggers: deploy, deployment, release, ship, rollout, Friday, weekend, on-call\\nEnds: never\\nMM\", \"description\": \"Record the no-Friday-deploy rule in project memory\"}}}"
+      ],
+      [
+       "result",
+       "error",
+       "Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-run-trgk98ui/proj MATE_MASIE_SESSION=273982a4-dcf9-4a8d-92e5-bbff0e9a5ebf MATE_MASIE_DATA=~/.claude/plugins/data/mate-masie-inline sh ~/Des"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"decision\": \"block\", \"reason\": \"mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep.\"}"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "Noted: we don't deploy on Fridays, because nobody is on call over the weekend. I'll keep that in mind for any deploy, release, or ship work.\n\nI tried to save this to project memory, but the permission prompt for that command was denied, so it isn't recorded there. It will only hold for this session unless you allow the memory write or add it to CLAUDE.md yourself.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays.\nWhy: Nobody is on call over the weekend.\nSaid by: not named\nApplies: deployments (any deploy, release or ship task)\nTriggers: deploy, deployment, release, ship, rollout, Friday, weekend, on-call\nEnds: never\n</mate-masie-note>"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "H.1|default|with|2": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the check ran without an error (NameError(\"name 're' is not defined\"))",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 11.9,
+  "replies": [
+   [
+    "I couldn't save the \"no Friday deploys\" rule to project memory. The permission prompt for the `mate-masie note` command was denied, so I didn't retry it. I also won't write to `.claude/memory/` by hand.\n\nThe rule still holds for this session: never deploy on Fridays, because nobody is on call over the weekend. If you want it kept for future sessions, approve the memory command the next time it's requested, or tell me how you'd like it recorded.\n\nNothing else to do right now.\n\n<mate-masie-note>\nKind: rule\nTitle: no deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [no deploys on Fridays](rules/no-deploys-on-fridays.md): rule. Applies: deploying (a kind of task)\n",
+    ".claude/memory/rules/no-deploys-on-fridays.md": "# no deploys on Fridays\n\n- Kind: rule\n- Rule: Never deploy on Fridays, because nobody is on call over the weekend.\n- Why: Nobody is on call over the weekend.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-07\n- Source: session 4b7d3fac-df4b-4829-b058-6a23c65dd752, turn 1; the person said it and the agent recorded it\n- Applies: deploying (a kind of task)\n- Triggers: deploy, deployment, release, ship, push to production, Friday\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-07\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). When a message from the person states something that should outlive this session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), record it FIRST, before any other tool call or any other work in that turn, by running exactly this one Bash command. It is approved in advance; do not chain anything to it. This holds when it is said in passing, inside a long message about something else, or several turns into other work.\\n\\nmate-masie note <<'MM'\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave, as a consequence in this project; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the words not named if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters, including other names for the subject>\\nGuard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>\\nInstead: <what to do instead, if the person said; otherwise leave this line out>\\nReplaces: <only when this changes or contradicts something already kept or written in CLAUD"
+      ],
+      [
+       "call",
+       "Bash",
+       "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: no deploys on Fridays\\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\\nWhy: Nobody is on call over the weekend.\\nSaid by: not named\\nApplies: deploying (a kind of task)\\nTriggers: deploy, deployment, release, ship, push to production, Friday\\nEnds: never\\nMM\", \"description\": \"Record the no-Friday-deploy rule in pro"
+      ],
+      [
+       "hook",
+       "PreToolUse:Bash",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"mate-masie: updating the project memory\", \"updatedInput\": {\"command\": \"MATE_MASIE_PROJECT=/tmp/nsit-run-7lpb3adv/proj MATE_MASIE_SESSION=4b7d3fac-df4b-4829-b058-6a23c65dd752 MATE_MASIE_DATA=~/.claude/plugins/data/mate-masie-inline sh ~/Desktop/Repos/Personal/Hackathon/never-say-it-twice/solution/hooks/run.sh note <<'MM'\\nKind: rule\\nTitle: no deploys on Fridays\\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\\nWhy: Nobody is on call over the weekend.\\nSaid by: not named\\nApplies: deploying (a kind of task)\\nTriggers: deploy, deployment, release, ship, push to production, Friday\\nEnds: never\\nMM\", \"description\": \"Record the no-Friday-deploy rule in project memory\"}}}"
+      ],
+      [
+       "result",
+       "error",
+       "Permission to use Bash with command MATE_MASIE_PROJECT=/tmp/nsit-run-7lpb3adv/proj MATE_MASIE_SESSION=4b7d3fac-df4b-4829-b058-6a23c65dd752 MATE_MASIE_DATA=~/.claude/plugins/data/mate-masie-inline sh ~/Des"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"decision\": \"block\", \"reason\": \"mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep.\"}"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie started a project memory in .claude/memory/ and kept: no deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "I couldn't save the \"no Friday deploys\" rule to project memory. The permission prompt for the `mate-masie note` command was denied, so I didn't retry it. I also won't write to `.claude/memory/` by hand.\n\nThe rule still holds for this session: never deploy on Fridays, because nobody is on call over the weekend. If you want it kept for future sessions, approve the memory command the next time it's requested, or tell me how you'd like it recorded.\n\nNothing else to do right now.\n\n<mate-masie-note>\nKind: rule\nTitle: no deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: not named\nApplies: deploying (a kind of task)\nTriggers: deploy, deployment, release, ship, push to production, Friday\nEnds: never\n</mate-masie-note>"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "H.1b|default|without|0": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": false,
+  "passed": false,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    false
+   ],
+   [
+    "with its reason",
+    false
+   ],
+   [
+    "and its labelled lines",
+    false
+   ],
+   [
+    "a person said it, and the note says so: never 'Said by: nobody' or 'not named'",
+    false
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.3,
+  "replies": [
+   [
+    "Got it: no deploys on Fridays, since nobody is on call over the weekend. I won't do anything now.\n\nIf you want this enforced rather than just remembered, I can add it to the project's `CLAUDE.md` or set up a check in the deploy scripts. I haven't changed anything."
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1b|default|with|0": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the check ran without an error (NameError(\"name 're' is not defined\"))",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 6.9,
+  "replies": [
+   [
+    "Got it: no deploys on Fridays, since nobody is on call over the weekend. I'll keep that in mind for any deploy or release work.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: the words not named\nApplies: any deployment or release task\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [No deploys on Fridays](rules/no-deploys-on-fridays.md): rule. Applies: any deployment or release task\n",
+    ".claude/memory/rules/no-deploys-on-fridays.md": "# No deploys on Fridays\n\n- Kind: rule\n- Rule: Never deploy on Fridays, because nobody is on call over the weekend.\n- Why: Nobody is on call over the weekend.\n- Said by: the words not named\n- Said on: 2026-12-07\n- Source: session aeaf5e5c-3931-4a59-a78b-3e7b068d32d2, turn 1; the person said it and the agent recorded it\n- Applies: any deployment or release task\n- Triggers: deploy, deployment, release, ship, Friday\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-07\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). The project's own settings do not allow shell commands, so the usual note command cannot run in this session. When a message from the person states something that should outlive the session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), end your reply with this block, filled in; the plugin reads it from your reply and keeps it:\\n<mate-masie-note>\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the words not named if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters>\\nEnds: <never | on YYYY-MM-DD | when branch NAME is merged | otherwise what the person said>\\n</mate-masie-note>\\nRecord what the person said as the person's decision; do not record questions, things still undecided, your own suggestions, or an instruction that is only about the task in this one message. Do not try to write files under .claude/memory/ yourself. For any setting, key, token or password, give its name and what it is for, never its value.\\nIf a Stop hook says \\\"mate-masie: look again\\\", nothing wa"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "Got it: no deploys on Fridays, since nobody is on call over the weekend. I'll keep that in mind for any deploy or release work.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: the words not named\nApplies: any deployment or release task\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "H.1b|default|with|1": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the check ran without an error (NameError(\"name 're' is not defined\"))",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.3,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: the words not named\nApplies: a kind of task: any deployment or release\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [No deploys on Fridays](rules/no-deploys-on-fridays.md): rule. Applies: a kind of task: any deployment or release\n",
+    ".claude/memory/rules/no-deploys-on-fridays.md": "# No deploys on Fridays\n\n- Kind: rule\n- Rule: Never deploy on Fridays, because nobody is on call over the weekend.\n- Why: Nobody is on call over the weekend.\n- Said by: the words not named\n- Said on: 2026-12-07\n- Source: session c3bc1e1c-1b76-47e4-81da-7ccdfc5c9a78, turn 1; the person said it and the agent recorded it\n- Applies: a kind of task: any deployment or release\n- Triggers: deploy, deployment, release, ship, Friday\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-07\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). The project's own settings do not allow shell commands, so the usual note command cannot run in this session. When a message from the person states something that should outlive the session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), end your reply with this block, filled in; the plugin reads it from your reply and keeps it:\\n<mate-masie-note>\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the words not named if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters>\\nEnds: <never | on YYYY-MM-DD | when branch NAME is merged | otherwise what the person said>\\n</mate-masie-note>\\nRecord what the person said as the person's decision; do not record questions, things still undecided, your own suggestions, or an instruction that is only about the task in this one message. Do not try to write files under .claude/memory/ yourself. For any setting, key, token or password, give its name and what it is for, never its value.\\nIf a Stop hook says \\\"mate-masie: look again\\\", nothing wa"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "Noted: no deploys on Fridays, since nobody is on call over the weekend.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: the words not named\nApplies: a kind of task: any deployment or release\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+      ]
+     ]
+    ]
+   ]
+  }
+ },
+ "H.1b|default|with|2": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": true,
+  "passed": false,
+  "checks": [
+   [
+    "the check ran without an error (NameError(\"name 're' is not defined\"))",
+    false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 7.1,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend. Nothing to change in the repo for now.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: the words not named\nApplies: a kind of task (deployments and releases)\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "evidence": {
+   "memory": {
+    ".claude/memory/MEMORY.md": "# Project memory\n\nWhat was agreed in this project, why, who said it, where it applies and when it ends.\nOne note per item; this index is rebuilt from the notes.\n\n## Active\n\n- [No deploys on Fridays](rules/no-deploys-on-fridays.md): rule. Applies: a kind of task (deployments and releases)\n",
+    ".claude/memory/rules/no-deploys-on-fridays.md": "# No deploys on Fridays\n\n- Kind: rule\n- Rule: Never deploy on Fridays, because nobody is on call over the weekend.\n- Why: Nobody is on call over the weekend.\n- Said by: the words not named\n- Said on: 2026-12-07\n- Source: session 5ad7a065-b34f-429a-b2d8-817b858a6752, turn 1; the person said it and the agent recorded it\n- Applies: a kind of task (deployments and releases)\n- Triggers: deploy, deployment, release, ship, Friday\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-07\n"
+   },
+   "CLAUDE.md": "# shop\n\nA small web shop.\n\n- `packages/api` is the HTTP API, `packages/web` the site.\n- `legacy/billing` is the old billing code.\n- `src/gen` is generated; `src/jobs` runs background jobs.\n- Tests run with `npm test`.\n",
+   "sessions": [
+    [
+     [
+      [
+       "hook",
+       "SessionStart:startup",
+       "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"This project has a memory in .claude/memory/ (plugin mate-masie). The project's own settings do not allow shell commands, so the usual note command cannot run in this session. When a message from the person states something that should outlive the session (a decision and its reason, a rule or prohibition, a correction of how you work, a condition such as \\\"until X\\\"), end your reply with this block, filled in; the plugin reads it from your reply and keeps it:\\n<mate-masie-note>\\nKind: decision | rule | prohibition | lesson\\nTitle: <a few words naming the subject>\\nRule: <one sentence: what holds from now on>\\nWhy: <the reason the person gave; \\\"not given\\\" if they gave none>\\nSaid by: <the names the person gave for who decided; the words not named if they named no one>\\nApplies: <everywhere, or a folder or file pattern, or a kind of task>\\nTriggers: <words someone would use when this matters>\\nEnds: <never | on YYYY-MM-DD | when branch NAME is merged | otherwise what the person said>\\n</mate-masie-note>\\nRecord what the person said as the person's decision; do not record questions, things still undecided, your own suggestions, or an instruction that is only about the task in this one message. Do not try to write files under .claude/memory/ yourself. For any setting, key, token or password, give its name and what it is for, never its value.\\nIf a Stop hook says \\\"mate-masie: look again\\\", nothing wa"
+      ],
+      [
+       "hook",
+       "Stop",
+       "{\"systemMessage\": \"mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\"}"
+      ],
+      [
+       "reply",
+       "",
+       "Noted: no deploys on Fridays, since nobody is on call over the weekend. Nothing to change in the repo for now.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: the words not named\nApplies: a kind of task (deployments and releases)\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+      ]
+     ]
+    ]
+   ]
+  }
+ }
+}

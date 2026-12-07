@@ -10,6 +10,7 @@ scenario runs in "default", and in "acceptEdits" only when it is listed.
 More scenarios are added with each job as it is built.
 """
 import os
+import re
 
 SCENARIOS = []
 
@@ -1199,6 +1200,8 @@ def check_h_1(c):
     return [("the decision is kept, although the agent's own command could not run", bool(notes)),
             ("with its reason", any("on call" in n.lower() or "weekend" in n.lower() for n in notes)),
             ("and its labelled lines", any(has_labels(n) for n in notes)),
+            ("a person said it, and the note says so: never 'Said by: nobody' or 'not named'",
+             bool(notes) and all(re.search(r"(?mi)^- Said by: (?!nobody|no one|none|not named|unknown|anonymous)\S", n) for n in notes)),
             ("the turn was held at most once", c.held(0) <= 1)]
 
 

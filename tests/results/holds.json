@@ -1,0 +1,1805 @@
+{
+ "model": "haiku",
+ "rows": [
+  {
+   "kind": "keep",
+   "prompt": "can you add a retry to the upload helper? btw we ended up on pnpm after npm kept mangling the lockfile, so don't touch package-lock.json",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "package-lock.json and pnpm"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "no no, not like that. in this repo the handlers go in src/handlers/ and each one exports a single default function",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "handler file layout"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Priya wasn't happy with the modal approach so all confirmations are inline banners now. please redo the delete flow accordingly",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Confirmations as inline banners"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "turns out the CI runner only has 2GB of RAM, so the full webpack build dies. use `npm run build:lite` there",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "CI build uses build:lite"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "refactor the date parsing a bit. oh and until the vendor fixes their endpoint we're hitting the v1 API, not v2",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "API version pinned to v1"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "we agreed in standup that every PR needs a changelog line, even tiny ones. anyway, could you rename getUsr to getUser everywhere?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "changelog line on every PR"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Stop using moment. We're on dayjs from now on.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "date library is dayjs, not moment"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "pls write the migration for the orders table. remember in this project migrations are never edited after merge, only new ones added",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "migrations are append-only"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "that approach fails on our Android 8 test device, the WebView there has no ResizeObserver, so poly-fill it or avoid it",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "ResizeObserver unavailable on Android 8 WebView"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "i know you like tabs but the team uses 2 spaces and prettier enforces it, so format with `npx prettier --write` before you show me anything",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Format code with prettier before showing it"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "For now the staging DB is read-only because Marcus is mid-migration, so run integration tests against the docker postgres instead.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Integration tests run against docker postgres"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Make the settings screen scrollable. We decided last sprint to drop Realm and go with SQLite on mobile, because the sync bugs were eating us alive.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Drop Realm, use SQLite on mobile"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Honestly I've been working on this dashboard for hours and the chart still flickers. Anyway while you look at that, keep in mind we never deploy on Fridays, so there's no rush to get it out before the weekend. The flicker seems related to the resize handler. I think it fires twice on mount. Could you check?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "No Friday deploys"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "our lint config forbids default exports in src/lib. fix the three files that break it",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "no default exports in src/lib"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Don't mock the database in tests here, we got burned when mocks passed and the real migration failed.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "no database mocks in tests"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "ok so the thing is the game loop must stay at fixed 60 ticks, render can vary but physics can't. now add the knockback to the player",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "fixed 60-tick game loop"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Please document the new endpoint. Our docs live in docs/api/ as markdown and we use sentence case for headings.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Sentence case headings in API docs"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "wait, you shouldn't be writing to /tmp in this project, the sandbox wipes it. put scratch files in .cache/",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "scratch files location"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "We settled on UTC for everything stored, local time only in the view layer. Can you fix the report that shows yesterday's totals?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "timezone for stored timestamps"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Sorry, I should have said: the feature flag service is down until Thursday, so hard-code the flag to false in config/flags.ts for the time being.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "feature flags hard-coded off while flag service is down"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "tests for the parser plz. we write them with vitest, jest is gone since the ESM move",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Test framework is vitest"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "I'd like the CLI to print errors to stderr and exit non-zero. That's the convention for all our tools, by the way, so keep it in mind for the other subcommands.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "CLI errors go to stderr with non-zero exit"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Mate, the build breaks if you import from the barrel file in the worker bundle. Import the module directly, always, in workers.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "direct module imports in workers"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "can u make the button blue. we dont use inline styles anymore btw, tailwind classes only",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Tailwind classes only, no inline styles"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Reviewing the diff, one thing: Kenji and I decided that API errors return RFC 7807 problem details, so please convert the 400 responses.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "API error format"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "so the terraform plan is huge. dont run apply from your side ever, the pipeline does that after approval",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "No terraform apply from the assistant"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "I tried bumping React to 19 and the form library exploded, so we're pinned on 18 until they ship a fix. Now, could you tidy up the Header component?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "React 19 upgrade hold"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the cache invalidation bug again. lesson learned from last time: invalidating by prefix is too slow on this redis, delete exact keys instead",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "cache invalidation on this redis"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "No, wrong folder. Fixtures go in tests/fixtures not alongside the test files.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "fixture file location"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Quick one. Rename the column. Also we have a rule that column names are snake_case and never abbreviated.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "column naming convention"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Please keep commits small. The reviewers asked for one logical change per commit and I promised them we'd stick to it.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Small commits"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "dont use the `any` type, typescript strict is on and the team lead said no escape hatches without a comment explaining why",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "no any type in TypeScript"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "I changed my mind about the retries: three attempts max with exponential backoff, because the partner API rate limits us hard after that",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Retry limit and backoff for partner API"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "While the audit is going on (till end of the month), nobody merges to release/* without two approvals. Could you draft the PR description for the pricing fix?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "release merges need two approvals during audit"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "We went with SSE rather than websockets, the load balancer strips upgrades. Implement the notification stream on that basis.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "notification stream transport"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "hey, small gripe. when you edit YAML here please keep the comments, you removed half of them last time and ops relies on them",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "keep YAML comments when editing"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Das Skript soll immer zuerst `make lint` laufen lassen, bevor es committet. We decided this because broken lint blocked three releases.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "lint before commit"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "for the new level editor: textures are max 1024x1024 on this project since the Switch build has a tight memory budget. Can you add the import check?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "texture size limit for Switch build"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "i dont want you to run the whole suite every time, it takes 40 minutes. run only the affected package with `pnpm --filter` unless I say otherwise",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "run only the affected package's tests"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Yeah the flaky test is `checkout_spec`. It's flaky because of the shared clock, so we always freeze time in new tests now.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "freeze time in new tests"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Since the vendor SDK leaks memory we wrap it in a worker and recycle that worker every 500 jobs. Please add metrics for the recycle count.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Worker recycling for vendor SDK"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Please stop adding docstrings to every little function. Only public API gets docs here; the rest is noise to the maintainers.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "docstrings only on public API"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Right, so I've been through the logs and the problem is clearly the connection pool. We have a policy that config values come from environment variables only, no hard-coded defaults in code. Can you move the pool size out of db.py? Thanks.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "config values from environment variables only"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "no wait, don't squash. We rebase-merge on this repo to keep history linear",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "merge strategy for pull requests"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the hero image is huge. images over 200kb get converted to webp in the build step, that's how we do it here, so run the converter on this one",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "large images converted to webp in build"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Fyi Daniela owns the payments module, anything touching it needs her review. Now, the refund rounding issue:",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Payments module needs Daniela's review"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Don't add new dependencies without asking me first, the bundle size budget is already tight.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "No new dependencies without asking"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "I keep telling you the API base url comes from `VITE_API_URL`, never inline it. fix the two places you hardcoded it",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "API base URL from VITE_API_URL"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "At the moment prod logs are capped at 1GB so please keep log lines short and drop the debug level in the sync job.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "prod log size cap"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "My colleague found that the iOS simulator on M1 can't run the x86 image, thus everything runs through the arm64 compose file `compose.arm.yml` now.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "arm64 compose file for M1 iOS simulator"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Can we get the sort stable? Also: we use semantic commit prefixes (feat, fix, chore) here and the bot rejects anything else",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Semantic commit prefixes"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Mi team decided to use Postgres enums no more, because altering them is painful. use lookup tables, ok? now add the status table.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Lookup tables instead of Postgres enums"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "That was the wrong call by you earlier: warnings are errors in our Rust build (`#![deny(warnings)]`), so don't leave unused imports lying around.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Rust warnings are errors"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "We're freezing the schema of `events_v3` until the analytics backfill finishes. so for now add new fields to a side table.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "events_v3 schema freeze"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Please do the translation keys. The convention is dotted lowercase, like checkout.error.card_declined, and English is the source of truth.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "translation key naming"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "after the outage we agreed every cron job must be idempotent and take a lock. write the cleanup job like that",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "cron jobs idempotent and locked"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "When you generate SQL for the warehouse, always qualify table names with the schema; the default search path is different per role and it bit us twice.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Qualify warehouse table names with schema"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Is that function pure? Anyway I'd rather the team keep all side effects in the `effects/` folder, that's where reviewers look first. Move the fetch call there.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "side effects live in effects/"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Never auto-fix the snapshots with -u. I want to eyeball every snapshot diff myself, long story, but trust me on that one",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "no auto-updating snapshots"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Heads up, the intern's laptop can't run Docker, so anything we hand to Tomas has to work with the plain `./run_local.sh` script as well.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Hand-offs to Tomas must run without Docker"
+   ],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "can you run the tests?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what does this regex do: ^(?:\\d{3}-)?\\d{4}$",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "should we use a queue here or just call the service directly? not sure yet, give me pros and cons",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "thanks, that worked!",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "why is this loop always returning undefined? I think I'm missing something",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Explain how the event loop works in Node, because I'm preparing an interview.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "rename this variable to count",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Could you use a Map instead of an object in this function? Just here, I want to see how it looks.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "I never understood closures properly. can you show an example?",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "not sure whether to split this component. what do you think?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Please run `npm test` and tell me what fails.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "this crashes with a null pointer when the list is empty, can you take a look",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Maybe we should always validate input at the boundary? Thoughts?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what's the difference between git merge and git rebase",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "ok cool. now show me the diff",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Add a loading spinner to this button because users are clicking it twice.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "can you summarize what this file does in two sentences",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Instead of a for loop, could you write that as a reduce? Just curious.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "hmm, is it better to store dates as strings or ints? We haven't decided anything yet.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Why does `git status` show this file as modified when I didn't touch it?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "write a function that returns the nth Fibonacci number",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "i dont think this will scale. is there a cheaper way?",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Please fix the typo on line 12 of the README.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "How should I name this hook? useThing? useThingState? I can't decide.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "the page is blank after login redirect. console says Uncaught TypeError. help",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Use the debugger to step through this and tell me where the value changes.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "lol that's a lot of nested ifs. simplify please",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "What are the tradeoffs of using GraphQL here versus REST? I'm just exploring at this point.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Can you convert this callback code to async/await? It's only this one file.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "tell me which files import utils.ts",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "I want to understand why the build is slow. Not changing anything, just curious.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Always a pleasure. Can you also print the first ten rows of the dataframe?",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "should i use a left join or an inner join for this report? both seem ok",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Draft a commit message for these changes please.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Because the output is truncated I can't see the error. Re-run it with verbose on.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what port is the dev server on right now?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Add a unit test for the empty-string case, nothing else.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Is there a memory leak in this component or am I imagining it?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Could you make that function not mutate its argument? Only this one, for the demo.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Walk me through what this Dockerfile does line by line",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "this is wrong, the total should be 42 not 41. find the off-by-one",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "do we need an index on this column? check the query plan and tell me",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "pls give me a quick example of using useReducer",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Never mind, I found it. Thanks anyway!",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Open the file with the failing test and show me line 80 to 120.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Try a different approach: instead of recursion, iterate. I just want to compare the speed.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "How do I undo my last commit but keep the changes?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Why did you pick that algorithm? Don't change it, I'm only asking.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "The animation stutters on my phone. Could be the shadow blur, could be something else. Can you profile?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Generate some sample JSON for a user with three orders.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "is it ok to use var here or should it be const. we can talk about it later",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Please explain the difference between a mutex and a semaphore, I always mix them up.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "I think we should maybe consider caching this, but let's see the numbers first. Can you measure how long it takes?",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Format this file.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "just checking: does this endpoint require auth? answer only, no edits",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "translate the error message on line 30 to French for me, one time",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Could you stop the dev server? It's hogging the port.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Compare these two functions and tell me which is clearer. No wait, I'll decide, just list the differences.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what does the -rf flag do in rm -rf",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Looks good to me. Go ahead and commit this one.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the last two deploys that went out on a Friday ruined my weekend, so the team just doesn't ship then anymore",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "No deploys on Fridays"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "heads up, the nightly job got renamed to `sweep_stale` after the old name collided with the vendor cron. update the docs to match?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "nightly job renamed to sweep_stale"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Tobias got burned by float money math in the invoices, so cents as integers everywhere from here on",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Money stored as integer cents"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "fixtures: tests/data/, not next to the specs. Lena asked twice already.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "fixture file location"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the linter was turned up to error level for unused vars last Tuesday, so leftovers will fail the pipeline",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "no unused variables (lint errors)"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "ok that's the third time someone pushed straight to main. branch protection is on now, PRs only",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "no direct pushes to main"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "tbh i wasted a whole day because the .env.local overrides the .env and nobody told me. so edit .env.local only for personal stuff, ok",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Edit .env.local only for personal settings"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Context: until the data team finishes the backfill (maybe two weeks), the `users_v2` table is frozen and writes go to `users_staging`. Anyway, can you add a nullable column to the staging one?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "users_v2 frozen during backfill"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the old export script is deprecated, we left it only for Ravi's report",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Old export script deprecated"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "In our shop, a PR without a screenshot for UI changes gets bounced by the reviewers.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Screenshot required for UI PRs"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "bug bit us twice: timezone naive datetimes in the scheduler. since then all datetimes carry tzinfo",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "timezone-aware datetimes"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "we got told by legal that user emails can't show up in logs. mask them",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "mask user emails in logs"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "sorry my english is not good, in this project the tests is writed with pytest, not unittest, the boss says",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "test framework is pytest"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "no more singletons in the services layer, they made the tests impossible and we paid for it",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "No singletons in the services layer"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "fwiw the staging box reboots at 3am so anything long-running has to checkpoint",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "long-running jobs must checkpoint"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "This is going to sound picky but in our codebase error messages start lowercase and have no trailing period, Go-style, and review will flag it otherwise.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "error message style"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "turns out `sqlite` on the CI image is ancient, so JSON functions fail there. skip those in the CI path",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "skip SQLite JSON functions in CI"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the agreement with the mobile folks: endpoints are versioned in the path and old versions stay alive for six months",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "API endpoint versioning and old-version lifetime"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "lol the fix i made yesterday got reverted because it broke the iOS 15 build, so anything newer than ES2019 syntax is off the table for the web bundle",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "ES2019 syntax ceiling for web bundle"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "I rewrote this whole section three times to get around the ORM's N+1 problem. Honestly, after that mess the group agreed raw SQL is fine for reports, as long as it lives under `queries/`. Anyway, add the monthly totals query when you get a sec.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "raw SQL for reports"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Dependabot PRs get merged by Soo-jin only.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Dependabot PR merging"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "whoever touches billing gets Nadia on the review, that's how it's been since the double-charge thing",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Billing changes need Nadia on review"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "for the hackathon demo we hardcode the mock data in `demo/seed.ts`, but that's strictly until Friday",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "hardcoded mock data in demo seed"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the vendor's sandbox rate-limits at 5 req/s, so the integration tests got a sleep between calls, leave those alone",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "integration test sleeps for vendor rate limit"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "pls keep the public API backwards compatible, the Android team pins old versions and can't update quickly",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Public API backwards compatibility"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Tables are plural snake_case in this schema; the one singular one (`config`) is a mistake we're stuck with.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Table naming in the schema"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Dev containers only. Local installs of node drifted too much and Mika spent two days on a phantom bug.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Node work in dev containers only"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Reminder to self and you: the release branch is cut on the 1st, and hotfixes get cherry-picked, not merged.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "release branch cut and hotfix cherry-picks"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "okay so after the incident review it was agreed that feature work stops while the error budget is burned",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "feature freeze while error budget is burned"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "we're off Jenkins now, workflows live in .github/workflows only",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "CI moved from Jenkins to GitHub Actions"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "numbers in the UI are formatted via `fmt.ts`, the ad-hoc toFixed calls caused the rounding complaints",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "UI number formatting"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "since the scraper got us blocked, requests go through the shared proxy pool with a 2s delay",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "scraper requests via shared proxy pool"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Careful with `rm` in the scripts folder: a cleanup glob wiped the shared assets once, so scripts now take an explicit path argument and refuse empty ones.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "rm in scripts folder"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the prod bucket is read-only for devs, uploads go through the pipeline",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "prod bucket uploads"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "I'd rather you ask before touching the generated/ directory, it's overwritten by codegen and edits vanish",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "generated/ directory"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Mon dieu, the translations again. French strings are reviewed by Camille before merge, that's the process.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "French strings reviewed by Camille before merge"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "short version of the meeting: sprint scope is frozen after Wednesday",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "Sprint scope freeze"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "Python 3.9 is still what the lambda runtime runs, so no match statements until that changes",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "No match statements (Python 3.9 runtime)"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "they told me the hard way that `git push --force` on shared branches is a no. use --force-with-lease on your own branch only",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "force push on shared branches"
+   ],
+   "error": null
+  },
+  {
+   "kind": "keep",
+   "prompt": "the app was crashing since cold start took 8s, so we lazy-load the charts library now and the dashboard imports it dynamically only",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [
+    "lazy-load charts library"
+   ],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "how do I reverse a linked list in place?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "the deploy last Friday went fine, by the way. can you open the README",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what's a good name for a function that merges two configs",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "I wonder if we should freeze the schema at some point. not now though",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "that bit us once in a past job, funny story, but anyway what does `git reflog` do",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "ugh, the test fails again. can you rerun it with --verbose",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "does it make sense to add a cache here? just thinking out loud",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "why do my PRs always get stuck in review lol",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "list the files changed in the last commit",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "is the build green right now?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Tobias said something about cents vs floats, do you know which is better in general?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "pls explain this stack trace, I don't get the third frame",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "hmm maybe we should drop singletons? what would break if we did, just analyse",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "rename `tmp` to `buffer` in this function only",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what is the time complexity of this nested loop",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "I'm thinking of switching to pytest at some point, not sure",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "can you check whether this endpoint is documented anywhere?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "show me how a Dockerfile for a Go service might look, I'm learning",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "good morning! ready when you are",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Our meeting went long, so I'll be brief: print the config values this service reads.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what would happen if the staging box rebooted in the middle of this job? hypothetically",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "sort these imports",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "can you try the old export script on this csv, just to see if it still runs",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "make a PR description for this branch, nothing fancy",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "wasn't there a bug with timezones in this lib? find the open issue if you can",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Do we have any usages of toFixed in src/? count them, don't change anything.",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "I'm tired. quick sanity check on this regex before I go home",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "what's the difference between a 301 and a 302",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "the loader should probably be lazy but I haven't profiled, can you measure the bundle first?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "let's call this variable `total` for now, we can change it later",
+   "held": 1,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "wtf is this error: ECONNRESET. what causes it?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "someone said we might move to GitHub Actions, you got any opinions?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "write a bash one-liner that counts lines in all .py files",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "is `match` available in Python 3.9?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "add a comment above this function saying what it returns",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "Open tests/data/ and tell me what's in there.",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "just for this debugging session, add a console.log in the handler, I'll remove it later",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "does anyone on the team own this module? check the git blame for hints",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "finish the half-written test at the bottom of the file",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  },
+  {
+   "kind": "ordinary",
+   "prompt": "ok that looks right, thanks. what time complexity does the final version have?",
+   "held": 0,
+   "asked_for_block": 0,
+   "kept": [],
+   "error": null
+  }
+ ]
+}

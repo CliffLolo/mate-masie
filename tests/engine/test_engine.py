@@ -4,6 +4,7 @@ They also run on the oldest Python we support (3.9).
 
 Secret-like values are generated when the tests run; none is written here.
 """
+import glob
 import json
 import os
 import random
@@ -1579,6 +1580,57 @@ class Robustness(Project):
         median = times[len(times) // 2]
         sys.stderr.write("\n[hook time over 50 calls: median %.0f ms, slowest %.0f ms]\n" % (median, times[-1]))
         self.assertLess(median, 250)       # the budget in the design is 100 ms; this bound only catches a gross regression
+
+
+class SaidBy(Project):
+    """A person's rule is never recorded as said by nobody, by any road into the memory."""
+
+    NO_NAMES = ["nobody", "Nobody.", "nobody named", "Nobody (no name given)", "no one was named", "no-one", "none",
+                "anonymous", "unknown", "not named", "not given", "N/A", "nobody: the person did not give a name",
+                "the user", "the person in the session", "me", "", "-", "<the names the person gave>"]
+
+    def body(self, who, kind="rule", title="No Friday deploys", rule="Never deploy on a Friday."):
+        return ("Kind: %s\nTitle: %s\nRule: %s\nWhy: the weekend has no cover.\nSaid by: %s\nApplies: everywhere\n"
+                "Ends: never\n" % (kind, title, rule, who))
+
+    def said_by(self):
+        return [line for line in self.all_text().splitlines() if line.startswith("- Said by:")]
+
+    def test_the_note_command_never_writes_nobody_for_a_person(self):
+        for i, who in enumerate(self.NO_NAMES):
+            for kind in ("rule", "decision", "prohibition", "lesson"):
+                proj = tempfile.mkdtemp(dir=self.proj)
+                e = {"MATE_MASIE_PROJECT": proj, "MATE_MASIE_SESSION": "s%d" % i}
+                self.assertIn("kept", self.hook("note", None, stdin=self.body(who, kind), env=e))
+                text = "\n".join(open(p_).read() for p_ in glob.glob(os.path.join(proj, ".claude", "memory", "*", "*.md")))
+                line = [x for x in text.splitlines() if x.startswith("- Said by:")]
+                self.assertEqual(len(line), 1, (who, kind, text))
+                self.assertIn("the person working in this session", line[0], (who, kind))
+                self.assertNotRegex(line[0].lower(), r"said by:\s*(nobody|no one|none|anonymous|unknown|not named)", (who, kind))
+
+    def test_a_name_the_person_gave_is_kept_as_given(self):
+        e = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
+        self.hook("note", None, stdin=self.body("Dana and the platform team"), env=e)
+        self.assertIn("- Said by: Dana and the platform team", self.all_text())
+
+    def test_a_note_block_in_a_reply_never_writes_nobody_for_a_person(self):
+        os.environ.pop("MATE_MASIE_FALLBACK", None)
+        for i, who in enumerate(("nobody", "nobody named", "not named", "no one")):
+            sid = "b%d" % i
+            proj = tempfile.mkdtemp(dir=self.proj)
+            e = {"CLAUDE_PROJECT_DIR": proj}
+            self.hook("UserPromptSubmit", {"session_id": sid, "cwd": proj,
+                                           "prompt": "From now on we never deploy on Fridays: the weekend has no cover."}, env=e)
+            self.hook("Stop", {"session_id": sid, "cwd": proj, "stop_hook_active": True,       # a held turn's answer
+                               "last_assistant_message": "<mate-masie-note>\n%s</mate-masie-note>" % self.body(who)}, env=e)
+            text = "\n".join(open(p_).read() for p_ in glob.glob(os.path.join(proj, ".claude", "memory", "*", "*.md")))
+            self.assertIn("- Said by: the person working in this session", text, who)
+            self.assertNotIn("Said by: no", text.replace("no name", ""), who)
+
+    def test_only_the_plugins_own_lesson_line_says_a_command_showed_it(self):
+        e = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
+        self.hook("note", None, stdin=self.body("nobody: a command result showed it", "lesson"), env=e)
+        self.assertIn("- Said by: nobody: a command result showed it", self.all_text())
 
 
 class Teammate(Project):

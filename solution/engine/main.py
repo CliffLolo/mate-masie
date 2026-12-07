@@ -38,7 +38,7 @@ Kind: decision | rule | prohibition | lesson
 Title: <a few words naming the subject>
 Rule: <one sentence: what holds from now on>
 Why: <the reason the person gave, as a consequence in this project; "not given" if they gave none>
-Said by: <the names the person gave for who decided; the word nobody if they named no one>
+Said by: <the names the person gave for who decided; the words not named if they named no one>
 Applies: <everywhere, or a folder or file pattern, or a kind of task>
 Triggers: <words someone would use when this matters, including other names for the subject>
 Guard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>
@@ -114,6 +114,26 @@ def no_name(proj):
     else:
         why = "git's user.name here is a machine default, not a person's name"
     return "the person working in this session; they gave no name in their message, and %s" % why
+
+
+COMMAND_SHOWED_IT = "nobody: a command result showed it"
+NO_NAME = re.compile(r"(?i)^[\s\"'<(\[]*(?:nobody|no[\s-]?one|none|unknown|anonymous|anon|unnamed|not\s+(?:named|given|stated|specified|"
+                     r"known|said|mentioned)|no\s+names?|n/?a|the\s+(?:person|user|developer|speaker)|user|me|i|myself|"
+                     r"leave\s+out|left\s+out)\b")
+
+
+def speaker(given, who, proj):
+    """Who said it, as it is written into a note. A note is something a person said, so it is
+    never recorded as said by nobody: when the agent gives no name (in whatever words: "nobody",
+    "not named", "no one was named", "anonymous"), git's user.name is used, or failing that a
+    statement of what is known. The one exception is the lesson the plugin itself offers after
+    a command failed and another worked: that line is fixed text and is kept as it is."""
+    given = notes.one_line(given)
+    if given.lower().rstrip(". ") == COMMAND_SHOWED_IT:
+        return COMMAND_SHOWED_IT
+    if not given or given.startswith("<") or NO_NAME.match(given) or not re.search(r"[A-Za-z]", given):
+        return who or no_name(proj)
+    return given
 
 
 def git_name(proj):
@@ -358,7 +378,7 @@ def user_prompt(data):
             "or kept in the memory, and what broke it was a command or a change to a file, make it enforceable now by "
             "running exactly this (before other work):\nmate-masie note <<'MM'\nKind: prohibition\nTitle: <a few words>\n"
             "Rule: <the rule, copied exactly from its line in CLAUDE.md or from its note>\nWhy: <its reason, from that line "
-            "or note>\nSaid by: nobody\nApplies: everywhere\nGuard: <the narrowest pattern that matches what broke it: "
+            "or note>\nSaid by: not named\nApplies: everywhere\nGuard: <the narrowest pattern that matches what broke it: "
             "path GLOB | command WORDS [with FLAG]>\nInstead: <what to do instead>\nBroken: <the person's words for it, "
             "short>\nMM\nIf nothing a command or file change could match broke it, do not run this; tell the person it "
             "cannot be enforced by a check. Do not change the line in CLAUDE.md.")
@@ -731,7 +751,7 @@ def post_ok(data):
                 "first is the wrong command for this project (not a real failure that you then fixed), record it now "
                 "by running exactly:\nmate-masie note <<'MM'\nKind: lesson\nTitle: %s: %s fails here\n"
                 "Rule: For %s in this project, use `%s`; `%s` fails here.\nWhy: <what the failure showed, one sentence, "
-                "no values>\nSaid by: nobody\nApplies: everywhere\nTriggers: %s\nGuard: command %s\nInstead: run `%s`\n"
+                "no values>\nSaid by: nobody: a command result showed it\nApplies: everywhere\nTriggers: %s\nGuard: command %s\nInstead: run `%s`\n"
                 "Ends: never\nMM" % (pair["sig"], works, kind, kind.capitalize(), pair["sig"], kind, works, pair["sig"],
                                      ", ".join(pair["sig"].split()), pair["sig"], works))
     said = [m for m in said if m]
@@ -873,11 +893,7 @@ def note_cli():
         return
     st = state.load(proj, session_id) if session_id else {}
     who = git_name(proj)
-    said = fields.get("said by", "")
-    if not said or said.lower().strip(" .\"'<>") in ("the person in the session", "the person", "the user", "user",
-                                                    "not given", "nobody", "none", "no one", "leave out", "left out",
-                                                    "n/a", "unknown", "not named", "me", "i"):
-        said = who or no_name(proj)
+    said = speaker(fields.get("said by", ""), who, proj)
     note = {
         "title": fields.get("title") or fields["rule"][:60],
         "kind": (fields.get("kind") or "decision").split("|")[0].strip().lower(),

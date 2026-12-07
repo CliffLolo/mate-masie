@@ -39,6 +39,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 01:32 CET (`date`).** The fallback is now one thing: the held turn (design section 31). It passed A.3, H.1 and the long project interactively on both models, and a full one-try regression of all 53 scenarios, well before the 18:00 limit you set, so the nested call, its guards and R.11 are removed. Open: your token run of `python3 tests/installed.py`, to see the held turn keep a decision under a token-only login; then a three-try default-model run of everything; the README's install line; the video.
 
+**Mon 7 Dec, 04:29 CET (`date` gave 03:29 UTC).** Your token run of the held turn is read: the decision was kept under a token-only login in all three cases (design section 32). The token work is finished. Measured on 200 messages: as built, 27 of 100 ordinary turns are held and no hold rescued anything; waiting for your choice of rule (A to D in section 32; I recommend B). `Said by` can no longer be a form of "nobody" for a person's rule. Open: that choice; a three-try default-model run of everything; the README's install line; the video.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

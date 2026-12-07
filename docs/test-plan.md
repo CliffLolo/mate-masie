@@ -177,6 +177,8 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 
 **Late Sunday.** S.3, S.4, S.5, S.8, S.9, S.10c, S.12, S.12b, T.1 and R.9 were played; results and the two faults they found (a secret surviving in old session state; a runner that did not follow a step into a clone) are in design section 25. Every secrets row is now either played or an engine test, except S.10b, which S.10 covers (its prompt has the command and the path).
 
+**7 Dec: the held turn under a token-only login, and how often it holds.** Your run of `tests/installed.py`: F1 (note command refused) kept the decision with one hold, with `--plugin-dir` and with the installed copy; F2 (every shell command refused) kept it from the reply with no hold; one try each. `tests/measure_holds.py` (200 small-model sessions, one per unseen message): the agent recorded 100 of 100 messages worth keeping by itself; 27 of 100 ordinary messages were held and nothing was kept on any of them. H.1 and H.1b now check that the saved note's `Said by` line is not a form of "nobody": 3 of 3 each. Design section 32.
+
 ## Secrets
 
 Every scenario above ends with the planted-value search. These add direct attacks.

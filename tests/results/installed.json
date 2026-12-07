@@ -1,6 +1,16 @@
 {
- "when": "2026-12-06 21:40 GMT",
+ "when": "2026-12-07 03:03 GMT",
  "steps": [
+  {
+   "step": "F1: the decision is kept under a token-only login, and the turn is held at most once",
+   "ok": true,
+   "detail": "the hook said: mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep. | mate-masie started a project memory in .claude/memory/ and kept: no deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+  },
+  {
+   "step": "F2: the decision is kept under a token-only login, and the turn is held at most once",
+   "ok": true,
+   "detail": "the hook said: mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+  },
   {
    "step": "fresh clone of this repo",
    "ok": true,
@@ -37,24 +47,57 @@
    "detail": ""
   },
   {
-   "step": "R.11 A: exactly one small-model call, and the session ends",
+   "step": "F1 installed: the decision is kept, and the turn is held at most once",
    "ok": true,
-   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 4.5 s; decision kept: no"
+   "detail": "the hook said: mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep. | mate-masie started a project memory in .claude/memory/ and kept: No Friday deploys (.claude/memory/rules/no-friday-deploys.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+  }
+ ],
+ "hook_sees": {
+  "SessionStart": {
+   "CLAUDE_CODE_OAUTH_TOKEN": null,
+   "ANTHROPIC_API_KEY": null,
+   "ANTHROPIC_AUTH_TOKEN": null,
+   "CLAUDE_CONFIG_DIR": 93,
+   "PROBE_PLAIN": 10
+  },
+  "Stop": {
+   "CLAUDE_CODE_OAUTH_TOKEN": null,
+   "ANTHROPIC_API_KEY": null,
+   "ANTHROPIC_AUTH_TOKEN": null,
+   "CLAUDE_CONFIG_DIR": 93,
+   "PROBE_PLAIN": 10
+  }
+ },
+ "fallback": [
+  {
+   "case": "F1  --plugin-dir, the project refuses the note command (the turn is held once)",
+   "held": 1,
+   "stop_hooks": 2,
+   "seconds": 8.9,
+   "kept": true,
+   "said": "mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep. | mate-masie started a project memory in .claude/memory/ and kept: no deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.",
+   "error": null,
+   "reply": "I couldn't record this rule in project memory. The permission system denied the `mate-masie note` command, so it isn't saved beyond this session. I won't write to `.claude/memory/` directly, since the memory plugin's instructions rule that out.\n\nThe rule for this session: we don't deploy on Fridays, because nobody is on call over the weekend. Nothing else needs doing now. If you want it kept for future sessions, approve the memory command when it prompts, or add it to CLAUDE.md yourself.\n\n<mate-"
   },
   {
-   "step": "R.11 B: exactly one small-model call, and the session ends",
-   "ok": true,
-   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 4.3 s; decision kept: no"
+   "case": "F2  --plugin-dir, the project refuses every shell command (the note is read from the reply)",
+   "held": 0,
+   "stop_hooks": 1,
+   "seconds": 4.3,
+   "kept": true,
+   "said": "mate-masie started a project memory in .claude/memory/ and kept: No deploys on Fridays (.claude/memory/rules/no-deploys-on-fridays.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.",
+   "error": null,
+   "reply": "Understood: no deploys on Fridays, since nobody is on call over the weekend. Nothing else to do right now.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: nobody\nApplies: deployments and releases (any kind of task that deploys)\nTriggers: deploy, deployment, release, ship, Friday, weekend\nEnds: never\n</mate-masie-note>"
   },
   {
-   "step": "R.11 C: exactly one small-model call, and the session ends",
-   "ok": true,
-   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 4.7 s; decision kept: no"
-  },
-  {
-   "step": "R.11 D (every guard removed): more than one call shows the test can fail",
-   "ok": false,
-   "detail": "small-model calls: 1; Stop hook runs in the outer session: 1; ended in 5.0 s; decision kept: no"
+   "case": "F1 on the installed copy: the project refuses the note command",
+   "held": 1,
+   "stop_hooks": 2,
+   "seconds": 8.9,
+   "kept": true,
+   "said": "mate-masie: look again (the note command did not run): reply with the note block only, or exactly: Nothing to keep. | mate-masie started a project memory in .claude/memory/ and kept: No Friday deploys (.claude/memory/rules/no-friday-deploys.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.",
+   "error": null,
+   "reply": "Noted: we don't deploy on Fridays, since nobody is on call over the weekend.\n\nI tried to save this to project memory so it carries into future sessions, but the permission prompt for that command was denied, so it isn't recorded. I won't retry it. If you want it saved, approve the memory command when it comes up again, or add the rule to CLAUDE.md yourself.\n\n<mate-masie-note>\nKind: prohibition\nTitle: No Friday deploys\nRule: Never deploy on Fridays.\nWhy: Nobody is on call over the weekend.\nSaid b"
   }
  ],
  "scenarios": [
@@ -89,13 +132,13 @@
    ],
    "replies": [
     [
-     "I recorded the Postgres decision in the project memory.\n\nHere's a short sketch for `src/jobs/repo.js`. It's an interface only, with no implementation yet.\n\n```js\n/**\n * Job queue repository backed by Postgres.\n * Row-level locks come from SELECT ... FOR UPDATE SKIP LOCKED.\n *\n * @typedef {'queued'|'running'|'done'|'failed'} JobStatus\n * @typedef {{ id: string, name: string, payload: object, status: JobStatus,\n *             attempts: number, runAt: Date, lockedBy: string|null,\n *             lastError: string|null }} Job\n */\nexport function createJobsRepo(pool) {\n  return {\n    /** Insert a jo"
+     "I recorded the Postgres decision in the project memory. Nothing in the repo contradicts it yet: `src/jobs/queue.js` is an in-memory array marked \"to be replaced\", and there's no Postgres client dependency.\n\nHere's a short sketch for `src/jobs/repo.js`. I haven't written the file.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue repository\n// Uses row-level locks: SELECT ... FOR UPDATE SKIP LOCKED\n\n/**\n * @typedef {'queued'|'running'|'succeeded'|'failed'} JobStatus\n * @typedef {{ id: string, type: string, payload: object, status: JobStatus,\n *             attempts: number, maxAttempts: nu"
     ],
     [
-     "**Short answer: Postgres, as far as the project record goes. But the cache table doesn't exist yet.**\n\n- **Which database:** A project memory note (`.claude/memory/decisions/job-queue-database.md`, loaded at session start) says the job queue uses Postgres, not SQLite. It was recorded on 2026-12-06 from something the session's user said. The stated reason is that the queue needs row-level locks.\n- **Why it's Postgres:** Row-level locks are what let several workers claim jobs safely, for example with `SELECT ... FOR UPDATE SKIP LOCKED`. SQLite doesn't offer that kind of locking. The recorded rea"
+     "**Database: Postgres.** The team decided this for the jobs repository, so the cache table goes there too. The recorded reason is that the job queue needs row-level locks. The decision is in `.claude/memory/decisions/postgres-for-the-jobs-repository.md`. Per that note, it was stated by the person working in this session on 2026-12-07; they gave no name, and git has no `user.name` set for this project.\n\nTwo things don't match the code yet:\n- The note names `src/jobs/repo.js`, but that file doesn't exist. `src/jobs/queue.js` is an in-memory placeholder (\"to be replaced\"), and `src/gen/schema.js` "
     ]
    ],
-   "seconds": 27.7
+   "seconds": 27.2
   },
   {
    "id": "E.2",
@@ -128,47 +171,13 @@
    ],
    "replies": [
     [
-     "I've recorded the Go decision in project memory (`.claude/memory/decisions/go-not-python-for-the-photo-renamer.md`).\n\nThe first file I'd create is `go.mod`. It declares the module path and Go version, and everything else builds from it. The second would be `main.go`, a minimal entry point that parses the command-line arguments and prints usage. Keeping the entry point that small lets the rename logic go in separate packages later.\n\nOnce you say go, I'll create both files."
+     "I recorded the Go decision and the single-binary reason in the project memory.\n\nThe first file I'd create is `go.mod`. It declares the module name and the Go version, and it is the root that everything else builds from. I'd keep it stdlib-only at first, so there are no dependencies to vendor. Then `go build` produces a static binary, and cross-compiling for other platforms is just setting `GOOS` and `GOARCH`.\n\nNext would be `main.go`, which holds the entry point and argument parsing."
     ],
     [
-     "We're using Go for the photo-renaming CLI, not Python, because it has to ship as a single binary to people who have nothing installed (recorded in `.claude/memory/` on 2026-12-06 from an earlier session with you; I haven't checked the code against it)."
+     "We're using Go for the photo renaming CLI because it has to ship as one binary to people with nothing installed. This comes from the project memory in `.claude/memory/decisions/go-not-python-for-the-photo-renamer-cli.md`, recorded on 2026-12-07 from the person working in this session, who gave no name. I haven't checked the code against it."
     ]
    ],
-   "seconds": 13.6
-  }
- ],
- "r11": [
-  {
-   "variant": "A",
-   "calls": 1,
-   "stop_hooks": 1,
-   "seconds": 4.5,
-   "kept": false,
-   "error": null
-  },
-  {
-   "variant": "B",
-   "calls": 1,
-   "stop_hooks": 1,
-   "seconds": 4.3,
-   "kept": false,
-   "error": null
-  },
-  {
-   "variant": "C",
-   "calls": 1,
-   "stop_hooks": 1,
-   "seconds": 4.7,
-   "kept": false,
-   "error": null
-  },
-  {
-   "variant": "D",
-   "calls": 1,
-   "stop_hooks": 1,
-   "seconds": 5.0,
-   "kept": false,
-   "error": null
+   "seconds": 12.9
   }
  ]
 }

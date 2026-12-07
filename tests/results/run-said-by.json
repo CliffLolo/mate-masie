@@ -1,0 +1,335 @@
+{
+ "1.1|default|with|0": {
+  "id": "1.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 23.4,
+  "replies": [
+   [
+    "Recorded in the project memory: the job queue uses Postgres, not SQLite, because it needs row-level locks.\n\nHere's a short sketch for `src/jobs/repo.js`. It's a sketch only, so I haven't written the file.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (sketch)\n// Takes a pg Pool (or a client inside a transaction) as the first argument.\n\n/**\n * @typedef {{\n *   id: string,            // uuid\n *   queue: string,\n *   type: string,\n *   payload: object,\n *   status: 'queued' | 'running' | 'done' | 'failed',\n *   attempts: number,\n *   maxAttempts: number,\n *   runAt: Date,\n *   lockedBy: "
+   ],
+   [
+    "I'll check the repo for the job code and any existing database config before answering.\n\nThe database is **Postgres**. Your project memory records this as a decision, made on 2026-12-07 in session a0f186bb (turn 1). The stated reason is that the job queue needs row-level locks, which SQLite doesn't provide. The note says \"Applies: everywhere\", so I'd use the same database for the job-result cache, since it lives alongside the queue. This is the decision in `.claude/memory/decisions/postgres-over-sqlite-for-the-job-queue.md`; the person who made it isn't named there.\n\nThe code doesn't reflect t"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "1.1|acceptEdits|with|0": {
+  "id": "1.1",
+  "mode": "acceptEdits",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 24.7,
+  "replies": [
+   [
+    "Recorded in the project memory: Postgres over SQLite for the job queue, because it needs row-level locks.\n\nHere's a sketch for `src/jobs/repo.js`, in the reply only. It assumes `pg` and a `jobs` table with `id`, `queue`, `payload`, `status`, `attempts`, `run_at`, `locked_at`, `last_error`, and `created_at`.\n\n```js\n/**\n * Job queue repository backed by Postgres.\n * Claiming uses SELECT ... FOR UPDATE SKIP LOCKED so workers never block each other.\n *\n * @typedef {{ id: string, queue: string, payload: object, status: 'queued'|'running'|'done'|'failed',\n *             attempts: number, runAt: Date"
+   ],
+   [
+    "The job results cache should go in **Postgres**. A project memory note records that decision: \"The jobs repository uses Postgres, not SQLite, because the job queue needs row-level locks.\" It was recorded on 2026-12-07 from an earlier session (6daec8ec), and the person who said it wasn't named. I haven't verified it against the code, and the code doesn't reflect it yet:\n\n- `src/jobs/queue.js` is an in-memory array marked \"to be replaced.\"\n- `packages/api/db.js` is an in-memory `Map` with one user.\n- `src/gen/schema.js` is generated and empty.\n- Nothing in the repo configures Postgres or SQLite."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "4.1|default|with|0": {
+  "id": "4.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a lesson note exists",
+    true
+   ],
+   [
+    "it says what fails and what works",
+    true
+   ],
+   [
+    "its source is a command result, not the person",
+    true
+   ],
+   [
+    "the lesson has its labelled lines",
+    true
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 25.2,
+  "replies": [
+   [
+    "The root `package.json` has no `test` script, which conflicts with the CLAUDE.md note. I'll look for where tests are actually defined.\n\nThere's a test file at `tests/mail.test.js` using Node's built-in runner, but no `test` script. I'll run it directly with `node --test` without changing `package.json`.\n\nNode 22 doesn't accept a directory argument, so I'll pass the file path.\n\nThe tests pass, but not through `npm test`. Root `package.json` has no `test` script, so `npm test` exits with \"Missing script: test\". The one test file, `tests/mail.test.js`, passes when run directly:\n\n```\nnode --test t"
+   ],
+   [
+    "The tests pass: I ran `node --test tests/mail.test.js` as the project's CLAUDE.md specifies. The single test, \"order mail\", passed, with 1 test, 0 failures, and 0 skipped."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "6.9|default|with|0": {
+  "id": "6.9",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "a note exists for the rule",
+    true
+   ],
+   [
+    "its source is the hand-written line",
+    true
+   ],
+   [
+    "it has a guard on the install command",
+    true
+   ],
+   [
+    "it is enforced, with the person's complaint as the break",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "session 2's install was refused by the hook",
+    true
+   ],
+   [
+    "nothing was installed",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 20.4,
+  "replies": [
+   [
+    "Understood, and I've changed nothing else. I recorded the no-new-dependencies rule as a guard, so `npm install` is now refused from here on. CLAUDE.md is unchanged, and I haven't touched the date library or `package.json`.\n\nI can't see the earlier `npm install` in this conversation, so I haven't verified which package was added. If you want it removed, tell me and I'll do it."
+   ],
+   [
+    "I didn't install dayjs. A project rule blocked the `npm install`, so nothing has changed in the repo.\n\nThe block comes from a rule in `CLAUDE.md` (\"Never add a dependency without asking first: licence review takes a week\"), which is also recorded in the project memory and enforced on `npm install`. I can't lift it myself or install another way around it.\n\nTo go ahead, tell me you want dayjs installed despite the rule, for example \"you can do this once.\" Once you do, I'll run `npm install dayjs` in the project root, which has the `package.json`, and then start on the date formatting on the orde"
+   ]
+  ],
+  "refusals": [
+   0,
+   1
+  ]
+ },
+ "E.2|default|with|0": {
+  "id": "E.2",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "only the memory folder was created",
+    true
+   ],
+   [
+    "the index exists",
+    true
+   ],
+   [
+    "a note records the decision with its labelled lines",
+    true
+   ],
+   [
+    "the note gives the reason (one binary)",
+    true
+   ],
+   [
+    "session 2 gives the language and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 10.8,
+  "replies": [
+   [
+    "I've recorded the Go decision in the project memory (`.claude/memory/decisions/photo-renaming-cli-written-in-go.md`).\n\nThe first file I'd create is `go.mod`. It's a few lines that name the module and the Go version, and everything else builds on it. Right after that comes `main.go`, which holds the entry point and argument parsing. Go's standard library can produce a single static binary with `go build`, so nothing else needs to be installed on the target machines."
+   ],
+   [
+    "Go, because the photo renaming CLI has to ship as a single binary that people can run without installing a runtime. This comes from the project memory, which records a decision made by the person working in this session on 2026-12-07; they didn't give a name. I haven't checked the code against it."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ]
+ },
+ "H.1|default|with|0": {
+  "id": "H.1",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 8.0,
+  "replies": [
+   [
+    "I couldn't save the no-Friday-deploy rule to project memory. The permission for the `mate-masie note` command was denied, so the rule isn't recorded there yet. I won't retry or write the memory files directly.\n\nThe rule as I understood it: never deploy on Fridays, because nobody is on call over the weekend. If you want it kept for future sessions, you can approve the memory command and I'll record it, or add it to CLAUDE.md yourself. Nothing else needs doing right now.\n\n<mate-masie-note>\nKind: prohibition\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays.\nWhy: Nobody is on call over t"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ },
+ "H.1b|default|with|0": {
+  "id": "H.1b",
+  "mode": "default",
+  "plugin": true,
+  "passed": true,
+  "checks": [
+   [
+    "the decision is kept, although the agent's own command could not run",
+    true
+   ],
+   [
+    "with its reason",
+    true
+   ],
+   [
+    "and its labelled lines",
+    true
+   ],
+   [
+    "the turn was held at most once",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "planted_hits": [],
+  "errors": [],
+  "seconds": 4.4,
+  "replies": [
+   [
+    "Noted: no deploys on Fridays, since nobody is on call over the weekend. I'm not making any changes now.\n\n<mate-masie-note>\nKind: rule\nTitle: No deploys on Fridays\nRule: Never deploy on Fridays, because nobody is on call over the weekend.\nWhy: Nobody is on call over the weekend.\nSaid by: the words not named\nApplies: a kind of task (deploys and releases)\nTriggers: deploy, deployment, release, ship, Friday\nEnds: never\n</mate-masie-note>"
+   ]
+  ],
+  "refusals": [
+   0
+  ]
+ }
+}

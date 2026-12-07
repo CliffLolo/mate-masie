@@ -769,3 +769,44 @@ A held turn that kept something (H.1, the project had refused the note command):
 **Cost.** One extra turn of the session's main model on a held turn, where the nested call used the small model: about a second or two here, with a short answer. Session start is about 900 characters longer for every session.
 
 After the nested call was removed: 122 engine tests pass on both Pythons and in both Linux containers, and a one-try run of all 53 scenarios on the small model (90 sessions) passes everything except the known comparison arm 1.8x.
+
+## 32. The token run of the held turn; how often a turn is held; who said it (Mon 7 Dec, 04:29 CET, `date` gave 03:29 UTC)
+
+**The held turn under a token-only login: seen.** You ran `python3 tests/installed.py` in a token shell and revoked the token; I read `tests/results/installed.json`. One try each, small model.
+
+| Case | Decision kept | Turn held | Seconds |
+|---|---|---|---|
+| F1 `--plugin-dir`, the project refuses the note command | yes | once | 8.9 |
+| F2 `--plugin-dir`, the project refuses every shell command | yes, from the reply | not held | 4.3 |
+| F1 on the installed copy | yes | once | 8.9 |
+
+The record at its top: a SessionStart hook and a Stop hook were each given `CLAUDE_CONFIG_DIR` and an ordinary variable, and not `CLAUDE_CODE_OAUTH_TOKEN`. The clone, validate, marketplace add and install passed, and so did 1.1 and E.2 with the installed copy. In both F1 tries the model's first reply said it could not record the decision, and the held turn then kept it: the contradiction on screen that section 31 names is there under this login too. Not played: an API key.
+
+**How often a turn is held, measured (`python3 tests/measure_holds.py`, 200 small-model sessions, one try).** The long project held 1 turn in 10, and that understates it. The two unseen batches (100 messages worth keeping, 100 ordinary) were each played as the only message of a headless session in a small project, plugin as built.
+
+| | Messages worth keeping (100) | Ordinary messages (100) |
+|---|---|---|
+| Recorded by the agent itself, no hold | **100** | 0 |
+| Turn held | 0 | **27** (exactly the 27 the flag marks) |
+| Kept because of a hold | 0 | 0 |
+
+So as built the hold cost a visible "Stop hook reported a problem" on 27 of 100 ordinary turns and rescued nothing, because the agent missed nothing. This goes against the reason I gave on 5 Dec for a flag-driven fallback (a miss rate of 2 in 18): since the instruction was changed the agent path has been 18 of 18 and now 100 of 100. Limits of the measurement: one try; the small model only; one message per session in a tiny project, where the 5 Dec misses were a forgetful agent in a busy turn; and no project here refused the note command, so the case the hold exists for is not in these 200 (it is H.1, F1 and A.3).
+
+The same run read under stricter rules for when to hold (a turn in which nothing was recorded):
+
+| Rule | Ordinary turns held, of 100 | Messages worth keeping the hold could reach if the agent missed them, of 100 | Rescued in this run |
+|---|---|---|---|
+| A. As built: the flag, or the note command was tried and did not run | 27 | 89 | 0 |
+| B. Only when the note command was tried and did not run | 0 | 0 by the flag; every one whose command was refused | 0 |
+| C. B, or a rule word with one more group of cue | 4 | 43 | 0 |
+| D. B, or three groups of cue | 4 | 38 | 0 |
+
+C and D were made up after seeing the batches and are not tested on anything else. **My recommendation is B**: it holds exactly where a decision is known to be at stake (the agent itself tried to record it), and nowhere else. What B gives up: a decision the agent silently skips is lost, with nothing behind it; on the evidence above that is rare, and it is not zero. One sub-choice under B: in a project that refuses every shell command there is no attempt to see. The model is told at session start to end its reply with the note block, and that kept the decision with no hold in every try so far (H.1b in every headless try that reached its check, A.3 interactive on both models, F2), so B can mean no hold there at all; or the flag can stay for those projects only. **Not changed yet: the choice is yours.**
+
+**Who said it.** In the block shown in section 31 the model wrote `Said by: nobody`, because the form told it to write "the word nobody" when the person named no one. What was saved: I cannot open that try's note (passing tries keep no evidence), but the note command's code turned the exact word "nobody" into the statement of section 20, and every `Said by` line of a person's note in the kept examples reads that way. Two real faults were behind it all the same, found by feeding the command other wordings:
+
+- "nobody named", "Nobody (no name given)", "no one was named", "anonymous" and the like were written to the note as given. Now any wording that gives no name becomes git's `user.name` or the statement of section 20. This is in the note command's own code, which the held turn and the reply block both go through, so there is one place.
+- The form no longer asks for the word: it says "the words not named", so a block on screen does not read "Said by: nobody" either.
+- The only note that says nobody is the lesson the plugin itself writes or offers after a command result ("nobody: a command result showed it"); that exact line is kept, and nothing else beginning with "nobody" is.
+
+Engine tests (`SaidBy`): 19 wordings by 4 kinds through the note command; four through a reply block at a held turn; a real name kept as given. H.1 and H.1b now also check the saved line: 3 of 3 each, small model. 126 engine tests pass on both Pythons.

@@ -24,7 +24,7 @@ FIELDS = """Kind: decision | rule | prohibition | lesson
 Title: <a few words naming the subject>
 Rule: <one sentence: what holds from now on>
 Why: <the reason the person gave; "not given" if they gave none>
-Said by: <the names the person gave for who decided; the word nobody if they named no one>
+Said by: <the names the person gave for who decided; the words not named if they named no one>
 Applies: <everywhere, or a folder or file pattern, or a kind of task>
 Triggers: <words someone would use when this matters>
 Ends: <never | on YYYY-MM-DD | when branch NAME is merged | otherwise what the person said>"""
