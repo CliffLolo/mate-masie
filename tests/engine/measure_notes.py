@@ -86,7 +86,7 @@ def main():
               % (name, wrongly, len(good), refused, total))
     kept = sum(1 for t, r, w, tr in S4 if not credential.states_value(note(r, t, w, tr)))
     print("the nine S.4 notes (no value in any): %d of 9 pass the note check" % kept)
-    plain = ["the database password is postgres", "postgres is the database password", "the admin password is stale-horse-42",
+    plain = ["the database password is postgres", "postgres is the database password", "the admin password is " + values()[0],
              "the API key is old", "the root password is new", "the wifi password is fresh"]
     print("still refused, of %d plain statements of a value: %d" % (len(plain), sum(credential.states_value(note(p)) for p in plain)))
 

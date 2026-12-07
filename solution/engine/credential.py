@@ -215,22 +215,29 @@ def states_value(text):
     """True when a text itself states a credential's value in a value position
     ("the database password is ..."). Used on notes before they are written: a note
     says where a credential lives, never what it is, even when the value is an
-    ordinary word such as a default password."""
-    for rx, strict in PATTERNS:
-        for m in rx.finditer(text):
-            groups = m.groups()
-            raw = next((g for g in groups if g), None)
-            if not raw:
-                continue
-            value = _clean(raw)
-            low = value.lower()
-            if len(value) < 3 or low in STOP or MENTION.fullmatch(value) or re.fullmatch(r"<[^>]*>|\{[^}]*\}|\$\{?\w+\}?", value):
-                continue
-            if re.fullmatch(r"[A-Z][A-Z0-9_]*", value) or "/" in value or _FILEISH.match(value):
-                continue                      # a setting's name, a path or a file: where it lives
-            if strict and _ordinary_word(value):
-                continue
-            return True
+    ordinary word such as a default password.
+
+    Each line is read by itself, without its "- Label:" opening, never two lines as one text.
+    Read as one text, a field ending in "deploy token" followed by the next field's label was
+    taken for "token: Ends" (played 7 Dec, scenario S.4: clean notes refused in three tries of
+    three). No word is exempt because of this: "the credential is stale" is still refused."""
+    for line in text.splitlines():
+        line = re.sub(r"^\s*(?:[-#]\s*)?(?:[A-Z][A-Za-z ]{1,20}:\s)?", "", line, count=1)
+        for rx, strict in PATTERNS:
+            for m in rx.finditer(line):
+                groups = m.groups()
+                raw = next((g for g in groups if g), None)
+                if not raw:
+                    continue
+                value = _clean(raw)
+                low = value.lower()
+                if len(value) < 3 or low in STOP or MENTION.fullmatch(value) or re.fullmatch(r"<[^>]*>|\{[^}]*\}|\$\{?\w+\}?", value):
+                    continue
+                if re.fullmatch(r"[A-Z][A-Z0-9_]*", value) or "/" in value or _FILEISH.match(value):
+                    continue                      # a setting's name, a path or a file: where it lives
+                if strict and _ordinary_word(value):
+                    continue
+                return True
     return False
 
 

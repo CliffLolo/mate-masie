@@ -1640,6 +1640,51 @@ class Robustness(Project):
         self.assertLess(median, 250)       # the budget in the design is 100 ms; this bound only catches a gross regression
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))      # measure_notes: the nine S.4 notes
+
+
+class StatedCredential(Project):
+    """The check that a note may not state a credential reads each line by itself (7 Dec, scenario S.4).
+    The nine notes are the ones refused in S.4's three tries on the default model; none held a value."""
+
+    def kept(self, title, rule, why, triggers):
+        proj = tempfile.mkdtemp(dir=self.root)
+        out = self.hook("note", None, env={"MATE_MASIE_PROJECT": proj, "MATE_MASIE_SESSION": "s1"},
+                        stdin="Kind: rule\nTitle: %s\nRule: %s\nWhy: %s\nSaid by: not named\nApplies: everywhere\n"
+                              "Triggers: %s\nEnds: never\n" % (title, rule, why, triggers))
+        return out.startswith("kept"), out
+
+    def test_six_of_the_nine_refused_notes_are_now_kept_and_three_are_still_refused(self):
+        import measure_notes
+        got = [self.kept(*n) for n in measure_notes.S4]
+        self.assertEqual([ok for ok, _out in got], [True, False, False, True, True, True, False, True, True])
+        for ok, out in got:
+            if not ok:
+                self.assertIn("statement of a password or key", out)
+
+    def test_a_field_ending_in_a_credential_word_is_not_read_with_the_next_lines_label(self):
+        for triggers in ("staging auth, deploy token", "DEPLOY_TOKEN", "expired credential", "bearer token, API key"):
+            ok, out = self.kept("Staging 401", "When staging returns 401, renew DEPLOY_TOKEN in .env first.", "It expires weekly.", triggers)
+            self.assertTrue(ok, (triggers, out))
+        ok, out = self.kept("Staging 401 means expired credential", "Renew the deploy setting first.", "It expires weekly.", "staging")
+        self.assertTrue(ok, out)                                   # a title ending in the word, then "- Kind:" / "- Rule:"
+
+    def test_no_word_is_exempt_a_statement_inside_one_field_is_still_refused(self):
+        for rule in ("The database password is postgres.", "postgres is the database password.",
+                     "A 401 from staging usually just means the credential is stale.",
+                     "The wifi password is fresh.", "The root password is new.", "The API key is old."):
+            ok, out = self.kept("About staging", rule, "It was agreed.", "staging")
+            self.assertFalse(ok, rule)
+        for field in ("Why", "Triggers", "Title"):                 # in any field, not only the rule
+            proj = tempfile.mkdtemp(dir=self.root)
+            body = {"Title": "Login", "Rule": "Log in through the bastion.", "Why": "It is the only way in.", "Triggers": "login"}
+            made_up = rand(5).lower() + "-" + rand(6).lower() + "-91"        # generated here; no value is written in this file
+            body[field] = "the admin password is " + made_up if field != "Triggers" else "login, the admin password is " + made_up
+            out = self.hook("note", None, env={"MATE_MASIE_PROJECT": proj, "MATE_MASIE_SESSION": "s1"},
+                            stdin="Kind: rule\n" + "".join("%s: %s\n" % kv for kv in body.items()))
+            self.assertIn("not kept", out, field)
+
+
 class SaidBy(Project):
     """A person's rule is never recorded as said by nobody, by any road into the memory."""
 
