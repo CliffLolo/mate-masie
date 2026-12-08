@@ -1210,6 +1210,74 @@ class Lessons(Project):
         self.assertIn("node --test", self.pre("npm test"))           # next session: stopped once with the working command
         self.assertEqual(len(self.lessons()), 1)
 
+    # ---- the agent writes the fuller command it really ran (second rehearsal of scene d, 7 Dec)
+
+    # The shell lines of that session, as recorded, and the note command the agent then ran.
+    R2_LINES = (("npm test 2>&1 | tail -50", 'npm error Missing script: "test"\nnpm error'),
+                ("node --test tests/ 2>&1 | tail -40", "# tests 1\n# pass 0\n# fail 1"),
+                ("node --test tests/*.test.js 2>&1 | tail -40", "# tests 2\n# pass 2\n# fail 0"))
+    R2_NOTE = ("Kind: lesson\nTitle: Running the tests: npm test fails here\n"
+               "Rule: For running the tests in this project, use `node --test tests/*.test.js`; `npm test` fails here.\n"
+               "Why: package.json has no \"test\" script, so `npm test` stops with \"Missing script\" before any test runs.\n"
+               "Said by: nobody: a command result showed it\nApplies: everywhere\n"
+               "Triggers: run the tests, running the tests, run tests, test suite, tests pass, tests fail, npm test, node --test\n"
+               "Guard: command npm test\nInstead: run `node --test tests/*.test.js`\nEnds: never\n")
+
+    def rehearsal_2(self, note=None):
+        said = ""
+        for line, output in self.R2_LINES:
+            said = self.ok(line, output) or said
+        self.assertIn("`node --test` has just run", self.offered_command(said)[0])      # the offer names the cut command
+        return self.hook("note", None, stdin=note or self.R2_NOTE, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"})
+
+    def test_the_fuller_command_the_agent_ran_is_kept_as_the_offered_lesson(self):
+        out = self.rehearsal_2()
+        self.assertIn("kept:", out)
+        self.assertIn("CLAUDE.md line 3 named the failing command and now names the working one", out)
+        lesson = self.lessons()[0]
+        self.assertEqual(lesson["said by"], "nobody: a command result showed it")
+        self.assertNotIn("the person said it", lesson["source"])                     # what the rehearsal's note wrongly said
+        self.assertIn("the agent, which read the output of `node --test tests/*.test.js`", lesson["source"])
+        self.assertFalse(lesson.get("recorded by"))
+        self.assertTrue(lesson["ends"].startswith("when `npm test` works again"))
+        self.assertEqual(lesson["instead"], "run `node --test tests/*.test.js`")
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD.replace("`npm test`", "`node --test tests/*.test.js`"))
+        self.assertIn("node --test tests/*.test.js", self.pre("npm test"))
+
+    def test_a_command_that_only_looks_like_the_offered_one_is_not_the_offered_lesson(self):
+        for other in ("node --testing tests/x.js", "npx node --test tests/x.js", "pytest"):
+            self.setUp()
+            out = self.rehearsal_2(self.R2_NOTE.replace("node --test tests/*.test.js", other))
+            with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+                self.assertEqual(f.read(), self.MD, other)                           # no line is changed for it
+            for lesson in self.lessons():
+                self.assertNotIn("a command result showed it: `npm test` failed", lesson["source"], other)
+
+    def test_what_the_shell_would_join_on_is_not_part_of_the_command(self):
+        import main
+        self.assertEqual(main.offered_working_command("run `node --test tests/*.test.js 2>&1 | tail -40`", "node --test"),
+                         "node --test tests/*.test.js")
+        self.assertEqual(main.offered_working_command("run `node --test tests/a.js; rm -rf x`", "node --test"), "node --test tests/a.js")
+        self.assertEqual(main.offered_working_command("run `node --test && echo ok`", "node --test"), "node --test")
+        self.assertEqual(main.offered_working_command("run `node --test`", "node --test"), "node --test")
+        self.assertEqual(main.offered_working_command("run node --test tests/a.js", "node --test"), "node --test tests/a.js")
+        self.assertEqual(main.offered_working_command("run `echo hi | node --test`", "node --test"), "")
+        self.assertEqual(main.offered_working_command("run `node --test " + "a" * 300 + "`", "node --test"), "")
+
+    def test_a_fuller_command_the_filter_refuses_keeps_no_note_and_changes_no_line(self):
+        value = "".join(random.choice(string.ascii_letters + string.digits) for _ in range(36))      # made at run time
+        token = "gh" + "p_" + value
+        out = self.rehearsal_2(self.R2_NOTE.replace("node --test tests/*.test.js", "node --test tests/a.js --token " + token))
+        self.assertIn("not kept", out)
+        self.assertEqual(self.lessons(), [])
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            self.assertEqual(f.read(), self.MD)
+        for folder, _dirs, names in os.walk(self.proj):
+            for name in names:
+                with open(os.path.join(folder, name), errors="replace") as f:
+                    self.assertNotIn(value, f.read(), name)
+
     def test_nothing_is_offered_without_an_earlier_failure_and_a_lesson_typed_unasked_changes_no_line(self):
         self.assertEqual(self.ok("node --test 2>&1 | tail -5", "# pass 2"), "")          # nothing failed before it
         out = self.hook("note", None, env={"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"},

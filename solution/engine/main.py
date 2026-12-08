@@ -788,6 +788,23 @@ def post_ok(data):
         out({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n".join(said)}})
 
 
+SHELL_JOIN = re.compile(r"\s+\d*[<>]|[|;&<>\n\r`]|\$\(")
+
+
+def offered_working_command(instead, works):
+    """The working command the agent wrote on the Instead line of an offered lesson, when it is the
+    offered command or starts with it word for word; otherwise "". Read from the first `...` on the
+    line, or the whole line after "run". Cut where the shell would join something else on (a pipe, a
+    redirect, ; or &): what follows is not the command. At most 200 characters."""
+    m = re.search(r"`([^`]+)`", instead or "")
+    text = m.group(1) if m else re.sub(r"(?i)^\s*run\s+", "", instead or "")
+    text = " ".join(SHELL_JOIN.split(text, 1)[0].split())
+    want = works.split()
+    if not want or text.split()[:len(want)] != want or len(text) > 200:
+        return ""
+    return text
+
+
 def offer_lesson(proj, sid, cmd, kind):
     """A command of a known kind has run in a line whose own result is hidden, after another
     command of that kind failed in this session. Code writes nothing. The agent is given the
@@ -1093,13 +1110,18 @@ def note_cli():
     if old_note:
         note["replaces"] = "\"%s\" (%s, said by %s on %s)" % (old_note.get("rule", ""), old_note["path"],
                                                              old_note.get("said by", "?"), old_note.get("said on", "?"))
-    # A lesson the plugin offered after a command result (the agent read the output and decided):
-    # it is recognised by the failing command and the working one, both as offered in this session.
+    # A lesson the plugin offered after a command result (the agent read the output and decided).
+    # It is recognised by the failing command, as offered in this session, and a working command
+    # that starts with the offered one: the offer cuts a command at the first word that is not plain
+    # (`node --test` for `node --test tests/*.test.js`), and the agent may write the one it really ran.
+    # That fuller command is what the lesson and the line in CLAUDE.md then name. It passes the same
+    # filter as every write; a command the filter refuses keeps no note and changes no line.
     offered = None
     if note["kind"] == "lesson":
         for o in st.get("lesson_offers") or []:
-            if note.get("guard", "").strip().lower() == ("command " + o["sig"]).lower() and ("`%s`" % o["works"]) in note.get("instead", ""):
-                offered = o
+            ran = offered_working_command(note.get("instead", ""), o["works"])
+            if ran and note.get("guard", "").strip().lower() == ("command " + o["sig"]).lower():
+                offered = dict(o, works=ran)
     if offered:
         note["said by"] = COMMAND_SHOWED_IT
         note["recorded by"] = ""
