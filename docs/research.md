@@ -167,7 +167,7 @@ Across all of these: **nobody turns a learned rule into a block after repeated b
 - a warning, then a PreToolUse deny after one to three breaks;
 - a regex scrubber plus the literal values from env files.
 
-Thirteen of the eighteen claim all six jobs. The strongest three (say-once, marjan89's "gate", nikashio) have 6,000 to 11,000 lines, red-team secret suites and, in one case, a 146-case offline eval. One entry claims all four extensions.
+Thirteen of the eighteen claim all six jobs. The strongest three (entry A, entry B, entry C) have 6,000 to 11,000 lines, red-team secret suites and, in one case, a 146-case offline eval. One entry claims all four extensions.
 
 What I found nobody doing: a model judging duplicates and contradictions (everyone uses word overlap), re-checking a rule's claim against the code's meaning, shaping the kept text for a reading model, or handling failures other than Bash. Three of the strongest entries never write `CLAUDE.md` themselves and tell Claude to make the edit, which is refused in a default-mode headless session (A.1 fact 11). Several keep their store in a folder whose name a Proxify-style reader would not recognise as memory.
 

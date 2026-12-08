@@ -247,7 +247,7 @@ is judged "`shown`, `partly`, `not shown` or `can't tell`". [read at source]
 
 Separately a top-level file named `memory.md` (any case) is collected, and a vault-name pattern (line 1806) accepts folders named
 vault, notes, brain, wiki, kb, knowledge, journal, memory, memories. A store in a folder with a brand name is invisible to this
-inventory. Two entries in the field use such names (`.say-once/`, `.nsit/`).
+inventory. Two entries in the field use such names (`.entry-a/`, `.nsit/`).
 
 ### Finding P4 — Proxify's secret scrubber flags ordinary record lines [tested]
 The reader never sees a block that "holds a secret": `setup_map.has_secret(text)` is true whenever `inventory.scrub()` would change
@@ -277,33 +277,33 @@ positive is not a dropped quote, it is a zero. Either way the cost of avoiding i
 
 ## S10. Competitors — three spot-checks CONFIRMED; no new entry since 10:30 UTC
 
-- paulo-raoni/say-once (main, `0f3d868`, 5 Dec): `solution/skills/say-once/SKILL.md:50` "The person sees and accepts that change.
-  say-once never writes CLAUDE.md itself."; `remember.py:157–161` prints "Append this block to CLAUDE.md with Edit:" / "Replace the
-  say-once block in CLAUDE.md ... with this". The only file writes in `solution/lib` are the store/state and a key file. CONFIRMED.
-- nikashio/Proxify-Hackathon (main, `f54d0f7`, 4 Dec): README line 50: "It never edits your `CLAUDE.md` or rules files itself. When a
+- entry A (main, `0f3d868`, 5 Dec): `solution/skills/entry-a/SKILL.md:50` "The person sees and accepts that change.
+  entry A never writes CLAUDE.md itself."; `remember.py:157–161` prints "Append this block to CLAUDE.md with Edit:" / "Replace the
+  entry A block in CLAUDE.md ... with this". The only file writes in `solution/lib` are the store/state and a key file. CONFIRMED.
+- entry C (main, `f54d0f7`, 4 Dec): README line 50: "It never edits your `CLAUDE.md` or rules files itself. When a
   new decision contradicts a line there, it tells Claude which `file:line` to replace, and Claude makes the edit in the same turn."
   CONFIRMED.
-- teoad95/never-say-it-twice (main, `b11e443`, 4 Dec): `solution/scripts/nsit.py:356` builds `["claude", "-p", "--model", MODEL,
+- entry H (main, `b11e443`, 4 Dec): `solution/scripts/nsit.py:356` builds `["claude", "-p", "--model", MODEL,
   "--tools", "", "--max-turns", "1", ...]`, `MODEL` default "haiku"; README: "It costs about $0.001 and takes 2–4 s per call."
   CONFIRMED that it makes a hook-time model call. "The only one in the field" I did not re-verify across all 18 repos.
 - Refresh at 10:58 UTC (`gh search repos never-say-it-twice --sort updated`, `gh search code` on plugin.json and README, the
-  starter's fork list): **no repo that C1b did not already list.** Two listed entries pushed after 10:30: mostafasayed (10:51,
-  "Enforce a rule by itself when it is broken after an earlier session") and oqsan-syan (10:40, "Step 6: bring a rule up only where
+  starter's fork list): **no repo that C1b did not already list.** Two listed entries pushed after 10:30: entry D (10:51,
+  "Enforce a rule by itself when it is broken after an earlier session") and entry M (10:40, "Step 6: bring a rule up only where
   it belongs"). Private repos and oddly named repos stay invisible. [tested]
 
-What the three strongest (say-once, marjan89 "gate", nikashio) do that we would have to match — from C1b plus my reads:
-1. **A measured secret defence, not a regex list.** nikashio's README: the first version "let 21 fake secrets reach disk"; three
+What the three strongest (entry A, entry B, entry C) do that we would have to match — from C1b plus my reads:
+1. **A measured secret defence, not a regex list.** entry C's README: the first version "let 21 fake secrets reach disk"; three
    review rounds then found `sudo -u`, `$(...)`, `cd x && echo > file`, and "`bash -c`, `eval` or a variable carried a write past a
    file guard and a token into `CLAUDE.md`"; phrasings such as "the password was ..." stored while a harmless sentence about a
-   password *field* was refused. say-once reads `.env*` values for exact-match and deletes anything in its store that is not a
+   password *field* was refused. entry A reads `.env*` values for exact-match and deletes anything in its store that is not a
    scrubbed rule file. gate ships gitleaks rules and fails closed.
-2. **Claude makes the CLAUDE.md edit, the plugin only says what to change** (say-once, nikashio) — so every change is a visible,
+2. **Claude makes the CLAUDE.md edit, the plugin only says what to change** (entry A, entry C) — so every change is a visible,
    acceptable Edit and the plugin cannot corrupt the file.
 3. **A block that Claude cannot lift on its own**, kept narrow: two strikes then block; self-tamper protection on the rule and
-   store; strike counts kept out of the committed file (nikashio found a strike written to the committed file "blocking the next
+   store; strike counts kept out of the committed file (entry C found a strike written to the committed file "blocking the next
    teammate on a rule they never broke"). gate parses shell with tree-sitter rather than regex.
-4. **An offline test corpus**: nikashio 146 cases with a holdout and an injected-token count per run (22,416 tokens over 129
-   cases); gate a recorded-replay corpus; say-once red-team suites.
+4. **An offline test corpus**: entry C 146 cases with a holdout and an injected-token count per run (22,416 tokens over 129
+   cases); entry B a recorded-replay corpus; entry A red-team suites.
 
 ---
 
@@ -353,7 +353,7 @@ What the three strongest (say-once, marjan89 "gate", nikashio) do that we would 
   a hook when a specific file changes on disk, whatever wrote it, use FileChanged instead of matching file-editing tools by name."
   [read at source: https://code.claude.com/docs/en/hooks-guide.md , hooks.md]
 - Proxify's own order is context first: "1. Inject the rule as context before the tool call first." A first-touch deny to deliver a
-  rule (say-once does this) skips their step 1. And "the first mistake gets at most level 0".
+  rule (entry A does this) skips their step 1. And "the first mistake gets at most level 0".
 - Not found: any report of Claude "giving up" or looping forever after a single deny. [unverified gap — absence, not safety]
 
 ### E3. "A memory plugin should write to CLAUDE.md at all"
@@ -386,7 +386,7 @@ What the three strongest (say-once, marjan89 "gate", nikashio) do that we would 
   guardrail patterns run before the question filter. It is evidence against regex cue lists (which most of the field uses, and
   which our model call would sit behind as a trigger), not direct evidence against a model.
   [read at source: https://github.com/BayramAnnakov/claude-reflect/issues/43]
-- "Who said it": a UserPromptSubmit hook sees only the prompt text. Nothing in it names the speaker; teoad95 uses
+- "Who said it": a UserPromptSubmit hook sees only the prompt text. Nothing in it names the speaker; entry H uses
   `git config user.name`, which is whoever owns the machine (on the organisers' account, the organiser), and a decision quoted from
   a third person ("Anna said we freeze the API") has a different owner than the typist. A cheap model asked for "who" will fill the
   field. No source measures this. [my inference]
@@ -398,8 +398,8 @@ What the three strongest (say-once, marjan89 "gate", nikashio) do that we would 
   all while explicit project memory rules and CLAUDE.md instructions prohibited `--no-verify`." #29709 above (Edit blocked three
   times → Python write through Bash). [read at source: https://github.com/anthropics/claude-code/issues/40117]
 - The two strongest competitors both had to add self-tamper protection and both found shell wrappers defeating their guards
-  (nikashio README, quoted in S10).
-- Wrong-person blocks: nikashio — a strike stored in the committed file ended up "blocking the next teammate on a rule they never
+  (entry C README, quoted in S10).
+- Wrong-person blocks: entry C — a strike stored in the committed file ended up "blocking the next teammate on a rule they never
   broke".
 - Counting "violations" needs a detector. TellOnce: 19 of 31 rules could not be checked from observable events at all. For those,
   "two violations" can only be counted from the person complaining, i.e. a regex or model reading the prompt — with E4's error rate
@@ -414,7 +414,7 @@ What the three strongest (say-once, marjan89 "gate", nikashio) do that we would 
   `od -c` on it. The octal dump printed the raw bytes ... and that output was **not** redacted." Any byte-splitting or re-encoding
   (octal/hex dump, base64, URL-encoding, JSON-escaped, quoted-printable) defeats exact-value match.
   [read at source: https://forum.cursor.com/raw/161553]
-- nikashio's audit trail (S10): secrets in a sentence "with words in between"; `.env` files in monorepo subfolders (exact-value
+- entry C's audit trail (S10): secrets in a sentence "with words in between"; `.env` files in monorepo subfolders (exact-value
   lists built from the root `.env` miss them); a secret carried through `bash -c`, `eval` or a variable into CLAUDE.md; and the
   opposite failure — a public id refused "because it sat in `.env`, although the repo already committed it in its config".
 - Short and low-entropy values: an `.env` holds things like a port, `true`, `localhost`, a DB name, a short test password.
@@ -480,9 +480,9 @@ What the three strongest (say-once, marjan89 "gate", nikashio) do that we would 
 | S9i | READER grades | CONFIRMED | scorer reuse unverified |
 | S9j | memory-folder regex | [tested] | `.nsit`, `.claude/nsit` do not match |
 | S9k | secret label family | [tested] | Author, Keywords, Bypass, Passes unsafe; also 40-hex commit ids |
-| S10a | say-once never writes CLAUDE.md | CONFIRMED | |
-| S10b | nikashio names file:line, Claude edits | CONFIRMED | |
-| S10c | teoad95 hook-time Haiku call | CONFIRMED | "only one in the field" not re-checked |
+| S10a | entry A never writes CLAUDE.md | CONFIRMED | |
+| S10b | entry C names file:line, Claude edits | CONFIRMED | |
+| S10c | entry H hook-time Haiku call | CONFIRMED | "only one in the field" not re-checked |
 | S10d | new entries since 10:30 UTC | none found | two existing entries pushed |
 
 ## The five findings that most threaten the planned design
@@ -557,7 +557,7 @@ What the three strongest (say-once, marjan89 "gate", nikashio) do that we would 
   call; a deny only after a further miss, only for a rule with an observable trigger, with "the command to type instead"; warn-only
   for what is cheap to redo. Source: `checks.md:19,32`, `hooks.md:90`, context.yaml:793. Serves: job 6. Cost M. Risk: the scenario
   may expect a block by the second break — make the threshold one constant and test both settings.
-- **Cover Bash when guarding a file, and guard the guard.** Source: #29709, #40117, nikashio's review rounds, Proxify "LLM config
+- **Cover Bash when guarding a file, and guard the guard.** Source: #29709, #40117, entry C's review rounds, Proxify "LLM config
   gaming". Serves: job 6. Cost M–L. Risk: shell parsing by regex is where every competitor leaked; keep guards few and narrow.
 - **Phrase injected text as facts about the project, not orders.** "This project records agreed decisions with `<cli>`; none is
   recorded for this turn yet" rather than "you MUST run". Source: hooks.md line 1208. Serves: capture (all jobs). Cost S. Risk:
@@ -576,7 +576,7 @@ What the three strongest (say-once, marjan89 "gate", nikashio) do that we would 
 ## Could not verify
 
 - Whether the hackathon scorer reuses Proxify's `READER` prompt, `MEM_NAME`, or the `scrub()` secret check. Inference only.
-- Whether "teoad95 is the only hook-time model call" still holds across all 18 entries (I re-read 3 repos, not 18).
+- Whether "entry H is the only hook-time model call" still holds across all 18 entries (I re-read 3 repos, not 18).
 - Anthropic issues #1723 and #4590 (built-in memory command overwriting CLAUDE.md): seen in search results only, not opened.
 - No source found that measures: how often current Claude Code obeys an injected nudge to run a CLI; the accuracy of a Haiku-class
   model extracting decisions (and "who said it") from coding prompts; what Claude does after exactly one deny (give up vs retry vs

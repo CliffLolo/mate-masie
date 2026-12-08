@@ -23,7 +23,7 @@ Link convention: `blob/HEAD/` resolves to each repository's default branch.
 | `zilliztech/claude-context` | Exists (12,754 stars, MIT) but is a code-search MCP, not rules or memory. Left out. | [read at source] README |
 | A memory plugin in the official marketplace | None. The 43 directories under `plugins/` and 14 under `external_plugins/` contain no memory plugin; the nearest are `claude-md-management`, `hookify`, `security-guidance`, `learning-output-style`, and the external `serena`. | [read at source] `gh api repos/anthropics/claude-plugins-official/contents/plugins` |
 
-Noted in passing (outside this area, worth a look by whoever covers competitors): `gh search repos never-say-it-twice` lists about 17 public entries for this same hackathon pushed 4–5 Dec 2026. I opened one (`dimigeorgiou/never-say-it-twice`) only far enough to answer question 1 below. [read at source]
+Noted in passing (outside this area, worth a look by whoever covers competitors): `gh search repos never-say-it-twice` lists about 17 public entries for this same hackathon pushed 4–5 Dec 2026. I opened one (`entry J`) only far enough to answer question 1 below. [read at source]
 
 ---
 
@@ -285,7 +285,7 @@ Depth note: for tdd-guard, dcg, selvedge, diet103, plur, presence, reflection-ho
 | hookify | `warn` or `block` chosen by hand per rule; no counter | none | edit the rule file to `warn` or `enabled: false` | [read at source] |
 | gryph | Separate rule actions; session-wide counters usable in conditions, no per-rule hit count | SQLite | operator approval with scope once/session/window | [read at source: docs] |
 
-One public hackathon entry opened (`dimigeorgiou`) increments a `violation_count` per rule but only after it has already blocked; the count does not drive the decision. [read at source] `solution/lib/nsit.py` in https://github.com/dimigeorgiou/never-say-it-twice
+One public hackathon entry opened (`entry J`) increments a `violation_count` per rule but only after it has already blocked; the count does not drive the decision. [read at source] `solution/lib/nsit.py` in entry J's repository
 
 So automatic remind → block for a learned project rule, with a persisted per-rule counter and a clean way for the person to lift it, is open ground.
 
