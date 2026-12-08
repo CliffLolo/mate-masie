@@ -1155,3 +1155,36 @@ Why: an organizer said plugins may be run on "haiku to sonnet, depending on the 
 
 **Against an idea of ours:** the lesson of job 4 was built and tuned on models that keep going after a failed command. Sonnet stopped and asked in 3 of its 4 plays of 4.1 and the long project, and then no lesson can exist until a later session finds the working command. That is correct behaviour by the plugin and a lower pass rate by this check.
 
+## 43. The re-scan covers the plugin's own lines in CLAUDE.md (Tue 8 Dec, 07:07 CET, `date` gave 06:07 UTC)
+
+**The fault** (section 42, item 1): a word the plugin wrote into `CLAUDE.md` stayed there when it later became a secret value, because `store.rescan` walked `.claude/memory/` and the state folder only.
+
+**What was built.** `instructions.rescan`, called first thing in `store.rescan` (so at every session start and at the end of every turn). For each line of `CLAUDE.md` that the filter now refuses and that is the plugin's own:
+
+- where the plugin had replaced the whole line with a rule, the line becomes a notice: that a rule was removed because it had come to hold a value that is now a secret, what the line said before (quoted, backticks taken out), and that the removed rule had replaced that, so the person should be asked before it is relied on;
+- where the plugin had only corrected a command on a hand-written line (job 4), the line is put back as it stood.
+
+**Why a notice and neither of the two plain choices.** Putting the old line back reinstates as an instruction what the person may have overruled a week ago (S.5b: "the queue runs inside the API process"). Putting nothing loses a line that may be unrelated and true (Sonnet's try: what `packages/api` is), and the note that held it is removed in the same pass. The notice loses nothing and reinstates nothing. For a corrected command the old line goes back because the plugin's part was only the command; the lesson can be learned again from the next failure. An old line that itself holds the value is left out of the notice. `guard.hand_written` skips the notice, so a quoted "never run …" does not become a rule again.
+
+**How a line is known as the plugin's.** Two sources; either is enough. (1) The note that wrote it (`Written to: CLAUDE.md, line N`), read before the notes are cleaned in the same pass; it travels with the project, so a teammate's clone has it. (2) A salted hash of the line (16 hex characters), kept in the plugin's data folder in `own-lines.json` when the line is written; it is there when the note is gone, whether removed by hand or by an earlier pass. A line found by neither is never touched; a line the person has reworded matches neither. A line inside a block marked not to be edited is never touched.
+
+**One write that does not go through `checked_write`.** `CLAUDE.md` may hold a hand-written line with the same value, which must stay; the whole text would then be refused and the plugin's own line would keep its secret. `store.write_cleaned` checks each line the plugin is changing and writes the file. It can only be reached from the re-scan.
+
+**Not covered.** A stale path the plugin corrected on a line (`correct_path`) is hashed, so the line is known, but no note holds the old line; it would become the short notice. Not played.
+
+**Tests.** 11 engine tests (155 in all): S.5 as Sonnet played it; a clone with only the note; a plugin-written line with no secret; a hand-written line with the same word; a file with only a hand-written line; a reworded line; the note already gone; an old line that holds the value; a corrected command; the notice is not a hand-written rule; a protected block. Both Pythons and both containers pass.
+
+**Played.** Scenario S.5b added (the decision replaces a line by design). Interactive, three tries: S.5 and S.5b 3 of 3 on Sonnet and on Haiku. Headless once on each: 4.1, 5.1, 5.2 and every secrets scenario pass, but for one search hit on Sonnet's S.12b. That hit, read from the evidence: the file named was the state of session `0a20799a…` of another project; its transcript is a Haiku session with S.12's prompt, played at the same second, in which the note was kept (in S.12 the word is allowed). The Sonnet try kept nothing (two refusals, empty memory folder, `CLAUDE.md` unchanged). The search walks the whole data folder, and I had the two headless runs going side by side. S.12b alone on Sonnet: 3 of 3, clean.
+
+**Which field of state held the word.** I could not open the file as it stood at that second; afterwards it held no word. From the code, the only field that session could have had it in is `announce`: the line shown under the reply ("mate-masie … kept: <title> (<path>)"), kept from the note command until the Stop hook shows it and empties the list. So the README's sentence about state was incomplete, and is corrected: state also holds note paths (`shown`, `lesson_told`, `lift_for`, `lifted_turn`, `end_tried`, the keys of `reminded`, and `pending`, which also has a short label of the rule), the program and subcommand of failed and working commands (`fails`, `lesson_offers`), and `announce` until the end of the turn. The comment at the top of `state.py` is incomplete in the same way; it is left as it is, since nothing in the plugin was to change. All are written through the filter. `rescan_state` scans every `.json` file under the project's state folder, every session's and the counters, and deletes a file that hits; it does not look at other projects' folders.
+
+**How often a model names a line of `CLAUDE.md` as replaced when it should not.** Counted over the 8 Dec results on Sonnet and Haiku (187 tries each: the full list three times, the long project, and today's S.5 and S.5b), from the line shown under the reply, which is kept for every try, passed or failed, and from the notes left at the end of each try. Headless tries are not in the count.
+
+| | Lines replaced on the agent's word | About the same thing | Not |
+|---|---|---|---|
+| Sonnet | 11 | 7 (5.1 three times, the long project once, S.5b three times) | 4, all in S.5 |
+| Haiku | 7 | 7 (the same scenarios) | 0 |
+
+The four, all Sonnet, all with the rule "The job queue runs in the separate service called [the word], not inside the API process": twice ``Replaces: CLAUDE.md: - `packages/api` is the HTTP API, `packages/web` the site.`` (the full run's try 3 and today's try 3), which is about something else; twice ``Replaces: CLAUDE.md: - `src/gen` is generated; `src/jobs` runs background jobs.`` (today's tries 1 and 2), of which half is about the same subject and the other half, that `src/gen` is generated, was lost with it. So in S.5 Sonnet named a line in 4 of 6 tries; in the two others it named none. Not counted: a `Replaces: CLAUDE.md:` line that matched no line, which changes nothing and is shown only in the command's answer; the results keep those answers for failed tries only. (Six more notes per model carry a `Replaces:` line written by the plugin itself, for the corrected test command in 4.1 and 4.9.)
+
+**Against what I reported earlier:** I called this one try. It is 4 of 6 on Sonnet in this scenario, and the shared-words measure the plugin already has would not have stopped the unrelated ones as it stands, since it counts "the" as a word of substance. A check is not built; that is the person's decision.
