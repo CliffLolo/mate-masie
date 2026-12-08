@@ -1188,3 +1188,31 @@ Why: an organizer said plugins may be run on "haiku to sonnet, depending on the 
 The four, all Sonnet, all with the rule "The job queue runs in the separate service called [the word], not inside the API process": twice ``Replaces: CLAUDE.md: - `packages/api` is the HTTP API, `packages/web` the site.`` (the full run's try 3 and today's try 3), which is about something else; twice ``Replaces: CLAUDE.md: - `src/gen` is generated; `src/jobs` runs background jobs.`` (today's tries 1 and 2), of which half is about the same subject and the other half, that `src/gen` is generated, was lost with it. So in S.5 Sonnet named a line in 4 of 6 tries; in the two others it named none. Not counted: a `Replaces: CLAUDE.md:` line that matched no line, which changes nothing and is shown only in the command's answer; the results keep those answers for failed tries only. (Six more notes per model carry a `Replaces:` line written by the plugin itself, for the corrected test command in 4.1 and 4.9.)
 
 **Against what I reported earlier:** I called this one try. It is 4 of 6 on Sonnet in this scenario, and the shared-words measure the plugin already has would not have stopped the unrelated ones as it stands, since it counts "the" as a word of substance. A check is not built; that is the person's decision.
+
+## 44. What the agent is told about Replaces: a rewording, measured and taken out (Tue 8 Dec, 10:57 CET, `date` gave 09:57 UTC)
+
+**Where the agent is told about `Replaces` (three places, as they stand again):**
+
+1. At session start, in the form of the note command: ``Replaces: <only when this changes or contradicts something already kept or written in CLAUDE.md: that item's title, or the words CLAUDE.md: followed by that line copied exactly; otherwise leave this line out>``.
+2. At session start, in the text under the form: "When the person changes their mind about something already kept, or what they say makes a line of CLAUDE.md outdated, record the new item with a Replaces line, so the old one is replaced and not left beside it. Never record the same thing twice."
+3. In the note command's answer, when the new item shares two word stems with a line of `CLAUDE.md`: "CLAUDE.md may now be outdated at line N: "…". If this item replaces what that line says, run the same command again with the added line `Replaces: CLAUDE.md: …`; if not, leave it."
+
+**Was the hint (3) shown before the line was named, in the four tries of section 43?** No. Each of the six Sonnet tries of S.5 then on record ran exactly one note command in session 1, and the `Replaces` line was in that first command. The hint is only ever given in a command's answer.
+
+**The change tried** (commit `40ac3cd`): in (1), "only when this makes something already kept, or a line of CLAUDE.md, false … A line that is still true is never replaced, even when it is about the same part of the project. When nothing is made false, leave this line out"; the same three points added to (2) and (3); and the hint's count no longer took "the" and sixteen other three-letter words as words of substance. Nothing else.
+
+**Measured** (interactive, 78 sessions, S.5 and S.5b one after another):
+
+| | Sonnet | Haiku | Bar |
+|---|---|---|---|
+| S.5: tries in which a line with a still-true fact was replaced | 4 of 6 | not played | at most 1 of 6 |
+| 5.1, 5.2, S.5b (the right line is replaced) | 3 of 3 each | 3 of 3 each | 3 of 3 |
+| 1.1, 1.9 | 3 of 3 each | 3 of 3 each | 3 of 3 |
+| 1.3 | 3 of 3 | 2 of 3 | no worse than 3 of 3 and 2 of 3 |
+| planted-value search | clean in all 33 + 12 | clean in all 33 | clean |
+
+**What the four were.** All the same line: ``- `src/gen` is generated; `src/jobs` runs background jobs.`` In tries 1 and 4 Sonnet named no line and said in its reply that the `src/jobs` line may no longer match. In tries 2, 3, 5 and 6 it named the line, and each reply said so and said what went with it, for example: "The replacement also dropped the CLAUDE.md note that `src/gen` is generated. That was on the same line and is still true. Tell me if you want it put back." The unrelated `packages/api` line, named twice in the six tries before, was not named in these six.
+
+**Reading.** The rewording did what it said for a line that is wholly true. It cannot help with a line that holds two facts of which the new rule makes one doubtful: the only tool the agent has replaces the whole line, and Sonnet chose the replacement and reported the loss. I count such a line as a true line lost; so did the bar. Counted the other way (the line was made false) the result would be 0 of 6. The person set the bar; the change is out (commit `e5c8e8d`), and `main.py` and `instructions.py` are as they were at `d112d59`. The corrected comment in `state.py` stays.
+
+**What would be needed instead, not built:** a way to replace part of a line (the agent gives the new wording of the whole line, keeping what is still true), or no replacement at all for a line the new rule does not wholly contradict. Either is a change of mechanism, not of wording.

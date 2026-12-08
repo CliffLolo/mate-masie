@@ -65,6 +65,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Tue 8 Dec, 07:07 CET, `date` gave 06:07 UTC.** S.5 is fixed: the re-scan now covers the lines the plugin itself wrote into `CLAUDE.md`. 155 engine tests on both Pythons and both containers; S.5 and the new S.5b 3 of 3 on Sonnet and on Haiku; the secrets, job 5 and 4.1 scenarios once headless on each (one search hit on Sonnet's S.12b came from a Haiku try I was playing at the same moment; alone it was 3 of 3). The 11:00 limit for this change was dropped by you. S.5 is out of the README's known limits; a new one is in (a line of `CLAUDE.md` named as replaced is replaced even when unrelated: 4 of 6 on Sonnet in S.5, nowhere else). Not built, waiting for your decision: a check that a named line is about the same thing. Design section 43.
 
+**Tue 8 Dec, 10:57 CET, `date` gave 09:57 UTC.** A rewording of what the agent is told about `Replaces` was tried on your word and measured: on Sonnet 4 of 6 tries of S.5 still replaced a line holding a fact that is still true, against a bar of 1, so it is taken out with a new commit. Everything else in the measurement held. The comment in `state.py` now says what state holds. The known limit stays in the README with both counts. Design section 44.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.
