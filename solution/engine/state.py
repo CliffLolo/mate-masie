@@ -1,10 +1,17 @@
 """Session state: small, per session, outside the project.
 
 It holds ids, counts, flags, salted fingerprints, and the shape of a command
-that failed (its program and subcommand, such as "npm test", its kind of task
-and its exit code). Never text the person typed, never a whole command line,
-never tool output. It is written through the same
-checked write as everything else and pruned at session start.
+that failed and of the one that then worked (its program and subcommand, such
+as "npm test", its kind of task and its exit code). It also holds some words
+that come from notes: the paths of notes that were shown, ended, lifted or
+are waiting on a blocked call (a note's file name is made from its title, and
+a blocked call keeps a short label of its rule), and, from the moment a note is
+kept until the end of that turn, the line shown under the reply (the note's
+title and path, a lesson's rule, the old line of CLAUDE.md when one was replaced).
+Never text the person typed, never a whole command line, never tool output.
+It is written through the same checked write as everything else, scanned
+again at every session start and turn end (a file that now holds a secret is
+deleted whole), and pruned at session start.
 """
 import contextlib
 import json

@@ -121,11 +121,16 @@ def stems(text):
     return {w[:5] for w in re.findall(r"[a-z][a-z0-9+#.-]{2,}", text.lower()) if w not in SMALL and len(w) >= 3}
 
 
+# Three-letter words that say nothing about a subject. Left out of the hint's count only. (Seen on 8 Dec:
+# a rule and an unrelated line "shared" two words, one of them "the".)
+COMMON = frozenset("the and for not are but all any can has was its our you who how why".split())
+
+
 def outdated_candidates(proj, note, limit=2):
     """Lines of CLAUDE.md that are about the same subject as a new item, so may now be
     outdated. Returned to the agent as a hint; code never replaces on a guess."""
     lines = read(proj) or []
-    want = stems(note.get("title", "") + " " + note.get("rule", ""))
+    want = stems(note.get("title", "") + " " + note.get("rule", "")) - COMMON
     found = []
     for i, line in enumerate(lines):
         text = _norm(line)
