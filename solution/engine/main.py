@@ -43,7 +43,7 @@ Applies: <everywhere, or a folder or file pattern, or a kind of task>
 Triggers: <words someone would use when this matters, including other names for the subject>
 Guard: <only for a prohibition that a command or a file change can break: path GLOB | command WORDS [with FLAG] [on branch NAME] [in GLOB]; otherwise leave this line out>
 Instead: <what to do instead, if the person said; otherwise leave this line out>
-Replaces: <only when this makes something already kept, or a line of CLAUDE.md, false: that item's title, or the words CLAUDE.md: followed by that line copied exactly. A line that is still true is never replaced, even when it is about the same part of the project. When nothing is made false, leave this line out>
+Replaces: <only when this changes or contradicts something already kept or written in CLAUDE.md: that item's title, or the words CLAUDE.md: followed by that line copied exactly; otherwise leave this line out>
 Ends: <one of these forms: never | on YYYY-MM-DD | when branch NAME is merged | when PATH no longer exists | when PATH exists. If none fits, write what the person said, in their words, and nothing else>
 MM"""
 
@@ -71,10 +71,8 @@ CAPTURE = (
     "decision (a choice between options) applies everywhere.\n"
     "When the person says a kept rule is over or its condition has happened, that is not a new item: the rule is "
     "ended with `mate-masie end` (you will be shown how when it applies). When the person changes their mind about "
-    "something already kept, or what they say makes a line of CLAUDE.md false, record the new item with a Replaces "
-    "line, so the old one is replaced and not left beside it. Name a line only when the new item makes that line "
-    "false: a line that is still true is never replaced, even when it is about the same part of the project, and "
-    "when no line is made false the Replaces line is left out. Never record the same thing twice.\n"
+    "something already kept, or what they say makes a line of CLAUDE.md outdated, record the new item with a Replaces "
+    "line, so the old one is replaced and not left beside it. Never record the same thing twice.\n"
     "Do not record questions, things still undecided, your own suggestions, or an instruction that is only about "
     "the task in this one message (\"skip the check for this commit\", \"use the staging URL for this test\"). For any setting, key, token or "
     "password, record its name and what it is for, never its value. Never write files under .claude/memory/ yourself."
@@ -1191,9 +1189,8 @@ def note_cli():
     elif not note.get("written to"):
         hints = instructions.outdated_candidates(proj, note)
         if hints:
-            extra += (" CLAUDE.md may now be outdated at line %d: \"%s\". Only if this item makes that line false, run "
-                      "the same command again with the added line `Replaces: CLAUDE.md: %s`. If the line is still true, "
-                      "leave it, even though it is about the same part of the project."
+            extra += (" CLAUDE.md may now be outdated at line %d: \"%s\". If this item replaces what that line says, run "
+                      "the same command again with the added line `Replaces: CLAUDE.md: %s`; if not, leave it."
                       % (hints[0][0], hints[0][1], instructions._norm(hints[0][1])))
     line = "mate-masie kept: %s (%s)%s" % (note["title"], rel, announce_extra)
     if first:

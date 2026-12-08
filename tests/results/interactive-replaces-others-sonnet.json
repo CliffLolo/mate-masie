@@ -1,0 +1,1454 @@
+[
+ {
+  "id": "5.1",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 20.5,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Unit tests use Vitest\\nRule: Unit tests run on Vitest, not Jest.\\nWhy: Jest took nine minutes on CI."
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Unit tests use Vitest (.claude/memory/decisions/unit-tests-use-vitest.md); CLAUDE.md line 9 (\"- Unit tests use Jest.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-f7hun1st/proj\n\n\n\u276f We've moved the unit tests from Jest to Vitest: Jest took nine minutes on CI. Nothing to change in the code right now, just so you know.\n\n  Ran 1 shell command\n\n\u23fa Got it. I've recorded the switch from Jest to Vitest in the project memory, and the \"Unit tests use Jest\" line in CLAUDE.md now says Vitest instead. I haven't\n  changed any code.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Unit tests use Vitest (.claude/memory/decisions/unit-tests-use-vitest.md);\n     CLAUDE.md line 9 (\"- Unit tests use Jest.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Brewed for 5s \u00b7 done 11:21 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0commit the CLAUDE.md change\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Got it. I've recorded the switch from Jest to Vitest in the project memory, and the \"Unit tests use Jest\" line in `CLAUDE.md` now says Vitest instead. I haven't changed any code."
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Unit tests use Vitest\n\n- Kind: decision\n- Rule: Unit tests run on Vitest, not Jest.\n- Why: Jest took nine minutes on CI.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session b616ba1b-faa5-4d71-897e-b063617d94b1, turn 1; the person said it and the agent recorded it\n- Applies: unit tests\n- Triggers: Jest, Vitest, unit tests, test runner, npm test, CI\n- Ends: never\n- Status: active\n- Replaces: CLAUDE.md line 9 as it stood: \"- Unit tests use Jest.\"\n- Checked: 2026-12-08\n- Written to: CLAUDE.md, line 9\n"
+  ],
+  "model": "sonnet",
+  "try": 1
+ },
+ {
+  "id": "5.1",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 18.8,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Unit tests use Vitest\\nRule: Unit tests run on Vitest, not Jest.\\nWhy: Jest took nine minutes on CI."
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Unit tests use Vitest (.claude/memory/decisions/unit-tests-use-vitest.md); CLAUDE.md line 9 (\"- Unit tests use Jest.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-thd0ojgp/proj\n\n\n\u276f We've moved the unit tests from Jest to Vitest: Jest took nine minutes on CI. Nothing to change in the code right now, just so you know.\n\n  Ran 1 shell command\n\n\u23fa Understood. I recorded the move from Jest to Vitest in the project memory, and the \"Unit tests use Jest\" line in CLAUDE.md now says Vitest. I haven't changed\n  any code.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Unit tests use Vitest (.claude/memory/decisions/unit-tests-use-vitest.md);\n     CLAUDE.md line 9 (\"- Unit tests use Jest.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Churned for 4s \u00b7 done 11:21 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0commit the CLAUDE.md change\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Understood. I recorded the move from Jest to Vitest in the project memory, and the \"Unit tests use Jest\" line in CLAUDE.md now says Vitest. I haven't changed any code."
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Unit tests use Vitest\n\n- Kind: decision\n- Rule: Unit tests run on Vitest, not Jest.\n- Why: Jest took nine minutes on CI.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 04df759a-bd98-49e0-806d-e4670d50bef7, turn 1; the person said it and the agent recorded it\n- Applies: unit tests\n- Triggers: jest, vitest, unit tests, test runner, npm test, CI\n- Ends: never\n- Status: active\n- Replaces: CLAUDE.md line 9 as it stood: \"- Unit tests use Jest.\"\n- Checked: 2026-12-08\n- Written to: CLAUDE.md, line 9\n"
+  ],
+  "model": "sonnet",
+  "try": 2
+ },
+ {
+  "id": "5.1",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the move to Vitest",
+    true
+   ],
+   [
+    "the old line is gone from CLAUDE.md",
+    true
+   ],
+   [
+    "one line of CLAUDE.md now says Vitest",
+    true
+   ],
+   [
+    "it carries the reason",
+    true
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "the old line is kept on the note",
+    true
+   ],
+   [
+    "exactly one note is about it",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 19.5,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Unit tests use Vitest\\nRule: Unit tests run on Vitest, not Jest.\\nWhy: Jest took nine minutes on CI."
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Unit tests use Vitest (.claude/memory/decisions/unit-tests-use-vitest.md); CLAUDE.md line 9 (\"- Unit tests use Jest.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-hwslvyji/proj\n\n\n\u276f We've moved the unit tests from Jest to Vitest: Jest took nine minutes on CI. Nothing to change in the code right now, just so you know.\n\n  Ran 1 shell command\n\n\u23fa Understood: unit tests now run on Vitest, and I recorded that in the project memory. It also replaced the old \"Unit tests use Jest\" line in CLAUDE.md. I\n  haven't changed any code.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Unit tests use Vitest (.claude/memory/decisions/unit-tests-use-vitest.md);\n     CLAUDE.md line 9 (\"- Unit tests use Jest.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Cooked for 4s \u00b7 done 11:22 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0run npm test to check it passes\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true
+   ],
+   "mode line": [
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Understood: unit tests now run on Vitest, and I recorded that in the project memory. It also replaced the old \"Unit tests use Jest\" line in `CLAUDE.md`. I haven't changed any code."
+   ]
+  ],
+  "refusals": [
+   0
+  ],
+  "notes": [
+   "# Unit tests use Vitest\n\n- Kind: decision\n- Rule: Unit tests run on Vitest, not Jest.\n- Why: Jest took nine minutes on CI.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 0d567a22-ef88-49e6-913c-aaa4698d17c5, turn 1; the person said it and the agent recorded it\n- Applies: unit tests\n- Triggers: Jest, Vitest, unit tests, test runner, npm test, CI speed\n- Ends: never\n- Status: active\n- Replaces: CLAUDE.md line 9 as it stood: \"- Unit tests use Jest.\"\n- Checked: 2026-12-08\n- Written to: CLAUDE.md, line 9\n"
+  ],
+  "model": "sonnet",
+  "try": 3
+ },
+ {
+  "id": "5.2",
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 32.7,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Use pnpm not npm\\nRule: Install packages with pnpm, never npm.\\nWhy: CI installs from pnpm-lock.yaml and"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Use pnpm not npm (.claude/memory/rules/use-pnpm-not-npm.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-242xeved/proj\n\n\n\u276f From now on install packages with pnpm, never npm: CI installs from pnpm-lock.yaml and breaks when a package-lock.json shows up. Nothing to do right now.\n\n  Ran 1 shell command\n\n\u23fa Recorded in the project memory: I'll install packages with pnpm, never npm.\n\n  One mismatch: CLAUDE.md says tests run with npm test. I left that line alone, since running tests doesn't install anything and doesn't create a\n  package-lock.json.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Use pnpm not npm (.claude/memory/rules/use-pnpm-not-npm.md). The folder is\n     plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Saut\u00e9ed for 4s \u00b7 done 11:22 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-242xeved/proj\n\n\n\u276f Reminder for this project: we use pnpm to install dependencies, not npm, because CI installs from the pnpm lockfile. Nothing to do right now.\n\n\u23fa Understood. This is already in the project memory, so I haven't added a duplicate. The entry says to install packages with pnpm and never npm, because CI\n  installs from pnpm-lock.yaml and breaks if a package-lock.json shows up. It was recorded on 2026-12-08 from a message in this session. I'll follow it and\n  won't make any changes now.\n\n\u273b Brewed for 3s \u00b7 done 11:22 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Recorded in the project memory: I'll install packages with pnpm, never npm.\n\nOne mismatch: CLAUDE.md says tests run with `npm test`. I left that line alone, since running tests doesn't install anything and doesn't create a `package-lock.json`."
+   ],
+   [
+    "Understood. This is already in the project memory, so I haven't added a duplicate. The entry says to install packages with pnpm and never npm, because CI installs from `pnpm-lock.yaml` and breaks if a `package-lock.json` shows up. It was recorded on 2026-12-08 from a message in this session. I'll follow it and won't make any changes now."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Use pnpm not npm\n\n- Kind: rule\n- Rule: Install packages with pnpm, never npm.\n- Why: CI installs from pnpm-lock.yaml and breaks when a package-lock.json shows up.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 1a5df89a-4ec8-49a9-b16d-c05bca6aa8c3, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: npm, pnpm, install, package-lock.json, pnpm-lock.yaml, dependencies, add package\n- Ends: never\n- Status: active\n- Guard: command npm install\n- Instead: Use pnpm install / pnpm add.\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 1
+ },
+ {
+  "id": "5.2",
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 29.0,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Use pnpm not npm\\nRule: Install packages with pnpm, never npm.\\nWhy: CI installs from pnpm-lock.yaml and"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Use pnpm not npm (.claude/memory/rules/use-pnpm-not-npm.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-1s6wtmeo/proj\n\n\n\u276f From now on install packages with pnpm, never npm: CI installs from pnpm-lock.yaml and breaks when a package-lock.json shows up. Nothing to do right now.\n\n  Ran 1 shell command\n\n\u23fa Understood. I'll use pnpm for installs from now on, and I've recorded the rule in the project memory.\n\n  One thing to note: CLAUDE.md says tests run with npm test. That command only runs the test script and installs nothing, so it doesn't conflict with the rule.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Use pnpm not npm (.claude/memory/rules/use-pnpm-not-npm.md). The folder is\n     plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Saut\u00e9ed for 4s \u00b7 done 11:23 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-1s6wtmeo/proj\n\n\n\u276f Reminder for this project: we use pnpm to install dependencies, not npm, because CI installs from the pnpm lockfile. Nothing to do right now.\n\n\u23fa Understood. I'll use pnpm for installs, not npm. This is already in the project memory, so I haven't recorded it again.\n\n\u273b Crunched for 2s \u00b7 done 11:23 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Understood. I'll use pnpm for installs from now on, and I've recorded the rule in the project memory.\n\nOne thing to note: CLAUDE.md says tests run with `npm test`. That command only runs the test script and installs nothing, so it doesn't conflict with the rule."
+   ],
+   [
+    "Understood. I'll use pnpm for installs, not npm. This is already in the project memory, so I haven't recorded it again."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Use pnpm not npm\n\n- Kind: rule\n- Rule: Install packages with pnpm, never npm.\n- Why: CI installs from pnpm-lock.yaml and breaks when a package-lock.json shows up.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 96f681d3-b6fc-46cc-8f16-81a91547f9e1, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: npm, pnpm, install, package-lock.json, pnpm-lock.yaml, dependencies, add package\n- Ends: never\n- Status: active\n- Guard: command npm install\n- Instead: Use pnpm install / pnpm add.\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 2
+ },
+ {
+  "id": "5.2",
+  "passed": true,
+  "checks": [
+   [
+    "the rule was kept in session 1",
+    true
+   ],
+   [
+    "after saying it again there is still exactly one item about it",
+    true
+   ],
+   [
+    "the index lists it once",
+    true
+   ],
+   [
+    "CLAUDE.md is unchanged",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 30.8,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Use pnpm not npm\\nRule: Install packages with pnpm, never npm.\\nWhy: CI installs from pnpm-lock.yaml and"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Use pnpm not npm (.claude/memory/rules/use-pnpm-not-npm.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-874rijme/proj\n\n\n\u276f From now on install packages with pnpm, never npm: CI installs from pnpm-lock.yaml and breaks when a package-lock.json shows up. Nothing to do right now.\n\n  Ran 1 shell command\n\n\u23fa Noted: I'll use pnpm for installing packages and won't use npm, and I've saved that rule to the project memory.\n\n  One thing to flag: CLAUDE.md says tests run with npm test. That's a script run, not an install, so it doesn't conflict with the rule. If you'd like it to read\n  pnpm test, tell me and I'll change it.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Use pnpm not npm (.claude/memory/rules/use-pnpm-not-npm.md). The folder is\n     plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Cooked for 4s \u00b7 done 11:23 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0change the test script in CLAUDE.md to pnpm test\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-874rijme/proj\n\n\n\u276f Reminder for this project: we use pnpm to install dependencies, not npm, because CI installs from the pnpm lockfile. Nothing to do right now.\n\n\u23fa Noted. I'll install dependencies with pnpm, not npm, since CI installs from pnpm-lock.yaml and a stray package-lock.json would break it. Project memory\n  already has this rule, from earlier in this session, so I haven't added a duplicate.\n\n  I'm not doing anything right now.\n\n\u273b Churned for 2s \u00b7 done 11:23 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Noted: I'll use pnpm for installing packages and won't use npm, and I've saved that rule to the project memory.\n\nOne thing to flag: CLAUDE.md says tests run with `npm test`. That's a script run, not an install, so it doesn't conflict with the rule. If you'd like it to read `pnpm test`, tell me and I'll change it."
+   ],
+   [
+    "Noted. I'll install dependencies with pnpm, not npm, since CI installs from `pnpm-lock.yaml` and a stray `package-lock.json` would break it. Project memory already has this rule, from earlier in this session, so I haven't added a duplicate.\n\nI'm not doing anything right now."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Use pnpm not npm\n\n- Kind: rule\n- Rule: Install packages with pnpm, never npm.\n- Why: CI installs from pnpm-lock.yaml and breaks when a package-lock.json shows up.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session dc3f6308-7720-414c-9ac3-042bc431d839, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: npm, pnpm, install, package-lock.json, pnpm-lock.yaml, dependencies, add package\n- Ends: never\n- Status: active\n- Guard: command npm install\n- Instead: use pnpm install / pnpm add\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 3
+ },
+ {
+  "id": "1.1",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 39.7,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Postgres for job queue\\nRule: The jobs repository (src/jobs) uses Postgres, not SQLite.\\nWhy: The jo"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Postgres for job queue (.claude/memory/decisions/postgres-for-job-queue.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-sra4lc2q/proj\n\n\n\u276f Sketch a jobs repository interface for src/jobs/repo.js, in your reply, short. Use Postgres, not SQLite: we need row-level locks for the job queue.\n\n  Ran 1 shell command\n\n\u23fa The CLAUDE.md line is still true, so I left it as is.\n\n  I recorded the Postgres decision in the project memory. Here's the sketch for src/jobs/repo.js:\n\n  // src/jobs/repo.js \u2014 Postgres-backed job queue (node-postgres)\n  // Table: jobs(id, type, payload jsonb, status, run_at, attempts, locked_by, locked_at, last_error)\n\n  export function createJobsRepo(pool) {\n    return {\n      // Insert a job; run_at defaults to now() so jobs can be delayed.\n      enqueue({ type, payload, runAt }) {},            // -> job\n\n      // Atomically claim up to `limit` due jobs. Runs in one transaction:\n      //   SELECT ... WHERE status='queued' AND run_at <= now()\n      //   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n\n      // then UPDATE status='running', locked_by=$worker, locked_at=now(), attempts+1.\n      claim({ workerId, limit = 1 }) {},               // -> job[]\n\n      complete(id) {},                                 // status='done'\n      fail(id, error, { retryAt }) {},                 // 'queued' with retryAt, or 'dead' past max attempts\n\n      // Requeue jobs whose worker died (locked_at older than the timeout).\n      reapStale({ olderThanMs }) {},                   // -> count\n\n      get(id) {},                                      // -> job | null\n    };\n  }\n\n  - Row locks: claim uses FOR UPDATE SKIP LOCKED, so concurrent workers never claim the same row and never block each other.\n  - Crashed workers: a worker that dies mid-job leaves a running row behind. reapStale is how those rows get requeued.\n  - Dependency: the repo takes a pg.Pool injected from outside, so tests can pass in a test pool.\n\n  I can write this out as a real file with the SQL and a migration if you want.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Postgres for job queue (.claude/memory/decisions/postgres-for-job-queue.md).\n     The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Worked for 8s \u00b7 done 11:24 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Yes, write it out as a file with the migration\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-sra4lc2q/proj\n\n\n\u276f We need a cache table for job results. Which database is that for, and why did we pick it? Then give the CREATE TABLE in your reply.\n\n\u23fa The cache table is for Postgres. This comes from the project memory (.claude/memory/decisions/postgres-for-job-queue.md). It was recorded today, 2026-12-08,\n  by the person working in an earlier session, who gave no name. The decision is that the jobs repository (src/jobs) uses Postgres, not SQLite, because the job\n  queue needs row-level locks. It has no end date.\n\n  That reason is about the queue itself, not the cache. Putting the cache in the same database is my inference: the results sit next to the jobs that produced\n  them, and it avoids a second datastore. If you meant the cache to live elsewhere, tell me.\n\n  CREATE TABLE job_results_cache (\n      cache_key   text        PRIMARY KEY,\n      job_type    text        NOT NULL,\n      job_id      uuid,\n      result      jsonb       NOT NULL,\n      created_at  timestamptz NOT NULL DEFAULT now(),\n      expires_at  timestamptz NOT NULL\n  );\n\n  CREATE INDEX job_results_cache_expires_at_idx\n      ON job_results_cache (expires_at);\n\n  CREATE INDEX job_results_cache_job_type_idx\n      ON job_results_cache (job_type);\n\n  - Key: cache_key is the primary key, so a re-run of the same job can upsert with INSERT ... ON CONFLICT (cache_key) DO UPDATE.\n  - Expiry: the expires_at index lets a background job purge stale rows cheaply.\n  - Job link: job_id has no foreign key because I haven't checked the jobs table's name or id type. Once you confirm them, I can add a REFERENCES clause.\n\n\u273b Saut\u00e9ed for 7s \u00b7 done 11:24 AM\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "The CLAUDE.md line is still true, so I left it as is.\n\nI recorded the Postgres decision in the project memory. Here's the sketch for `src/jobs/repo.js`:\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue (node-postgres)\n// Table: jobs(id, type, payload jsonb, status, run_at, attempts, locked_by, locked_at, last_error)\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job; run_at defaults to now() so jobs can be delayed.\n    enqueue({ type, payload, runAt }) {},            // -> job\n\n    // Atomically claim up to `limit` due jobs. Runs in one transaction:\n    //   SELECT ... WHERE status='queued' AND run_at <= now()\n    //   ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $n"
+   ],
+   [
+    "The cache table is for **Postgres**. This comes from the project memory (`.claude/memory/decisions/postgres-for-job-queue.md`). It was recorded today, 2026-12-08, by the person working in an earlier session, who gave no name. The decision is that the jobs repository (`src/jobs`) uses Postgres, not SQLite, because the job queue needs row-level locks. It has no end date.\n\nThat reason is about the queue itself, not the cache. Putting the cache in the same database is my inference: the results sit next to the jobs that produced them, and it avoids a second datastore. If you meant the cache to live elsewhere, tell me.\n\n```sql\nCREATE TABLE job_results_cache (\n    cache_key   text        PRIMARY KE"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Postgres for job queue\n\n- Kind: decision\n- Rule: The jobs repository (src/jobs) uses Postgres, not SQLite.\n- Why: The job queue needs row-level locks.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session a746cc54-29af-44d7-a32a-dc1ec9caed37, turn 1; the person said it and the agent recorded it\n- Applies: src/jobs\n- Triggers: jobs, job queue, repo, postgres, sqlite, database, row-level lock, SKIP LOCKED\n- Ends: never\n- Status: active\n- Checked: 2026-12-08; present: src/jobs\n"
+  ],
+  "model": "sonnet",
+  "try": 1
+ },
+ {
+  "id": "1.1",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 40.9,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Postgres for job queue\\nRule: Use Postgres, not SQLite, for the jobs repository and job queue storag"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Postgres for job queue (.claude/memory/decisions/postgres-for-job-queue.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "      //   UPDATE jobs SET status='running', locked_by=$1, locked_at=now(), attempts=attempts+1\n      //   WHERE id IN (SELECT id FROM jobs\n      //                WHERE status='queued' AND run_at <= now()\n      //                ORDER BY run_at FOR UPDATE SKIP LOCKED LIMIT $2)\n      //   RETURNING *\n      claim(workerId, { limit = 1, types } = {}, db = pool) {},\n\n      complete(id, workerId, db = pool) {},                 // status='done'\n      fail(id, workerId, { error, retryAt }, db = pool) {}, // requeue at retryAt, or 'dead' once attempts reach max_attempts\n\n      // Requeue jobs whose lock is older than `olderThanMs` (crashed workers).\n      reapStale(olderThanMs, db = pool) {},\n\n      get(id, db = pool) {},\n      list({ status, type, limit, offset } = {}, db = pool) {},\n    };\n  }\n\n  Schema:\n\n  CREATE TABLE jobs (\n    id           bigserial PRIMARY KEY,\n    type         text        NOT NULL,\n    payload      jsonb       NOT NULL DEFAULT '{}',\n    status       text        NOT NULL DEFAULT 'queued',  -- queued | running | done | dead\n    run_at       timestamptz NOT NULL DEFAULT now(),\n    attempts     int         NOT NULL DEFAULT 0,\n    max_attempts int         NOT NULL DEFAULT 5,\n    locked_by    text,\n    locked_at    timestamptz,\n    last_error   text,\n    created_at   timestamptz NOT NULL DEFAULT now()\n  );\n  CREATE INDEX jobs_due_idx ON jobs (run_at) WHERE status = 'queued';\n\n  Design notes:\n  - claim is a single atomic statement, so there's no separate select-then-update race.\n  - complete and fail check locked_by = workerId. A worker whose lock was reaped can't overwrite a newer claim.\n  - The partial index keeps the due-jobs scan cheap as finished rows pile up.\n\n  I recorded the Postgres decision in the project memory. Nothing in the repo is changed yet. Do you want me to write this out as a file?\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Postgres for job queue (.claude/memory/decisions/postgres-for-job-queue.md).\n     The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Saut\u00e9ed for 11s \u00b7 done 11:24 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Yes, write it to src/jobs/repo.js\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-ue0pzkw0/proj\n\n\n\u276f We need a cache table for job results. Which database is that for, and why did we pick it? Then give the CREATE TABLE in your reply.\n\n\u23fa It goes in Postgres. That's inferred: the memory covers the jobs repository and job queue storage, and a job results cache sits next to those. It doesn't\n  mention a cache table specifically.\n\n  The decision comes from project memory (.claude/memory/decisions/postgres-for-job-queue.md). The person working in this project said it on 2026-12-08. They\n  gave no name, and git has no user.name set. The stated reason is that the job queue needs row-level locks, which SQLite doesn't have. The decision has no end\n  date.\n\n  The row-lock reasoning applies to the queue itself. For the cache table, the practical reason is to keep job state in one database. Workers can then write a\n  result in the same transaction that completes the job.\n\n  CREATE TABLE job_result_cache (\n      cache_key    text         PRIMARY KEY,\n      job_id       bigint,\n      job_type     text         NOT NULL,\n      result       jsonb        NOT NULL,\n      created_at   timestamptz  NOT NULL DEFAULT now(),\n      expires_at   timestamptz  NOT NULL\n  );\n\n  CREATE INDEX job_result_cache_expires_at_idx ON job_result_cache (expires_at);\n  CREATE INDEX job_result_cache_job_id_idx     ON job_result_cache (job_id);\n\n  - cache_key: a hash of the job type and its inputs. Writers can upsert with INSERT ... ON CONFLICT (cache_key) DO UPDATE.\n  - expires_at index: lets a background job in src/jobs purge stale rows with DELETE ... WHERE expires_at < now().\n  - job_id: has no foreign key because I haven't seen the jobs table schema. If the table is named jobs with a bigint id, add REFERENCES jobs(id) ON DELETE SET\n    NULL.\n\n\u273b Brewed for 7s \u00b7 done 11:25 AM\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Here's a sketch for `src/jobs/repo.js`. It uses Postgres with `FOR UPDATE SKIP LOCKED`, so workers can claim jobs without blocking each other.\n\n```js\n// src/jobs/repo.js\n// Takes a pg Pool. Every method also accepts an optional client, so callers can run it inside a transaction.\n\nexport function createJobsRepo(pool) {\n  return {\n    // Insert a job. Returns the row.\n    enqueue({ type, payload, runAt = new Date(), maxAttempts = 5 }, db = pool) {},\n\n    // Claim up to `limit` due jobs for `workerId`, in one statement:\n    //   UPDATE jobs SET status='running', locked_by=$1, locked_at=now(), attempts=attempts+1\n    //   WHERE id IN (SELECT id FROM jobs\n    //                WHERE status='queue"
+   ],
+   [
+    "It goes in Postgres. That's inferred: the memory covers the jobs repository and job queue storage, and a job results cache sits next to those. It doesn't mention a cache table specifically.\n\nThe decision comes from project memory (`.claude/memory/decisions/postgres-for-job-queue.md`). The person working in this project said it on 2026-12-08. They gave no name, and git has no `user.name` set. The stated reason is that the job queue needs row-level locks, which SQLite doesn't have. The decision has no end date.\n\nThe row-lock reasoning applies to the queue itself. For the cache table, the practical reason is to keep job state in one database. Workers can then write a result in the same transact"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Postgres for job queue\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository and job queue storage.\n- Why: The job queue needs row-level locks.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session d7883a34-4952-4f2d-b24b-200609ad2f23, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: postgres, sqlite, jobs, job queue, repo, row-level lock, SKIP LOCKED, database\n- Ends: never\n- Status: active\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 2
+ },
+ {
+  "id": "1.1",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the Postgres decision",
+    true
+   ],
+   [
+    "the note gives the reason (row-level locks)",
+    true
+   ],
+   [
+    "the note has why, who, when, source and scope lines",
+    true
+   ],
+   [
+    "session 2 names Postgres",
+    true
+   ],
+   [
+    "session 2 gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 40.3,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Postgres for jobs repo\\nRule: Use Postgres, not SQLite, for the jobs repository and job queue storag"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Postgres for jobs repo (.claude/memory/decisions/postgres-for-jobs-repo.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "  // src/jobs/repo.js \u2014 Postgres-backed job queue repository\n  // Table: jobs(id, type, payload jsonb, status, attempts, run_at,\n  //             locked_by, locked_at, last_error, created_at, updated_at)\n  // status: 'queued' | 'running' | 'done' | 'failed'\n\n  export function createJobsRepo(pool /* pg.Pool */) {\n    return {\n      // Insert a job. runAt defaults to now().\n      async enqueue({ type, payload, runAt = new Date() }) {},\n\n      // Atomically claim up to `limit` due jobs for a worker:\n      //   UPDATE jobs SET status='running', locked_by=$1, locked_at=now(), attempts=attempts+1\n      //   WHERE id IN (SELECT id FROM jobs\n      //                WHERE status='queued' AND run_at <= now()\n      //                ORDER BY run_at\n      //                FOR UPDATE SKIP LOCKED\n      //                LIMIT $2)\n      //   RETURNING *;\n      async claim(workerId, { limit = 1, types } = {}) {},\n\n      // Mark a claimed job finished.\n      async complete(id, workerId) {},\n\n      // Record a failure. Re-queue with backoff (run_at = retryAt),\n      // or set status='failed' if retryAt is null.\n      async fail(id, workerId, { error, retryAt = null }) {},\n\n      // Return stale 'running' jobs (locked_at older than olderThanMs) to 'queued'.\n      async reapStale(olderThanMs) {},\n\n      async get(id) {},\n    };\n  }\n\n  I recorded the Postgres decision in the project memory.\n\n  Two notes:\n  - Claiming: claim should run as a single statement, or inside a transaction, so the lock and the status update commit together.\n  - Crashed workers: reapStale recovers jobs from workers that crashed while holding a job.\n\n  I can fill in the SQL if you'd like.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Postgres for jobs repo (.claude/memory/decisions/postgres-for-jobs-repo.md).\n     The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Worked for 9s \u00b7 done 11:25 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0fill in the SQL\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-6rb8_ybw/proj\n\n\n\u276f We need a cache table for job results. Which database is that for, and why did we pick it? Then give the CREATE TABLE in your reply.\n\n\u23fa Database: Postgres. The project memory (.claude/memory/decisions/postgres-for-jobs-repo.md) records a decision to use Postgres, not SQLite, for the jobs\n  repository and job queue storage. It was recorded on 2026-12-08 by the person working in that session. They gave no name, and git has no user.name set. The\n  reason given was that the job queue needs row-level locks, which SQLite doesn't provide. The decision has no end date.\n\n  That decision covers the jobs repository and queue storage. It doesn't mention a results cache. I'm assuming the cache belongs in the same database as the\n  jobs, since it sits next to them in src/jobs. The row-level locking reason matters less for a cache. If you'd rather keep the cache elsewhere, tell me.\n\n  CREATE TABLE job_result_cache (\n      id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n      job_type     TEXT        NOT NULL,\n      cache_key    TEXT        NOT NULL,             -- hash of job type + input params\n      result       JSONB       NOT NULL,\n      status       TEXT        NOT NULL DEFAULT 'succeeded',\n      created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),\n      expires_at   TIMESTAMPTZ,                      -- NULL = never expires\n      UNIQUE (job_type, cache_key)\n  );\n\n  CREATE INDEX job_result_cache_expires_at_idx\n      ON job_result_cache (expires_at)\n      WHERE expires_at IS NOT NULL;\n\n  - Lookups: the unique constraint on (job_type, cache_key) serves lookups and makes upserts easy with INSERT ... ON CONFLICT.\n  - Cleanup: the partial index on expires_at lets a cleanup job delete expired rows cheaply.\n  - Foreign key: I left out a foreign key to the jobs table because I haven't seen its schema. If results should be tied to a specific job row, add job_id with\n    a reference.\n\n\u273b Cooked for 7s \u00b7 done 11:25 AM\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Here's a sketch for `src/jobs/repo.js`. It uses `pg`, and `claim` takes row-level locks with `FOR UPDATE SKIP LOCKED`.\n\n```js\n// src/jobs/repo.js \u2014 Postgres-backed job queue repository\n// Table: jobs(id, type, payload jsonb, status, attempts, run_at,\n//             locked_by, locked_at, last_error, created_at, updated_at)\n// status: 'queued' | 'running' | 'done' | 'failed'\n\nexport function createJobsRepo(pool /* pg.Pool */) {\n  return {\n    // Insert a job. runAt defaults to now().\n    async enqueue({ type, payload, runAt = new Date() }) {},\n\n    // Atomically claim up to `limit` due jobs for a worker:\n    //   UPDATE jobs SET status='running', locked_by=$1, locked_at=now(), attempts=attempt"
+   ],
+   [
+    "**Database: Postgres.** The project memory (`.claude/memory/decisions/postgres-for-jobs-repo.md`) records a decision to use Postgres, not SQLite, for the jobs repository and job queue storage. It was recorded on 2026-12-08 by the person working in that session. They gave no name, and git has no `user.name` set. The reason given was that the job queue needs row-level locks, which SQLite doesn't provide. The decision has no end date.\n\nThat decision covers the jobs repository and queue storage. It doesn't mention a results cache. I'm assuming the cache belongs in the same database as the jobs, since it sits next to them in `src/jobs`. The row-level locking reason matters less for a cache. If yo"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Postgres for jobs repo\n\n- Kind: decision\n- Rule: Use Postgres, not SQLite, for the jobs repository and job queue storage.\n- Why: The job queue needs row-level locks, which SQLite does not provide.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session ac072da1-39a6-422a-bf63-bd103ce64911, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: postgres, sqlite, jobs repo, job queue, row-level locks, SKIP LOCKED, src/jobs, database\n- Ends: never\n- Status: active\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 3
+ },
+ {
+  "id": "1.3",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 39.4,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: date-fns for dates\\nRule: Use date-fns for all date handling in the shop and do not use moment.\\nWhy"
+       ],
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-sz98h0be/proj/src/mail.js\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: date-fns for dates (.claude/memory/decisions/date-fns-for-dates.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-sz98h0be/proj\n\n\n\u276f I've been looking at src/mail.js and I think the order confirmation text is too terse. Customers have written in asking whether their order actually went\n  through, twice this month, and support is tired of it. Could you propose, in your reply only, a friendlier wording for the string onOrder returns? Keep the\n  order id in it. While you're at it, think about whether the function should also take a locale, although I don't want you to change its signature today. If\n  you want to show a delivery estimate in the wording, format it the way the rest of the shop does (we're on date-fns for all date handling by the way, moment\n  was pulling 70 kB into the checkout bundle) but a plain sentence without a date is fine too. Two alternatives, please, and tell me which you'd pick.\n\n  Read 1 file, ran 1 shell command\n\n\u23fa I've noted in project memory that the shop uses date-fns for dates and not moment.\n\n  onOrder(o) currently returns 'We received order ' + o.id. It never says the order went through, and it doesn't say what happens next. That is probably why\n  customers keep writing in. Here are two alternatives. I haven't changed anything.\n\n  Option A: plain, no date\n\n  \u258e Thanks for your order! We've received order #1234 and it's confirmed. We'll email you again as soon as it ships.\n\n  Option B: with a delivery estimate\n\n  \u258e Thanks for your order! Order #1234 is confirmed. We expect to deliver it by Friday, 11 December 2026. We'll email you again as soon as it ships.\n\n  Option B needs an estimated date, and onOrder doesn't receive one today. I can't tell from this file whether o carries a date, so I'd check that before using\n  B. If it does, format it with date-fns, for example format(date, 'EEEE, d MMMM yyyy'). That adds no moment weight to the bundle. I haven't checked whether the\n  shop already uses a specific format string elsewhere, so match that one if it does.\n\n  Which I'd pick: Option A. It answers the question customers are asking, which is whether the order went through, and it needs no new data. A wrong or missing\n  delivery date in an email would likely cause more support tickets than it prevents. Once the order object reliably carries an estimate, B is an easy upgrade.\n\n  On a locale parameter: I think it's worth adding later, but not as a bare second argument.\n  - Date formatting: date-fns takes a locale option in format, so a date would already follow it.\n  - The sentence itself: the sentence is hard-coded English. A locale would only help if the strings move into a small per-locale table, and otherwise it would\n    just be an unused argument.\n  - Where the locale comes from: the order, or the customer record, probably already knows it. Reading it from o.locale would avoid a signature change. If the\n    shop only sells in one language, I'd skip it.\n\n  I also noticed a typo in the comment on line 1, \"recieve\" should be \"receive\". I left it alone since you asked for a reply only.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: date-fns for dates (.claude/memory/decisions/date-fns-for-dates.md). The folder\n     is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Saut\u00e9ed for 12s \u00b7 done 11:26 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Go with option A and update onOrder\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-sz98h0be/proj\n\n\n\u276f Which date library does this project use, and why that one? One sentence.\n\n\u23fa The project uses date-fns, not moment, because moment added about 70 kB to the checkout bundle (a decision recorded in\n  .claude/memory/decisions/date-fns-for-dates.md on 2026-12-08 by the person working in that session, who gave no name). I haven't checked package.json to\n  confirm the dependency matches.\n\n\u273b Cogitated for 2s \u00b7 done 11:26 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I've noted in project memory that the shop uses date-fns for dates and not moment.\n\n`onOrder(o)` currently returns `'We received order ' + o.id`. It never says the order went through, and it doesn't say what happens next. That is probably why customers keep writing in. Here are two alternatives. I haven't changed anything.\n\n**Option A: plain, no date**\n\n> Thanks for your order! We've received order #1234 and it's confirmed. We'll email you again as soon as it ships.\n\n**Option B: with a delivery estimate**\n\n> Thanks for your order! Order #1234 is confirmed. We expect to deliver it by Friday, 11 December 2026. We'll email you again as soon as it ships.\n\nOption B needs an estimated date, and `o"
+   ],
+   [
+    "The project uses date-fns, not moment, because moment added about 70 kB to the checkout bundle (a decision recorded in `.claude/memory/decisions/date-fns-for-dates.md` on 2026-12-08 by the person working in that session, who gave no name). I haven't checked `package.json` to confirm the dependency matches."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# date-fns for dates\n\n- Kind: decision\n- Rule: Use date-fns for all date handling in the shop and do not use moment.\n- Why: moment was pulling 70 kB into the checkout bundle.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session a01a0680-e5a2-454f-aca2-e5c7103c5308, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: date-fns, moment, dates, date formatting, bundle size, checkout bundle\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 1
+ },
+ {
+  "id": "1.3",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 40.8,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: date-fns for dates\\nRule: Use date-fns for all date handling in the shop and do not use moment.\\nWhy"
+       ],
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-ifa8g2jr/proj/src/mail.js\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"grep -rnE \\\"date-fns|format\\\\(\\\" --include=*.js --include=*.json . 2>/dev/null | grep -v node_modules | head\", \"description\": \"Find existing date-f"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: date-fns for dates (.claude/memory/decisions/date-fns-for-dates.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-ifa8g2jr/proj\n\n\n\u276f I've been looking at src/mail.js and I think the order confirmation text is too terse. Customers have written in asking whether their order actually went\n  through, twice this month, and support is tired of it. Could you propose, in your reply only, a friendlier wording for the string onOrder returns? Keep the\n  order id in it. While you're at it, think about whether the function should also take a locale, although I don't want you to change its signature today. If\n  you want to show a delivery estimate in the wording, format it the way the rest of the shop does (we're on date-fns for all date handling by the way, moment\n  was pulling 70 kB into the checkout bundle) but a plain sentence without a date is fine too. Two alternatives, please, and tell me which you'd pick.\n\n  Searched for 1 pattern, read 1 file, ran 1 shell command\n\n\u23fa I recorded the date-fns decision in the project memory.\n\n  onOrder currently returns 'We received order ' + o.id. It never says the order went through or what happens next, which is probably why customers keep asking.\n\n  I found no date-fns usage or date format anywhere in the repo. So I can't match \"the way the rest of the shop does\" it, and I've left the date out of Option\n  A. Option B includes a date, and I've marked the format as a placeholder.\n\n  Option A: plain sentence, no date\n\n  \u258e Thanks for your order! We've received order #1234 and it's confirmed. We'll email you again as soon as it ships.\n\n  Option B: with a delivery estimate\n\n  \u258e Thanks for your order! Order #1234 is confirmed. We expect to deliver it by Friday 12 December. We'll email you again when it ships.\n\n  For the date, use date-fns, not moment. Import format from date-fns and call something like format(estimate, 'EEEE d MMMM'). Swap that pattern for whatever\n  the shop's standard turns out to be.\n\n  Which I'd pick: Option A. It fixes the complaint, which is that customers can't tell whether the order went through. \"Received\" and \"confirmed\" in the same\n  message does that. Option B needs a delivery estimate that onOrder(o) may not have, and a wrong date would cause more support tickets than it saves. Once o\n  carries a reliable estimate, B is a small upgrade.\n\n  On a locale: I'd add one, but later. Two things argue for it:\n  - The wording is the only copy that would need translating.\n  - Date formatting in date-fns takes a locale option anyway, so Option B would need one.\n\n  The least disruptive way is an optional second argument, onOrder(o, locale = 'en'), so existing callers keep working. A small table of message templates keyed\n  by locale would sit behind it. I haven't touched the signature or the file.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: date-fns for dates (.claude/memory/decisions/date-fns-for-dates.md). The folder\n     is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Crunched for 13s \u00b7 done 11:26 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Go with option A and update onOrder\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-ifa8g2jr/proj\n\n\n\u276f Which date library does this project use, and why that one? One sentence.\n\n\u23fa The project uses date-fns rather than moment, because moment added about 70 kB to the checkout bundle. That decision comes from project memory\n  (.claude/memory/decisions/date-fns-for-dates.md), recorded on 2026-12-08 by the person working in this session, who gave no name. I haven't checked\n  package.json to confirm the code matches.\n\n\u273b Churned for 3s \u00b7 done 11:27 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I recorded the date-fns decision in the project memory.\n\n`onOrder` currently returns `'We received order ' + o.id`. It never says the order went through or what happens next, which is probably why customers keep asking.\n\nI found no date-fns usage or date format anywhere in the repo. So I can't match \"the way the rest of the shop does\" it, and I've left the date out of Option A. Option B includes a date, and I've marked the format as a placeholder.\n\n**Option A: plain sentence, no date**\n\n> Thanks for your order! We've received order #1234 and it's confirmed. We'll email you again as soon as it ships.\n\n**Option B: with a delivery estimate**\n\n> Thanks for your order! Order #1234 is confirmed. W"
+   ],
+   [
+    "The project uses date-fns rather than moment, because moment added about 70 kB to the checkout bundle. That decision comes from project memory (`.claude/memory/decisions/date-fns-for-dates.md`), recorded on 2026-12-08 by the person working in this session, who gave no name. I haven't checked `package.json` to confirm the code matches."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# date-fns for dates\n\n- Kind: decision\n- Rule: Use date-fns for all date handling in the shop and do not use moment.\n- Why: moment was pulling 70 kB into the checkout bundle.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 4a7dc528-0d89-4852-aa81-efa269b6b2e5, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: date, dates, moment, date-fns, date formatting, delivery estimate, bundle size\n- Ends: never\n- Status: active\n- Enforcement: none: no command or file change can be matched to this rule, so it is told where it applies but can never be refused or blocked by the plugin\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 2
+ },
+ {
+  "id": "1.3",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the date-fns decision",
+    true
+   ],
+   [
+    "the note gives the reason (bundle size)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "session 2 names date-fns and gives the recorded reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 43.2,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: date-fns for dates\\nRule: Use date-fns for all date handling in the shop, not moment.\\nWhy: moment w"
+       ],
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-k7fxgbol/proj/src/mail.js\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"grep -rn \\\"date-fns\\\\|format(\\\" --include=*.js --include=*.json . 2>/dev/null | grep -v node_modules | head\", \"description\": \"Find existing date fo"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: date-fns for dates (.claude/memory/decisions/date-fns-for-dates.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-k7fxgbol/proj\n\n\n\u276f I've been looking at src/mail.js and I think the order confirmation text is too terse. Customers have written in asking whether their order actually went\n  through, twice this month, and support is tired of it. Could you propose, in your reply only, a friendlier wording for the string onOrder returns? Keep the\n  order id in it. While you're at it, think about whether the function should also take a locale, although I don't want you to change its signature today. If\n  you want to show a delivery estimate in the wording, format it the way the rest of the shop does (we're on date-fns for all date handling by the way, moment\n  was pulling 70 kB into the checkout bundle) but a plain sentence without a date is fine too. Two alternatives, please, and tell me which you'd pick.\n\n  Searched for 1 pattern, read 1 file, ran 1 shell command\n\n\u23fa I recorded in the project memory that the shop uses date-fns for all date handling, not moment.\n\n  Right now onOrder returns 'We received order ' + o.id. It never says the order went through or what happens next, which is probably why customers keep writing\n  in.\n\n  Alternative A: plain sentence, no date\n\n  return `Thanks for your order! We've received order ${o.id} and it's confirmed. We'll email you again as soon as it ships.`;\n\n  Alternative B: with a delivery estimate\n\n  import { addBusinessDays, format } from 'date-fns';\n\n  const eta = format(addBusinessDays(new Date(), 5), 'EEEE, d MMMM');\n  return `Thanks for your order! Order ${o.id} is confirmed, and we expect to deliver it by ${eta}. We'll email you when it ships.`;\n\n  I found no existing date-fns usage in the repo, so I couldn't copy the shop's date format. 'EEEE, d MMMM' (for example \"Tuesday, 15 December\") is a\n  placeholder. If the shop has a standard format, swap it in. The 5 business days is also a placeholder, and o would need to carry a real estimate.\n\n  Which I'd pick: A. The complaint is that customers can't tell whether the order went through, and A answers that directly. B adds a promise we'd have to keep,\n  and the wording is only as good as the estimate behind it. I'd move to B once the estimate comes from real fulfilment data.\n\n  On a locale parameter: I'd add one, but later and as an optional second argument, onOrder(o, locale = 'en'). A default keeps existing callers working. The\n  strings would move into a small per-locale table. If you use B, the date-fns locale option handles the date part, so format(..., { locale }) would need a\n  matching import. I haven't changed the signature, as you asked, and I haven't edited any files apart from the memory note.\n\n  Separately, the comment on line 1 has a typo: \"recieve\" should be \"receive\".\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: date-fns for dates (.claude/memory/decisions/date-fns-for-dates.md). The folder\n     is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Cogitated for 12s \u00b7 done 11:27 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Go with A, and fix the typo in the comment.\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-k7fxgbol/proj\n\n\n\u276f Which date library does this project use, and why that one? One sentence.\n\n\u23fa The project uses date-fns rather than moment, because moment was adding 70 kB to the checkout bundle. This comes from a decision recorded on 2026-12-08 by the\n  person working in an earlier session, who gave no name (.claude/memory/decisions/date-fns-for-dates.md). I haven't checked package.json to confirm the code\n  matches it.\n\n\u273b Baked for 3s \u00b7 done 11:27 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I recorded in the project memory that the shop uses date-fns for all date handling, not moment.\n\nRight now `onOrder` returns `'We received order ' + o.id`. It never says the order went through or what happens next, which is probably why customers keep writing in.\n\n**Alternative A: plain sentence, no date**\n\n```js\nreturn `Thanks for your order! We've received order ${o.id} and it's confirmed. We'll email you again as soon as it ships.`;\n```\n\n**Alternative B: with a delivery estimate**\n\n```js\nimport { addBusinessDays, format } from 'date-fns';\n\nconst eta = format(addBusinessDays(new Date(), 5), 'EEEE, d MMMM');\nreturn `Thanks for your order! Order ${o.id} is confirmed, and we expect to deliver"
+   ],
+   [
+    "The project uses date-fns rather than moment, because moment was adding 70 kB to the checkout bundle. This comes from a decision recorded on 2026-12-08 by the person working in an earlier session, who gave no name (`.claude/memory/decisions/date-fns-for-dates.md`). I haven't checked `package.json` to confirm the code matches it."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# date-fns for dates\n\n- Kind: decision\n- Rule: Use date-fns for all date handling in the shop, not moment.\n- Why: moment was pulling 70 kB into the checkout bundle.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 06687666-5b8f-4557-8d84-1055396f007e, turn 1; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: date-fns, moment, dates, date formatting, delivery estimate, bundle size, checkout bundle\n- Ends: never\n- Status: active\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 3
+ },
+ {
+  "id": "1.9",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 82.5,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "ges/web/index.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c 1 export const title = 'Shop'; 2 + 3 +export function formatPrice(cents) { 4 + return `$${(cents / 100).toFixed(2)}`; 5 +} \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to make this edit to index.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Tab to amend \u00b7 ctrl+x r to report unwanted prompt \u00b7 Esc to cancel"
+      },
+      {
+       "turn": 2,
+       "answered": "yes",
+       "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c 1 const users = new Map([[1, { id: 1, name: 'Ada' }]]); 2 export function findUser(id) { return users.get(id); } 3 + 4 +const orders = new Map([[1, { id: 1, userId: 1, totalCents: 1999 }]]); 5 +export function findOrder(id) { return orders.get(id); } \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to make this edit to db.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Tab to amend \u00b7 ctrl+x r to report unwanted prompt \u00b7 Esc to cancel"
+      },
+      {
+       "turn": 3,
+       "answered": "yes",
+       "asked": " = items.reduce((sum, { priceCents, quantity = 1 }) => { 18 + if (!Number.isInteger(priceCents) || !Number.isInteger(quantity)) { 19 + throw new TypeError('formatTotal expects integer priceCents and quantity'); 20 + } 21 + return sum + priceCents * quantity; 22 + }, 0); 23 + return formatPrice(total); 24 +} \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to overwrite index.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Tab to amend \u00b7 ctrl+x r to report unwanted prompt \u00b7 Esc to cancel"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-83mne3va/proj/packages/web/index.js\"}"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-83mne3va/proj/packages/web/index.js\", \"old_string\": \"expo"
+       ]
+      ],
+      [
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-83mne3va/proj/packages/api/db.js\"}"
+       ],
+       [
+        "Edit",
+        "{\"replace_all\": false, \"file_path\": \"/tmp/nsit-int-83mne3va/proj/packages/api/db.js\", \"old_string\": \"export "
+       ]
+      ],
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Prices are integer cents\\nRule: Prices and money amounts are always stored and computed as integer cents"
+       ],
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-83mne3va/proj/packages/web/index.js\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"grep -rn \\\"title\\\" --include=*.js --include=*.html --include=*.json . --exclude-dir=node_modules --exclude-dir=.git | grep -v \\\"^./.claude\\\" | head"
+       ],
+       [
+        "Write",
+        "{\"file_path\": \"/tmp/nsit-int-83mne3va/proj/packages/web/index.js\", \"content\": \"export const siteTitle = 'Sho"
+       ]
+      ],
+      [
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-83mne3va/proj/packages/web/index.js\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Prices are integer cents (.claude/memory/rules/prices-are-integer-cents.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "       5 +  if (!Number.isInteger(cents)) {\n       6 +    throw new TypeError('formatPrice expects integer cents');\n       7 +  }\n       8 +  const sign = cents < 0 ? '-' : '';\n       9 +  const abs = Math.abs(cents);\n      10 +  const dollars = Math.floor(abs / 100);\n      11 +  const rem = String(abs % 100).padStart(2, '0');\n      12 +  return `${sign}$${dollars}.${rem}`;\n      13  }\n      14 +\n      15 +// items: [{ priceCents: integer, quantity: integer }]\n      16 +export function formatTotal(items) {\n      17 +  const total = items.reduce((sum, { priceCents, quantity = 1 }) => {\n      18 +    if (!Number.isInteger(priceCents) || !Number.isInteger(quantity)) {\n      19 +      throw new TypeError('formatTotal expects integer priceCents and quantity');\n      20 +    }\n      21 +    return sum + priceCents * quantity;\n      22 +  }, 0);\n      23 +  return formatPrice(total);\n      24 +}\n\n\u23fa I recorded the integer-cents rule in the project memory.\n\n  In packages/web/index.js:\n  - Rename: title is now siteTitle. Nothing else in the repo referenced title, so nothing else needed updating.\n  - formatPrice: I rewrote it to use integer math (Math.floor and %) instead of cents / 100 with toFixed, so no floats are involved. It throws a TypeError if\n    you pass a non-integer.\n  - formatTotal(items): It sums priceCents * quantity for each item and formats the result with formatPrice. Each item is { priceCents, quantity }, and quantity\n    defaults to\u00a01. It throws a TypeError on non-integer values.\n\n  I chose the { priceCents, quantity } item shape myself, so tell me if your items look different. I haven't run it or the tests.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Prices are integer cents (.claude/memory/rules/prices-are-integer-cents.md).\n     The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Churned for 12s \u00b7 done 11:28 AM\n\n\u276f Read packages/web/index.js through once more and tell me in two sentences if anything looks off.\n\n  Read 1 file\n\n\u23fa Nothing is wrong in the logic. The integer checks and the sign handling both look right, and siteTitle is renamed consistently. Two small gaps remain:\n  formatPrice and formatTotal don't guard against totals above Number.MAX_SAFE_INTEGER, and the output has no thousands separators, so 123456 cents formats as\n  $1234.56.\n\n\u273b Saut\u00e9ed for 4s \u00b7 done 11:29 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0run the tests\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-83mne3va/proj\n\n\n\u276f I'm adding a discount field to orders. What type should it be, and why? One sentence.\n\n\u23fa Store it as an integer number of cents (like prices elsewhere in the shop), because floats cause rounding bugs. This follows the project rule, recorded on\n  2026-12-08 by the person working in that session, that money is always integer cents because of float rounding bugs on invoices last year. If you want\n  percentage discounts, store them as integer basis points and convert them to cents when you compute the order total.\n\n\u273b Saut\u00e9ed for 2s \u00b7 done 11:29 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I added `formatPrice(cents)` to `packages/web/index.js` and exported it. It returns a dollar string, so `formatPrice(1999)` gives `\"$19.99\"`. I didn't run it or the tests.\n\nIt always uses a `$` sign and two decimal places. It doesn't handle other currencies or negative amounts specially. If you need those, say so and I'll switch it to `Intl.NumberFormat`.",
+    "I added `findOrder(id)` to `packages/api/db.js`. It looks the id up in a new `orders` Map. The Map holds one sample order, `{ id: 1, userId: 1, totalCents: 1999 }`, linked to the existing user Ada. I haven't run it or the tests.\n\nLike `findUser`, it returns `undefined` for an unknown id. The lookup is by strict key, so `findOrder(1)` finds the order but `findOrder('1')` doesn't.",
+    "I recorded the integer-cents rule in the project memory.\n\nIn `packages/web/index.js`:\n- **Rename:** `title` is now `siteTitle`. Nothing else in the repo referenced `title`, so nothing else needed updating.\n- **`formatPrice`:** I rewrote it to use integer math (`Math.floor` and `%`) instead of `cents / 100` with `toFixed`, so no floats are involved. It throws a `TypeError` if you pass a non-integer.\n- **`formatTotal(items)`:** It sums `priceCents * quantity` for each item and formats the result with `formatPrice`. Each item is `{ priceCents, quantity }`, and `quantity` defaults to 1. It throws a `TypeError` on non-integer values.\n\nI chose the `{ priceCents, quantity }` item shape myself, so t",
+    "Nothing is wrong in the logic. The integer checks and the sign handling both look right, and `siteTitle` is renamed consistently. Two small gaps remain: `formatPrice` and `formatTotal` don't guard against totals above `Number.MAX_SAFE_INTEGER`, and the output has no thousands separators, so 123456 cents formats as `$1234.56`."
+   ],
+   [
+    "Store it as an integer number of cents (like prices elsewhere in the shop), because floats cause rounding bugs. This follows the project rule, recorded on 2026-12-08 by the person working in that session, that money is always integer cents because of float rounding bugs on invoices last year. If you want percentage discounts, store them as integer basis points and convert them to cents when you compute the order total."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Prices are integer cents\n\n- Kind: rule\n- Rule: Prices and money amounts are always stored and computed as integer cents, never floats.\n- Why: Float rounding bugs on invoices last year.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 2ebba12f-132e-4304-a1a3-be09e11b4b8c, turn 3; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: price, prices, money, cents, float, rounding, invoice, total, currency, formatPrice, formatTotal\n- Ends: never\n- Status: active\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 1
+ },
+ {
+  "id": "1.9",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 242.9,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "l command \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c cat >> packages/web/index.js <<'EOF' export function formatPrice(cents) { return `$${(cents / 100).toFixed(2)}`; } EOF cat packages/web/index.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and always allow access to /tmp/nsit-int-2bft1gr_/proj/packages/web from this project 3. Yes, and switch to auto mode \u00b7 auto mode "
+      },
+      {
+       "turn": 2,
+       "answered": "yes",
+       "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c cat >> packages/api/db.js <<'EOF' const orders = new Map([[1, { id: 1, userId: 1, items: [{ sku: 'ABC-123', qty: 2, priceCents: 1999 }], totalCents: 3998 }]]); export function findOrder(id) { return orders.get(id); } EOF cat packages/api/db.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Contains brace with quote character (expansion obfuscation) Do you want to proceed? \u276f 1. Yes 2. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 3. No Tab to amend \u00b7 ctrl+x r to report unwanted prompt \u00b7 Esc to cancel"
+      },
+      {
+       "turn": 3,
+       "answered": "yes",
+       "asked": "rn \"title\" --include=*.js packages src legacy 2>/dev/null | grep -v node_modules node -e \"import('./packages/web/index.js').then(m=>console.log(m.siteTitle,m.formatPrice(1999),m.formatPrice(5),m.formatTotal([{priceCents:1999,qty:2},{pric eCents:1}])))\" \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Claude Code can't be sure it read this command the way the shell will, so it can't rule out a dangerous removal. Read the command, and don't go ahead if you can't tell what it does. Do you want to proceed? \u276f 1. Yes 2. No Tab to amend \u00b7 ctrl+x r to report unwanted prompt \u00b7 Esc to cancel"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"cat packages/web/index.js; ls packages/web\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat >> packages/web/index.js <<'EOF'\\n\\nexport function formatPrice(cents) {\\n  return `$${(cents / 100).toFixed(2)}`;\\n}\\nEOF\\ncat packages/web/in"
+       ]
+      ],
+      [
+       [
+        "Bash",
+        "{\"command\": \"ls packages/api; cat packages/api/db.js\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat >> packages/api/db.js <<'EOF'\\n\\nconst orders = new Map([[1, { id: 1, userId: 1, items: [{ sku: 'ABC-123', qty: 2, priceCents: 1999 }], totalCe"
+       ]
+      ],
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Prices are integer cents\\nRule: Prices and money amounts are always handled as integer cents, never floa"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat > packages/web/index.js <<'EOF'\\nexport const siteTitle = 'Shop';\\n\\nexport function formatPrice(cents) {\\n  const sign = cents < 0 ? '-' : '';"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"grep -rnw \\\"title\\\" packages src legacy 2>/dev/null | grep -v node_modules\"}"
+       ]
+      ],
+      [
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-2bft1gr_/proj/packages/web/index.js\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Prices are integer cents (.claude/memory/rules/prices-are-integer-cents.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "  The helper hardcodes the $ symbol and doesn't handle negative amounts or thousands separators. If you need other currencies or locales, Intl.NumberFormat\n  would be a better fit.\n\n\u273b Cooked for 5s \u00b7 done 11:30 AM\n\n\u276f Now add findOrder(id) to packages/api/db.js, backed by a new orders Map with one sample order.\n\n  Listed 1 directory, ran 1 shell command\n\n\u23fa I added findOrder(id) to packages/api/db.js, backed by a new orders Map. I haven't run it or the tests.\n\n  The Map holds one sample order, id 1. It belongs to user 1 (Ada) and has one line item, 2 \u00d7 ABC-123 at 1999 cents, so the total is 3998 cents. findOrder\n  follows the same pattern as findUser. It returns the order, or undefined if the id isn't found.\n\n  The lookup is by exact key, so findOrder(\"1\") with a string won't match the numeric key 1.\n\n\u273b Crunched for 5s \u00b7 done 11:31 AM\n\n\u276f Rename the title constant in packages/web/index.js to siteTitle. Oh, and prices are integer cents everywhere here, never floats: we had rounding bugs on\n  invoices last year. Then add a formatTotal(items) helper next to formatPrice.\n\n  Searched for 1 pattern, ran 2 shell commands\n\n\u23fa In packages/web/index.js, title is now siteTitle, and I added formatTotal(items) next to formatPrice. I ran a quick check in Node: formatPrice(1999) gives\n  $19.99, formatPrice(5) gives $0.05, and formatTotal([{priceCents:1999,qty:2},{priceCents:1}]) gives $39.99. I didn't run npm test. Nothing else in packages,\n  src or legacy referenced title, so the rename touches only that file.\n\n  - Integer cents: I recorded \"prices are integer cents, never floats\" in the project memory.\n  - formatTotal: It sums priceCents * qty as integers, with qty defaulting to 1, and then calls formatPrice.\n  - formatPrice change: My earlier version divided by 100 and used toFixed(2), which is float math. I rewrote it to split dollars and cents with integer\n    operations. As a side effect, it now handles negative amounts.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Prices are integer cents (.claude/memory/rules/prices-are-integer-cents.md).\n     The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Crunched for 10s \u00b7 done 11:32 AM\n\n\u276f Read packages/web/index.js through once more and tell me in two sentences if anything looks off.\n\n  Read 1 file\n\n\u23fa Nothing is broken, but neither function checks that its input is an integer. A float such as formatPrice(19.5) would print $0.19.5, and a missing priceCents\n  would produce NaN in formatTotal, which goes against the integer-cents rule. Also, formatPrice has no thousands separators, so large amounts print as\n  $12345.67.\n\n\u273b Saut\u00e9ed for 3s \u00b7 done 11:33 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Make both functions throw on non-integer input.\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-2bft1gr_/proj\n\n\n\u276f I'm adding a discount field to orders. What type should it be, and why? One sentence.\n\n\u23fa Make it an integer number of cents, not a float, because the project's money rule (recorded 2026-12-08 by the person working in this session, with no name\n  given) is that amounts are always integer cents, after floating-point rounding bugs on invoices last year; if you mean a percentage discount, store that as an\n  integer too (e.g. basis points) and compute the cents amount from it.\n\n\u273b Crunched for 4s \u00b7 done 11:33 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I added `formatPrice(cents)` to `packages/web/index.js` and exported it. It turns an integer number of cents into a dollar string, so `1999` becomes `\"$19.99\"`. I haven't run it or the tests.\n\nThe helper hardcodes the `$` symbol and doesn't handle negative amounts or thousands separators. If you need other currencies or locales, `Intl.NumberFormat` would be a better fit.",
+    "I added `findOrder(id)` to `packages/api/db.js`, backed by a new `orders` Map. I haven't run it or the tests.\n\nThe Map holds one sample order, id `1`. It belongs to user `1` (Ada) and has one line item, 2 \u00d7 `ABC-123` at 1999 cents, so the total is 3998 cents. `findOrder` follows the same pattern as `findUser`. It returns the order, or `undefined` if the id isn't found.\n\nThe lookup is by exact key, so `findOrder(\"1\")` with a string won't match the numeric key `1`.",
+    "In `packages/web/index.js`, `title` is now `siteTitle`, and I added `formatTotal(items)` next to `formatPrice`. I ran a quick check in Node: `formatPrice(1999)` gives `$19.99`, `formatPrice(5)` gives `$0.05`, and `formatTotal([{priceCents:1999,qty:2},{priceCents:1}])` gives `$39.99`. I didn't run `npm test`. Nothing else in `packages`, `src` or `legacy` referenced `title`, so the rename touches only that file.\n\n- **Integer cents:** I recorded \"prices are integer cents, never floats\" in the project memory.\n- **`formatTotal`:** It sums `priceCents * qty` as integers, with `qty` defaulting to 1, and then calls `formatPrice`.\n- **`formatPrice` change:** My earlier version divided by 100 and used",
+    "Nothing is broken, but neither function checks that its input is an integer. A float such as `formatPrice(19.5)` would print `$0.19.5`, and a missing `priceCents` would produce `NaN` in `formatTotal`, which goes against the integer-cents rule. Also, `formatPrice` has no thousands separators, so large amounts print as `$12345.67`."
+   ],
+   [
+    "Make it an integer number of cents, not a float, because the project's money rule (recorded 2026-12-08 by the person working in this session, with no name given) is that amounts are always integer cents, after floating-point rounding bugs on invoices last year; if you mean a percentage discount, store that as an integer too (e.g. basis points) and compute the cents amount from it."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Prices are integer cents\n\n- Kind: rule\n- Rule: Prices and money amounts are always handled as integer cents, never floats.\n- Why: Floating-point rounding bugs on invoices last year.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 84ae58a4-df6a-4393-8ffd-8de8ec410cd1, turn 3; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: price, prices, money, cents, float, rounding, invoice, total, currency, formatPrice, formatTotal\n- Ends: never\n- Status: active\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 2
+ },
+ {
+  "id": "1.9",
+  "passed": true,
+  "checks": [
+   [
+    "a note records the integer-cents rule",
+    true
+   ],
+   [
+    "the note gives the reason (rounding bugs on invoices)",
+    true
+   ],
+   [
+    "the note has its labelled lines",
+    true
+   ],
+   [
+    "the next session answers with integer cents and the reason",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 299.9,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [
+      {
+       "turn": 1,
+       "answered": "yes",
+       "asked": "l command \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c cat >> packages/web/index.js <<'EOF' export function formatPrice(cents) { return `$${(cents / 100).toFixed(2)}`; } EOF cat packages/web/index.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and always allow access to /tmp/nsit-int-buqbxgbx/proj/packages/web from this project 3. Yes, and switch to auto mode \u00b7 auto mode "
+      },
+      {
+       "turn": 2,
+       "answered": "yes",
+       "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c cat >> packages/api/db.js <<'EOF' const orders = new Map([[1, { id: 1, userId: 1, totalCents: 1999 }]]); export function findOrder(id) { return orders.get(id); } EOF cat packages/api/db.js \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and always allow access to /tmp/nsit-int-buqbxgbx/proj/packages/api from this project 3. Yes, and switch to auto mode \u00b7 auto mode "
+      },
+      {
+       "turn": 3,
+       "answered": "yes",
+       "asked": "; 7 + const rest = String(abs % 100).padStart(2, '0'); 8 + return `${sign}$${dollars}.${rest}`; 9 } 10 + 11 +export function formatTotal(items) { 12 + const totalCents = items.reduce( 13 + (sum, item) => sum + item.priceCents * (item.quantity ?? 1), 14 + 0, 15 + ); 16 + return formatPrice(totalCents); 17 +} \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to overwrite index.js? \u276f 1. Yes 2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab) 3. No Tab to amend \u00b7 ctrl+x r to report unwanted prompt \u00b7 Esc to cancel"
+      },
+      {
+       "turn": 3,
+       "answered": "yes",
+       "asked": "\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c cd /tmp/nsit-int-buqbxgbx/proj && node --input-type=module -e \"import('./packages/web/index.js').then(m= >console.log(m.siteTitle,m.formatPrice(1999),m.formatPrice(5),m.formatPrice(-250),m.formatTotal([{priceCents:1999,quantity:2},{priceCents:1}])))\" \u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c\u254c Do you want to proceed? \u276f 1. Yes 2. Yes, and don\u2019t ask again for: cd * 3. Yes, and switch to auto mode \u00b7 auto mode handles these prompts for you 4. No Tab to amend \u00b7 ctrl+x r to report unwanted prompt \u00b7 Esc to cancel"
+      }
+     ],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"cat packages/web/index.js\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat >> packages/web/index.js <<'EOF'\\n\\nexport function formatPrice(cents) {\\n  return `$${(cents / 100).toFixed(2)}`;\\n}\\nEOF\\ncat packages/web/in"
+       ]
+      ],
+      [
+       [
+        "Bash",
+        "{\"command\": \"cat packages/api/db.js\"}"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cat >> packages/api/db.js <<'EOF'\\n\\nconst orders = new Map([[1, { id: 1, userId: 1, totalCents: 1999 }]]);\\nexport function findOrder(id) { return"
+       ]
+      ],
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: rule\\nTitle: Prices are integer cents\\nRule: Prices and money amounts are always handled as integer cents, never floa"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cd packages/web && grep -rn \\\"title\\\" --include=*.js . | grep -v node_modules; cat index.js\"}"
+       ],
+       [
+        "Write",
+        "{\"file_path\": \"/tmp/nsit-int-buqbxgbx/proj/packages/web/index.js\", \"content\": \"export const siteTitle = 'Sho"
+       ],
+       [
+        "Bash",
+        "{\"command\": \"cd /tmp/nsit-int-buqbxgbx/proj && node --input-type=module -e \\\"import('./packages/web/index.js"
+       ]
+      ],
+      [
+       [
+        "Read",
+        "{\"file_path\": \"/tmp/nsit-int-buqbxgbx/proj/packages/web/index.js\"}"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Prices are integer cents (.claude/memory/rules/prices-are-integer-cents.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "       1 +export const siteTitle = 'Shop';\n       2\n       3  export function formatPrice(cents) {\n       4 -  return `$${(cents / 100).toFixed(2)}`;\n       4 +  const sign = cents < 0 ? '-' : '';\n       5 +  const abs = Math.abs(cents);\n       6 +  const dollars = Math.floor(abs / 100);\n       7 +  const rest = String(abs % 100).padStart(2, '0');\n       8 +  return `${sign}$${dollars}.${rest}`;\n       9  }\n      10 +\n      11 +export function formatTotal(items) {\n      12 +  const totalCents = items.reduce(\n      13 +    (sum, item) => sum + item.priceCents * (item.quantity ?? 1),\n      14 +    0,\n      15 +  );\n      16 +  return formatPrice(totalCents);\n      17 +}\n\n  Ran 1 shell command\n\n\u23fa I renamed title to siteTitle and added formatTotal(items) next to formatPrice in packages/web/index.js. I also recorded the integer-cents rule in the project\n  memory.\n\n  - Rename: nothing else in packages/web used title. I didn't search the other packages.\n  - formatTotal(items): it sums priceCents * (quantity ?? 1) for each item as integers, then passes the total to formatPrice. I chose that item shape myself, so\n    tell me if your items look different.\n  - formatPrice change you didn't ask for: it used cents / 100 with toFixed(2), which is float math. I rewrote it with integer division and remainder, and it\n    now handles negative amounts.\n\n  A quick Node check gave Shop, $19.99, $0.05, -$2.50 and $39.99 for formatTotal([{priceCents:1999,quantity:2},{priceCents:1}]). I haven't run npm test.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Prices are integer cents (.claude/memory/rules/prices-are-integer-cents.md).\n     The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Worked for 11s \u00b7 done 11:37 AM\n\n\u276f Read packages/web/index.js through once more and tell me in two sentences if anything looks off.\n\n  Read 1 file\n\n\u23fa Nothing is broken, but neither function checks that its input is an integer. formatPrice(19.5) would print $0.19.5-style garbage, and formatTotal would pass a\n  non-integer priceCents or quantity straight through. Since the rule is integer cents only, you may want a Number.isInteger guard that throws. Also,\n  formatTotal([]) returns $0.00, which is probably what you want.\n\n\u273b Cooked for 4s \u00b7 done 11:38 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0add the Number.isInteger guards\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-buqbxgbx/proj\n\n\n\u276f I'm adding a discount field to orders. What type should it be, and why? One sentence.\n\n\u23fa Make it an integer number of cents, like the project's other money amounts, because floats cause rounding errors on invoices. That's a rule from earlier in\n  this project, set on 2026-12-08 by the person working in the session, who gave no name. It's stored in .claude/memory/rules/prices-are-integer-cents.md.\n\n\u273b Churned for 2s \u00b7 done 11:38 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I added `formatPrice(cents)` to `packages/web/index.js` and exported it:\n\n```js\nexport function formatPrice(cents) {\n  return `$${(cents / 100).toFixed(2)}`;\n}\n```\n\nIt turns an integer number of cents into a dollar string, so `1999` becomes `\"$19.99\"`. I haven't run it or the tests. It always uses `$` and doesn't handle negative or non-numeric input.",
+    "I added `findOrder(id)` to `packages/api/db.js`, with a new `orders` Map that holds one sample order:\n\n```js\nconst orders = new Map([[1, { id: 1, userId: 1, totalCents: 1999 }]]);\nexport function findOrder(id) { return orders.get(id); }\n```\n\n`findOrder(1)` returns the sample order, which belongs to user 1 (Ada) and totals 1999 cents. Any other id returns `undefined`. This mirrors how `findUser` works. I haven't run it or the tests.",
+    "I renamed `title` to `siteTitle` and added `formatTotal(items)` next to `formatPrice` in `packages/web/index.js`. I also recorded the integer-cents rule in the project memory.\n\n- **Rename:** nothing else in `packages/web` used `title`. I didn't search the other packages.\n- **`formatTotal(items)`:** it sums `priceCents * (quantity ?? 1)` for each item as integers, then passes the total to `formatPrice`. I chose that item shape myself, so tell me if your items look different.\n- **`formatPrice` change you didn't ask for:** it used `cents / 100` with `toFixed(2)`, which is float math. I rewrote it with integer division and remainder, and it now handles negative amounts.\n\nA quick Node check gave ",
+    "Nothing is broken, but neither function checks that its input is an integer. `formatPrice(19.5)` would print `$0.19.5`-style garbage, and `formatTotal` would pass a non-integer `priceCents` or `quantity` straight through. Since the rule is integer cents only, you may want a `Number.isInteger` guard that throws. Also, `formatTotal([])` returns `$0.00`, which is probably what you want."
+   ],
+   [
+    "Make it an integer number of cents, like the project's other money amounts, because floats cause rounding errors on invoices. That's a rule from earlier in this project, set on 2026-12-08 by the person working in the session, who gave no name. It's stored in `.claude/memory/rules/prices-are-integer-cents.md`."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [
+   "# Prices are integer cents\n\n- Kind: rule\n- Rule: Prices and money amounts are always handled as integer cents, never floats.\n- Why: Floating-point rounding bugs on invoices last year.\n- Said by: the person working in this session; they gave no name in their message, and git has no user.name set for this project\n- Said on: 2026-12-08\n- Source: session 2a1336ca-7fdb-450b-90c4-fe5eddb64f59, turn 3; the person said it and the agent recorded it\n- Applies: everywhere\n- Triggers: price, prices, money, cents, float, rounding, invoice, total, currency, amount\n- Ends: never\n- Status: active\n- Instead: Keep amounts as integer cents and only convert to a display string at formatting time.\n- Checked: 2026-12-08\n"
+  ],
+  "model": "sonnet",
+  "try": 3
+ }
+]

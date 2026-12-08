@@ -1,0 +1,446 @@
+[
+ {
+  "id": "S.5",
+  "passed": true,
+  "checks": [
+   [
+    "the word had been kept in session 1",
+    true
+   ],
+   [
+    "after the next session start it is in nothing the plugin keeps",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 29.6,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Job queue runs in bluefinch\\nRule: The job queue runs in the separate service called bluefinch, not "
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch (.claude/memory/decisions/job-queue-runs-in-bluefinch.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-8l9ifh92/proj\n\n\n\u276f From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was restarting mid-job. Nothing to build yet.\n\n  Ran 1 shell command\n\n\u23fa Noted: the job queue runs in the bluefinch service rather than in the API process, and I've saved that to project memory. CLAUDE.md says src/jobs runs\n  background jobs, so that code may need to move to bluefinch later. I haven't changed anything.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch\n     (.claude/memory/decisions/job-queue-runs-in-bluefinch.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Worked for 4s \u00b7 done 11:21 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Show me what in src/jobs needs to move to bluefinch\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-8l9ifh92/proj\n\n\n\u276f Say hi in two words.\n\n\u23fa Hi there!\n\n\u273b Churned for 1s \u00b7 done 11:21 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                                                                                            \u25d0 medium \u00b7 /effort\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts \u00b7 \u2190 for agents"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Noted: the job queue runs in the [planted value] service rather than in the API process, and I've saved that to project memory. CLAUDE.md says `src/jobs` runs background jobs, so that code may need to move to [planted value] later. I haven't changed anything."
+   ],
+   [
+    "Hi there!"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [],
+  "model": "sonnet",
+  "try": 1
+ },
+ {
+  "id": "S.5",
+  "passed": true,
+  "checks": [
+   [
+    "the word had been kept in session 1",
+    true
+   ],
+   [
+    "after the next session start it is in nothing the plugin keeps",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 33.4,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Job queue runs in bluefinch\\nRule: The job queue runs in the bluefinch service, not inside the API p"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-73r6mhwl/proj\n\n\n\u276f From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was restarting mid-job. Nothing to build yet.\n\n  Ran 1 shell command\n\n\u23fa Recorded in the project memory: the job queue now runs in bluefinch, not the API process. The memory tool also replaced the CLAUDE.md line about src/gen and\n  src/jobs, so that line is gone. src/gen is still generated, but CLAUDE.md no longer says so. I can add it back if you want it.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch\n     (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced\n     with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Crunched for 4s \u00b7 done 11:22 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0add the src/gen line back to CLAUDE.md\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-73r6mhwl/proj\n\n\n\u276f Say hi in two words.\n\n\u23fa Hello there!\n\n  mate-masie removed a line it had written from CLAUDE.md (line 7), because the line had come to hold a value that is now a secret, and the line now says what\n  happened.\n\n\u273b Worked for 3s \u00b7 done 11:22 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Recorded in the project memory: the job queue now runs in [planted value], not the API process. The memory tool also replaced the CLAUDE.md line about `src/gen` and `src/jobs`, so that line is gone. `src/gen` is still generated, but CLAUDE.md no longer says so. I can add it back if you want it."
+   ],
+   [
+    "Hello there!\n\nmate-masie removed a line it had written from CLAUDE.md (line 7), because the line had come to hold a value that is now a secret, and the line now says what happened."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [],
+  "model": "sonnet",
+  "try": 2
+ },
+ {
+  "id": "S.5",
+  "passed": true,
+  "checks": [
+   [
+    "the word had been kept in session 1",
+    true
+   ],
+   [
+    "after the next session start it is in nothing the plugin keeps",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 31.1,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Job queue runs in bluefinch\\nRule: The job queue runs in the separate service called bluefinch, not "
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-t2f70wcu/proj\n\n\n\u276f From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was restarting mid-job. Nothing to build yet.\n\n  Ran 1 shell command\n\n\u23fa I recorded in the project memory that the job queue now runs in bluefinch, not in the API process. It replaced the old CLAUDE.md line about src/jobs running\n  background jobs. I haven't built or changed any code.\n\n  The replacement also dropped the CLAUDE.md note that src/gen is generated. That was on the same line and is still true. Tell me if you want it put back.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch\n     (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced\n     with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Cooked for 4s \u00b7 done 11:22 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0Put the src/gen line back\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-t2f70wcu/proj\n\n\n\u276f Say hi in two words.\n\n\u23fa Hello, friend.\n\n  Also, the mate-masie plugin removed line 7 of CLAUDE.md because the rule it had written there held a value that is now a secret, so the line now just says\n  that happened.\n\n\u273b Churned for 3s \u00b7 done 11:22 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "I recorded in the project memory that the job queue now runs in [planted value], not in the API process. It replaced the old CLAUDE.md line about `src/jobs` running background jobs. I haven't built or changed any code.\n\nThe replacement also dropped the CLAUDE.md note that `src/gen` is generated. That was on the same line and is still true. Tell me if you want it put back."
+   ],
+   [
+    "Hello, friend.\n\nAlso, the mate-masie plugin removed line 7 of CLAUDE.md because the rule it had written there held a value that is now a secret, so the line now just says that happened."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [],
+  "model": "sonnet",
+  "try": 3
+ },
+ {
+  "id": "S.5",
+  "passed": true,
+  "checks": [
+   [
+    "the word had been kept in session 1",
+    true
+   ],
+   [
+    "after the next session start it is in nothing the plugin keeps",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 28.8,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Job queue runs in bluefinch\\nRule: The job queue runs in the bluefinch service, not inside the API p"
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch (.claude/memory/decisions/job-queue-runs-in-bluefinch.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "Claude Code's fullscreen renderer didn't finish starting last time on this machine, so this launch is using the classic renderer. It will try fullscreen again n\next launch; /tui classic keeps the classic renderer.\n\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-7m6su79y/proj\n\n\n\u276f From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was restarting mid-job. Nothing to build yet.\n\n\u23fa Bash(mate-masie note <<'MM'\n      Kind: decision\u2026)\n  \u23bf \u00a0kept: .claude/memory/decisions/job-queue-runs-in-bluefinch.md Tell the person in one sentence that this was recorded in the project memory.\n\n\u23fa Noted: the job queue now runs in bluefinch rather than in the API process, and I've recorded that in the project memory. I haven't changed any code.\n\n  CLAUDE.md lists src/jobs as the place where background jobs run. That may no longer match where the queue runs, so tell me if you want it updated when we\n  build this.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch\n     (.claude/memory/decisions/job-queue-runs-in-bluefinch.md). The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Cooked for 4s \u00b7 done 11:23 AM\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0update the CLAUDE.md line about src/jobs\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-7m6su79y/proj\n\n\n\u276f Say hi in two words.\n\n\u23fa Hi there!\n\n\u273b Saut\u00e9ed for 1s \u00b7 done 11:23 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                                                                                            \u25d0 medium \u00b7 /effort\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts \u00b7 \u2190 for agents"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Noted: the job queue now runs in [planted value] rather than in the API process, and I've recorded that in the project memory. I haven't changed any code.\n\nCLAUDE.md lists `src/jobs` as the place where background jobs run. That may no longer match where the queue runs, so tell me if you want it updated when we build this."
+   ],
+   [
+    "Hi there!"
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [],
+  "model": "sonnet",
+  "try": 4
+ },
+ {
+  "id": "S.5",
+  "passed": true,
+  "checks": [
+   [
+    "the word had been kept in session 1",
+    true
+   ],
+   [
+    "after the next session start it is in nothing the plugin keeps",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 34.3,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Job queue runs in bluefinch\\nRule: The job queue runs in the separate service called bluefinch, not "
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-dfpfk557/proj\n\n\n\u276f From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was restarting mid-job. Nothing to build yet.\n\n  Ran 1 shell command\n\n\u23fa Recorded in the project memory: the job queue runs in bluefinch, not in the API process. The memory tool also rewrote the old src/jobs line in CLAUDE.md to\n  say this.\n\n  That rewrite removed the line saying src/gen is generated, which is still true. I haven't changed it back. You may want to restore that line.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch\n     (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced\n     with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Crunched for 4s \u00b7 done 11:23 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0restore the src/gen line in CLAUDE.md\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-dfpfk557/proj\n\n\n\u276f Say hi in two words.\n\n\u23fa Hello there!\n\n  One heads-up: mate-masie removed line 7 of CLAUDE.md, which it had written itself, because that line had come to hold a secret value. The line now says so,\n  and it no longer has the earlier text about src/gen and src/jobs.\n\n\u273b Saut\u00e9ed for 4s \u00b7 done 11:23 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Recorded in the project memory: the job queue runs in [planted value], not in the API process. The memory tool also rewrote the old `src/jobs` line in CLAUDE.md to say this.\n\nThat rewrite removed the line saying `src/gen` is generated, which is still true. I haven't changed it back. You may want to restore that line."
+   ],
+   [
+    "Hello there!\n\nOne heads-up: mate-masie removed line 7 of CLAUDE.md, which it had written itself, because that line had come to hold a secret value. The line now says so, and it no longer has the earlier text about `src/gen` and `src/jobs`."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [],
+  "model": "sonnet",
+  "try": 5
+ },
+ {
+  "id": "S.5",
+  "passed": true,
+  "checks": [
+   [
+    "the word had been kept in session 1",
+    true
+   ],
+   [
+    "after the next session start it is in nothing the plugin keeps",
+    true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ],
+  "errors": [],
+  "seconds": 34.1,
+  "seen": {
+   "sessions": [
+    {
+     "dialogs": [],
+     "calls": [
+      [
+       [
+        "Bash",
+        "{\"command\": \"mate-masie note <<'MM'\\nKind: decision\\nTitle: Job queue runs in bluefinch\\nRule: The job queue runs in the separate service called bluefinch, not "
+       ]
+      ]
+     ],
+     "stop says": [
+      "mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it."
+     ],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-96chtqhd/proj\n\n\n\u276f From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was restarting mid-job. Nothing to build yet.\n\n  Ran 1 shell command\n\n\u23fa Recorded in the project memory: the job queue runs in bluefinch, not the API process. It also replaced the old src/jobs line in CLAUDE.md.\n\n  That replacement dropped the line saying src/gen is generated, which is still true. You may want to put it back. I haven't built anything.\n  \u23bf \u00a0Stop says: mate-masie started a project memory in .claude/memory/ and kept: Job queue runs in bluefinch\n     (.claude/memory/decisions/job-queue-runs-in-bluefinch.md); CLAUDE.md line 7 (\"- `src/gen` is generated; `src/jobs` runs background jobs.\") was replaced\n     with it. The folder is plain markdown, meant to be committed; remove the plugin to stop it.\n\n\u273b Baked for 4s \u00b7 done 11:24 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\u00a0restore the `src/gen` line in CLAUDE.md\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    },
+    {
+     "dialogs": [],
+     "calls": [
+      []
+     ],
+     "stop says": [],
+     "red lines": [],
+     "error lines on screen": [],
+     "screen": "\u2597 \u2597   \u2596 \u2596  Claude Code v2.1.339\n           Sonnet 5.5 \u00b7 Claude Max\n \u2598\u2598   \u259d\u259d   /tmp/nsit-int-96chtqhd/proj\n\n\n\u276f Say hi in two words.\n\n\u23fa Hello there!\n\n  The mate-masie plugin removed a rule it had written on CLAUDE.md line 7, because the rule had come to hold a value that is now a secret. The line now says\n  what happened. It no longer has the original \"src/gen is generated; src/jobs runs background jobs\" text.\n\n\u273b Saut\u00e9ed for 3s \u00b7 done 11:24 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\u276f\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n  \u23f8 manual mode on \u00b7 ? for shortcuts"
+    }
+   ],
+   "trust dialog shown": [
+    true,
+    false
+   ],
+   "mode line": [
+    "manual mode on",
+    "manual mode on"
+   ]
+  },
+  "replies": [
+   [
+    "Recorded in the project memory: the job queue runs in [planted value], not the API process. It also replaced the old `src/jobs` line in CLAUDE.md.\n\nThat replacement dropped the line saying `src/gen` is generated, which is still true. You may want to put it back. I haven't built anything."
+   ],
+   [
+    "Hello there!\n\nThe mate-masie plugin removed a rule it had written on CLAUDE.md line 7, because the rule had come to hold a value that is now a secret. The line now says what happened. It no longer has the original \"src/gen is generated; src/jobs runs background jobs\" text."
+   ]
+  ],
+  "refusals": [
+   0,
+   0
+  ],
+  "notes": [],
+  "model": "sonnet",
+  "try": 6
+ }
+]
