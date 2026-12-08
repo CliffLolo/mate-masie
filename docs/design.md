@@ -1216,3 +1216,11 @@ The four, all Sonnet, all with the rule "The job queue runs in the separate serv
 **Reading.** The rewording did what it said for a line that is wholly true. It cannot help with a line that holds two facts of which the new rule makes one doubtful: the only tool the agent has replaces the whole line, and Sonnet chose the replacement and reported the loss. I count such a line as a true line lost; so did the bar. Counted the other way (the line was made false) the result would be 0 of 6. The person set the bar; the change is out (commit `e5c8e8d`), and `main.py` and `instructions.py` are as they were at `d112d59`. The corrected comment in `state.py` stays.
 
 **What would be needed instead, not built:** a way to replace part of a line (the agent gives the new wording of the whole line, keeping what is still true), or no replacement at all for a line the new rule does not wholly contradict. Either is a change of mechanism, not of wording.
+
+## 45. The rewording is put back (Tue 8 Dec, 11:23 CET, `date` gave 10:23 UTC)
+
+The person's ruling on section 44: the bar counted the wrong thing. A line that holds two facts, one of which the decision makes false, is a line that needed changing. What was to be stopped was a wholly true line being replaced, and on Sonnet that went from 2 of 6 tries of S.5 before the rewording to 0 of 6 with it, with every other measure unchanged. Six tries is a small sample, and the person accepts that.
+
+Done: `main.py` and `instructions.py` restored from commit `40ac3cd` with a new commit (`33e4e77`); `git diff 40ac3cd -- solution` is empty, so the text on `main` is the text that was measured. Engine tests: 155 on Python 3.15 and 3.9.6 and in both Linux containers. No model sessions were played after the restore.
+
+What remains, and is in the README's known limits: with one line for one line, a two-fact line loses its other fact when it is replaced (4 of 6 on Sonnet in S.5; Claude reported it each time; the old line is on the note). The plugin still does not itself judge whether a named line is about the same thing.

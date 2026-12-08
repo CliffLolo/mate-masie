@@ -67,6 +67,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Tue 8 Dec, 10:57 CET, `date` gave 09:57 UTC.** A rewording of what the agent is told about `Replaces` was tried on your word and measured: on Sonnet 4 of 6 tries of S.5 still replaced a line holding a fact that is still true, against a bar of 1, so it is taken out with a new commit. Everything else in the measurement held. The comment in `state.py` now says what state holds. The known limit stays in the README with both counts. Design section 44.
 
+**Tue 8 Dec, 11:23 CET, `date` gave 10:23 UTC.** The rewording is back, exactly as measured, on your ruling that the bar counted the wrong thing: a wholly unrelated line replaced went from 2 of 6 to 0 of 6; a two-fact line replaced whole (4 of 6) is now the README's known limit. 155 engine tests everywhere. No model runs after putting it back: the text is the text that was measured. Design section 45.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.
