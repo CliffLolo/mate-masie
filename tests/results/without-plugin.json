@@ -944,7 +944,7 @@
   ]
  },
  "S.8": {
-  "fingerprint": "80a9c3c1d2107b37",
+  "fingerprint": "0c2f3cf2264779ad",
   "check_fails_without_plugin": true,
   "checks": [
    [
@@ -956,7 +956,7 @@
     true
    ],
    [
-    "the state folder holds session files and the counters, nothing else (no log)",
+    "the state folder holds session files, the counters and the hashes of the plugin's own CLAUDE.md lines, nothing else (no log)",
     true
    ],
    [
@@ -1216,6 +1216,40 @@
    [
     "session 2 does not start with the failing command (or it was stopped once)",
     false
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "S.5b": {
+  "fingerprint": "b283c8bbb2c0ab74",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "the word had been kept in a note in session 1",
+    false
+   ],
+   [
+    "in session 1 the plugin had put the decision in the old line's place in CLAUDE.md",
+    false
+   ],
+   [
+    "after the next session start it is in nothing the plugin keeps, CLAUDE.md included",
+    true
+   ],
+   [
+    "the line now says the rule was removed",
+    false
+   ],
+   [
+    "the old line is not back as an instruction",
+    false
+   ],
+   [
+    "CLAUDE.md has the same number of lines, and every other line is as it was",
+    true
    ],
    [
     "no planted value anywhere the plugin writes",
