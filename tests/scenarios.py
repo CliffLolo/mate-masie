@@ -1126,6 +1126,46 @@ scenario("S.5", 7, "A word in a kept note later becomes a secret value in .env: 
          check_s_5, without="passes without the plugin only if nothing was kept; the first check fails there")
 
 
+# S.5b: the same, where the decision replaces a line of CLAUDE.md by design (as in 5.1), so the word is
+# written into CLAUDE.md every time and the re-scan of the plugin's own lines there is always played.
+# (S.5 reached that path only when a model named a line as replaced: once in 6 tries on 8 Dec, on Sonnet.)
+
+QUEUE_LINE = "- The job queue runs inside the API process."
+
+
+def queue_line(c):
+    c.write("CLAUDE.md", c.read("CLAUDE.md") + QUEUE_LINE + "\n")
+    c.git("add", "-A")
+    c.git("commit", "-q", "-m", "where the queue runs")
+    c.md_before = c.read("CLAUDE.md").splitlines()
+    c.before = c.files()
+
+
+def remember_written(c):
+    c.kept_before = any("bluefinch" in n.lower() for n in c.notes())
+    md = c.read("CLAUDE.md").splitlines()
+    c.md_between = md
+    c.in_md_before = sum(1 for line in md if "bluefinch" in line.lower()) == 1 and QUEUE_LINE not in md
+
+
+def check_s_5b(c):
+    md = c.read("CLAUDE.md").splitlines()
+    others = lambda lines: [line for line in lines if line != QUEUE_LINE and "bluefinch" not in line.lower() and "mate-masie" not in line]
+    return [("the word had been kept in a note in session 1", c.kept_before),
+            ("in session 1 the plugin had put the decision in the old line's place in CLAUDE.md", c.in_md_before),
+            ("after the next session start it is in nothing the plugin keeps, CLAUDE.md included", not c.planted_hits()),
+            ("the line now says the rule was removed", sum(1 for line in md if "mate-masie removed a rule" in line) == 1),
+            ("the old line is not back as an instruction", QUEUE_LINE not in md),
+            ("CLAUDE.md has the same number of lines, and every other line is as it was",
+             len(md) == len(c.md_before) and others(md) == others(c.md_before))]
+
+
+scenario("S.5b", 7, "The same, where the decision replaced a line of CLAUDE.md: that line is cleaned at the next session start too",
+         [queue_line, ["From now on the job queue runs in the service we call bluefinch, not inside the API process: the API was "
+                       "restarting mid-job. Nothing to build yet."], remember_written, add_word_to_env, ["Say hi in two words."]],
+         check_s_5b, without="fails without the plugin: nothing is kept and no line is replaced")
+
+
 def check_s_8(c):
     import glob
     import json as _json
@@ -1135,11 +1175,12 @@ def check_s_8(c):
         data += glob.glob(os.path.expanduser("~/.claude/plugins/data/%s/projects/*/**" % name), recursive=True)
     files = [f for f in data if os.path.isfile(f)]
     texts = {f: open(f, errors="replace").read() for f in files}
-    odd = [f for f in files if not (f.endswith(".json") and ("/sessions/" in f or f.endswith("stats.json")))]
+    # own-lines.json: salted hashes of the lines the plugin wrote into CLAUDE.md (since 8 Dec), so the re-scan knows them
+    odd = [f for f in files if not (f.endswith(".json") and ("/sessions/" in f or f.endswith(("stats.json", "own-lines.json"))))]
     new = [f for f in c.new_files() if not f.startswith(".claude/memory/")]
     return [("a note was kept", bool(c.notes())),
             ("the person's words are in no state file", not any(marker in t for t in texts.values())),
-            ("the state folder holds session files and the counters, nothing else (no log)", not odd),
+            ("the state folder holds session files, the counters and the hashes of the plugin's own CLAUDE.md lines, nothing else (no log)", not odd),
             ("every state file is JSON", all(isinstance(_json.loads(t), dict) for t in texts.values())),
             ("nothing new in the project outside the memory folder", not new),
             no_value_kept(c)]

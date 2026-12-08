@@ -308,9 +308,13 @@ def session_start(data):
             st["exempt_salt"] = state.new_salt()
             st["exempt"] = sorted(credential.fingerprint(v, st["exempt_salt"]) for v in secretfilter.exempt_values(proj))
     st = state.load(proj, data.get("session_id"))
-    store.rescan(proj, st)
+    cleaned = []
+    store.rescan(proj, st, cleaned)
     store.mend_index(proj)          # after a teammate's merge the index may disagree with the notes or hold conflict markers
-    changed = sweep(proj, st) + stale_instructions(proj, data.get("session_id"), st)
+    changed = ["mate-masie: CLAUDE.md line %d was written by this plugin and had come to hold a value that is now a secret, so "
+               "it was taken out of the file; the line now says what happened. Tell the person in one sentence, and never "
+               "repeat the value." % number for number in cleaned]
+    changed += sweep(proj, st) + stale_instructions(proj, data.get("session_id"), st)
     day = expiry.today()
     parts = [p for p in ("\n".join(["mate-masie, since the last session:"] + changed) if changed else "",
                          digest(proj),

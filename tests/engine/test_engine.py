@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import random
+import re
 import shutil
 import string
 import subprocess
@@ -1498,6 +1499,167 @@ class Clean(Project):
                        "Replaces: CLAUDE.md: Unit tests use Jest.\n" % planted)
         self.assertIn("not kept", out)
         self.assertEqual(self.md(), self.MD)
+
+
+class OwnLinesRescan(Project):
+    """A line the plugin wrote into CLAUDE.md is re-scanned at session start like a note.
+    Played on 8 Dec (S.5, Sonnet, try 3): the note named an unrelated line of CLAUDE.md as replaced,
+    the decision went in its place, its word then became a value in .env, and the line kept it."""
+
+    OLD = "- `packages/api` is the HTTP API, `packages/web` the site."
+    MD = "# shop\n\n" + OLD + "\n- Use two spaces.\n"
+    WORD = "bluefinch"                       # the scenario's made-up word: a name, until .env gives it a credential-like key
+    NOTE = ("Kind: decision\nTitle: Job queue runs in its own service\n"
+            "Rule: The job queue runs in the service we call bluefinch, not inside the API process.\n"
+            "Why: The API was restarting mid-job.\nSaid by: nobody\nApplies: everywhere\nEnds: never\n")
+
+    def setUp(self):
+        Project.setUp(self)
+        self.write_md(self.MD)
+        self.E = {"MATE_MASIE_PROJECT": self.proj, "MATE_MASIE_SESSION": "s1"}
+        self.hook("UserPromptSubmit", {"session_id": "s1", "cwd": self.proj, "prompt": "the queue moves"})
+
+    def write_md(self, text):
+        with open(os.path.join(self.proj, "CLAUDE.md"), "w") as f:
+            f.write(text)
+
+    def md(self):
+        with open(os.path.join(self.proj, "CLAUDE.md")) as f:
+            return f.read()
+
+    def as_sonnet_played_it(self):
+        out = self.hook("note", None, stdin=self.NOTE + "Replaces: CLAUDE.md: " + self.OLD + "\n", env=self.E)
+        self.assertIn("CLAUDE.md line 3 was replaced", out)
+        self.assertIn(self.WORD, self.md().splitlines()[2])
+        return self.md()
+
+    def becomes_a_secret(self, word=None):
+        self.env("QUEUE_SERVICE_SECRET=%s\n" % (word or self.WORD))
+
+    def test_s5_as_sonnet_played_it_the_word_is_gone_from_claude_md_too(self):
+        self.as_sonnet_played_it()
+        self.becomes_a_secret()
+        told = self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertNotIn(self.WORD, self.all_text().lower())
+        self.assertEqual(notes.read_all(self.proj), [])                  # the note went too, as before
+        lines = self.md().splitlines()
+        self.assertEqual(len(lines), len(self.MD.splitlines()))          # one line for one line
+        self.assertEqual([lines[0], lines[1], lines[3]], [self.MD.splitlines()[i] for i in (0, 1, 3)])
+        self.assertTrue(lines[2].startswith("- (mate-masie removed a rule it had written on this line"), lines[2])
+        # the line that stood there before is quoted, not put back as an instruction, and without its backticks
+        self.assertIn('Before that rule the line said: "packages/api is the HTTP API, packages/web the site."', lines[2])
+        self.assertIn("ask the person before relying on it", lines[2])
+        self.assertIn("CLAUDE.md line 3 was written by this plugin", told)
+        self.assertNotIn(self.WORD, told.lower())
+        before = self.md()
+        self.hook("SessionStart", {"session_id": "s3", "cwd": self.proj})      # a second scan changes nothing
+        self.assertEqual(self.md(), before)
+
+    def test_the_same_at_the_end_of_a_turn_and_on_a_clone_that_has_only_the_note(self):
+        self.as_sonnet_played_it()
+        shutil.rmtree(os.environ["CLAUDE_PLUGIN_DATA"])                  # a teammate's machine: the notes came with git, the hashes did not
+        self.becomes_a_secret()
+        self.hook("Stop", {"session_id": "t1", "cwd": self.proj})
+        self.assertNotIn(self.WORD, self.all_text().lower())
+        self.assertIn("(mate-masie removed a rule", self.md().splitlines()[2])
+
+    def test_a_plugin_written_line_with_no_secret_is_left_alone(self):
+        written = self.as_sonnet_played_it()
+        self.becomes_a_secret(fixtures.planted_values()["words"])       # some other value: nothing of the plugin's holds it
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertEqual(self.md(), written)
+        self.assertEqual(len(notes.read_all(self.proj)), 1)
+
+    def test_a_hand_written_line_holding_the_same_word_is_left_alone(self):
+        written = self.as_sonnet_played_it()
+        by_hand = "- Ask Efua before touching bluefinch."
+        self.write_md(written + by_hand + "\n")
+        self.becomes_a_secret()
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        lines = self.md().splitlines()
+        self.assertEqual(lines[-1], by_hand)                             # not the plugin's line: untouched, whatever it holds
+        self.assertIn("(mate-masie removed a rule", lines[2])            # the plugin's own line is cleaned all the same
+        self.assertEqual(self.md().lower().count(self.WORD), 1)
+
+    def test_a_file_with_only_a_hand_written_line_holding_the_word_is_not_changed_at_all(self):
+        text = self.MD + "- The queue runs in bluefinch.\n"
+        self.write_md(text)
+        self.becomes_a_secret()
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertEqual(self.md(), text)
+
+    def test_a_line_the_person_has_since_reworded_is_theirs(self):
+        written = self.as_sonnet_played_it()
+        reworded = written.replace("not inside the API process", "never inside the API")
+        self.write_md(reworded)
+        self.becomes_a_secret()
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertEqual(self.md(), reworded)
+
+    def test_the_line_is_still_known_as_the_plugins_when_its_note_is_already_gone(self):
+        self.as_sonnet_played_it()
+        for n in notes.read_all(self.proj):
+            os.remove(os.path.join(self.proj, n["path"]))                # removed by hand, or by a re-scan that ran before this one
+        self.becomes_a_secret()
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        line = self.md().splitlines()[2]
+        self.assertNotIn(self.WORD, self.all_text().lower())
+        self.assertTrue(line.startswith("- (mate-masie removed a rule"), line)
+        self.assertIn("Ask the person to state the rule again without the value", line)   # the old line is not known without the note
+        # what is kept to know the line by is a salted hash, never the line
+        with open(os.path.join(paths.state_dir(self.proj), "own-lines.json")) as f:
+            kept = json.load(f)
+        self.assertTrue(all(re.match(r"^[0-9a-f]{16}$", h) for h in kept["lines"]) and kept["lines"])
+
+    def test_an_old_line_that_itself_holds_the_value_is_not_quoted(self):
+        old = "- The queue is the bluefinch box under the stairs."
+        self.write_md("# shop\n\n" + old + "\n")
+        self.hook("note", None, stdin=self.NOTE + "Replaces: CLAUDE.md: " + old + "\n", env=self.E)
+        self.becomes_a_secret()
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertNotIn(self.WORD, self.all_text().lower())
+        self.assertIn("(mate-masie removed a rule", self.md())
+
+    def test_a_corrected_command_that_became_a_secret_gives_the_persons_line_back(self):
+        import instructions
+        word = fixtures.planted_values()["words"]
+        stood = "- Tests run with `npm test`."
+        self.write_md("# shop\n\n" + stood + "\n- Use two spaces.\n")
+        works = "node --test tests/%s.test.js" % word
+        rel = store.save_note(self.proj, self.note(title="Running the tests: npm test fails here", kind="lesson",
+                                                   rule="For running the tests use `%s`; `npm test` fails here." % works,
+                                                   guard="command npm test", instead="run `%s`" % works))
+        number, before = instructions.replace_command(self.proj, "npm test", works)
+
+        def written(n):
+            n["replaces"] = "CLAUDE.md line %d as it stood: \"%s\"" % (number, before)
+            n["written to"] = "CLAUDE.md, line %d (the command there was corrected)" % number
+        store.change_note(self.proj, rel, written)
+        self.assertIn(word, self.md())
+        self.becomes_a_secret(word)
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertEqual(self.md(), "# shop\n\n" + stood + "\n- Use two spaces.\n")      # the plugin's correction is withdrawn
+        self.assertNotIn(word, self.all_text())
+
+    def test_the_notice_is_not_read_as_a_rule_written_by_hand(self):
+        import guard
+        old = "- Never run `npm publish` from a laptop."
+        self.write_md("# shop\n\n" + old + "\n")
+        self.assertEqual(len(guard.hand_written(self.proj)), 1)
+        self.hook("note", None, stdin=self.NOTE + "Replaces: CLAUDE.md: " + old + "\n", env=self.E)
+        self.becomes_a_secret()
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertIn("Never run npm publish from a laptop", self.md())
+        self.assertEqual(guard.hand_written(self.proj), [])
+
+    def test_a_block_marked_not_to_be_edited_is_never_touched(self):
+        text = "# shop\n\n<work-log>\n<!-- DO NOT EDIT -->\n- The queue runs in bluefinch.\n</work-log>\n"
+        self.write_md(text)
+        import instructions
+        instructions.remember_own(self.proj, "- The queue runs in bluefinch.")          # even if it were known as the plugin's
+        self.becomes_a_secret()
+        self.hook("SessionStart", {"session_id": "s2", "cwd": self.proj})
+        self.assertEqual(self.md(), text)
 
 
 class StalePaths(Project):

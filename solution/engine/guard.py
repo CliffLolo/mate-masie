@@ -264,6 +264,8 @@ def hand_written(proj):
         return found
     for number, line in enumerate(lines, 1):
         text = line.strip().lstrip("-*# ").strip()
+        if text.startswith("(mate-masie"):          # the plugin's own notice of a removed rule: it forbids nothing
+            continue
         for rx, make in HAND:
             m = rx.search(text)
             if not m:

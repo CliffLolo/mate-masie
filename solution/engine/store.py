@@ -151,16 +151,37 @@ def mend_index(proj):
     return True
 
 
-def rescan(proj, st=None):
+def write_cleaned(path, lines, changed, proj, values=None):
+    """For the re-scan of CLAUDE.md only. That file may hold lines the plugin did not write and
+    must not touch, a secret among them, so the whole text cannot be put through `checked_write`
+    (it would refuse, and the plugin's own line would keep its secret). What is checked here is
+    every line the plugin is changing: none of them may hold anything the filter refuses."""
+    for i in changed:
+        found = secretfilter.find(lines[i], proj, values)
+        if found:
+            raise Refused(found)
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(tmp, path)
+
+
+def rescan(proj, st=None, cleaned=None):
     """Scan every file the plugin owns with today's filter and remove any line
     that now holds a secret (for instance a value added to .env after the note
-    was written). A note that loses its rule line is removed. Returns the
-    number of lines removed."""
+    was written). A note that loses its rule line is removed. The lines the plugin
+    wrote into CLAUDE.md are scanned first, while the notes that say which lines
+    those are can still be read; their numbers are added to `cleaned` when it is given.
+    Returns the number of lines removed or changed."""
+    import instructions
+    values = secretfilter.refuse_list(proj, exempt_test(st))
+    in_file = instructions.rescan(proj, values)
+    if cleaned is not None:
+        cleaned.extend(in_file)
     base = paths.memory_dir(proj)
     if not os.path.isdir(base):
-        return 0
-    values = secretfilter.refuse_list(proj, exempt_test(st))
-    removed = 0
+        return len(in_file) + rescan_state(proj, values)
+    removed = len(in_file)
     for folder, _dirs, files in os.walk(base):
         for name in files:
             if not name.endswith(".md"):

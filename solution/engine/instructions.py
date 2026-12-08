@@ -10,10 +10,14 @@ Two things are done here, both by code and both through the one checked write:
 CLAUDE.md is only ever changed by replacing one line with one line. Nothing is
 appended to it.
 """
+import json
 import os
 import re
 
+import credential
 import notes
+import paths
+import secretfilter
 import store
 
 FILE = "CLAUDE.md"
@@ -40,9 +44,12 @@ def read(proj):
         return None
 
 
-def _write(proj, lines, st):
+def _write(proj, lines, st, own=None):
+    """`own` is the number (from 0) of the line the plugin has just written: it is remembered as the plugin's."""
     st = st or {}
     store.checked_write(os.path.join(proj, FILE), "\n".join(lines) + "\n", proj, st.get("prints"), st.get("salt"))
+    if own is not None:
+        remember_own(proj, lines[own])
 
 
 def line_for(note):
@@ -74,7 +81,7 @@ def replace_line(proj, old, new, st=None):
     if in_protected_block(lines, i):
         return None, "that line is inside a block marked not to be edited"
     lines[i] = lead + new
-    _write(proj, lines, st)
+    _write(proj, lines, st, i)
     return i + 1, before.strip()
 
 
@@ -93,7 +100,7 @@ def replace_command(proj, old, new, st=None):
         return None, "that line is inside a block marked not to be edited"
     before = lines[i]
     lines[i] = span.sub(lambda _m: "`%s`" % new, lines[i], count=1)
-    _write(proj, lines, st)
+    _write(proj, lines, st, i)
     return i + 1, before.strip()
 
 
@@ -201,5 +208,119 @@ def correct_path(proj, number, old, new, st=None):
         return None
     before = lines[number - 1]
     lines[number - 1] = before.replace("`%s`" % old, "`%s`" % new, 1)
-    _write(proj, lines, st)
+    _write(proj, lines, st, number - 1)
     return before.strip()
+
+
+# ---- the plugin's own lines in CLAUDE.md, and the re-scan of them
+#
+# A line the plugin wrote passed the secrets filter when it was written. A word in it can become
+# a secret afterwards (it is added to .env under a credential-like name). The notes are re-scanned
+# at every session start; so are these lines. (Played on 8 Dec, scenario S.5: the note was removed
+# and the line in CLAUDE.md, which nothing re-scanned, still held the word.)
+#
+# Which lines are the plugin's is known from two places, and either is enough:
+#   * the note that wrote the line ("Written to: CLAUDE.md, line N"), read before the notes
+#     themselves are re-scanned. It travels with the project, so a teammate's clone has it.
+#   * a short salted hash of the line, kept in the plugin's data folder when the line is written.
+#     It is there when the note is gone (removed by an earlier re-scan, or by hand).
+# A line found by neither is somebody else's and is never touched, whatever it holds.
+
+OWN = "own-lines.json"
+REMOVED = "(mate-masie removed a rule it had written on this line: the rule had come to hold a value that is now a secret. "
+STOOD = re.compile(r'^CLAUDE\.md line \d+ as it stood: "(.*)"$')
+
+
+def _own(proj):
+    try:
+        with open(os.path.join(paths.state_dir(proj), OWN), encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("lines"), list) and data.get("salt"):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {"salt": os.urandom(8).hex(), "lines": []}
+
+
+def remember_own(proj, line):
+    """Keep a salted hash of a line the plugin has written into CLAUDE.md. Never the line."""
+    try:
+        data = _own(proj)
+        mark = credential.fingerprint(_norm(line), data["salt"])
+        if mark not in data["lines"]:
+            data["lines"] = (data["lines"] + [mark])[-500:]
+            store.checked_write(os.path.join(paths.state_dir(proj), OWN), json.dumps(data, sort_keys=True), proj)
+    except (OSError, store.Refused):
+        pass
+
+
+def _from_notes(proj):
+    """{line as the plugin wrote it, normalised: (the line it replaced or None, was only a command corrected?)}"""
+    known = {}
+    for n in notes.read_all(proj):
+        where = n.get("written to", "")
+        if not where.startswith(FILE + ", line") or "left as it is" in where:
+            continue
+        m = STOOD.match(n.get("replaces", "").strip())
+        before = m.group(1) if m else None
+        if "command there was corrected" in where:
+            sig = re.sub(r"(?i)^command\s+", "", n.get("guard", "").strip())
+            works = re.search(r"`([^`]+)`", n.get("instead", ""))
+            if not (before and sig and works):
+                continue
+            span = re.compile(r"`\s*" + r"\s+".join(re.escape(w) for w in sig.split()) + r"\s*`")
+            known[_norm(span.sub(lambda _m: "`%s`" % works.group(1), before, count=1))] = (before, True)
+        else:
+            known[_norm(line_for(n))] = (before, False)
+    return known
+
+
+def rescan(proj, values):
+    """Take a value that is now a secret out of every line of CLAUDE.md the plugin wrote.
+    Returns the numbers of the lines changed. What goes in the line's place:
+      * where the plugin had only corrected a command on a hand-written line, the line as it stood
+        before (from the note): the plugin's part is withdrawn and the person's line is back;
+      * where the plugin had replaced the whole line with a rule, a short notice that says so and
+        quotes the line that stood there before. The old line is not put back as an instruction,
+        because the removed rule had replaced it: it may be exactly what the person overruled.
+    An old line that itself holds a secret, or is not known any more, is left out of the notice."""
+    lines = read(proj)
+    if not lines:
+        return []
+    hits = [i for i, line in enumerate(lines) if secretfilter.find(line, proj, values) and not in_protected_block(lines, i)]
+    if not hits:
+        return []
+    known, own = _from_notes(proj), _own(proj)
+    changed = []
+    for i in hits:
+        key = _norm(lines[i])
+        if key not in known and credential.fingerprint(key, own["salt"]) not in own["lines"]:
+            continue                                   # not the plugin's line
+        before, command_only = known.get(key, (None, False))
+        if before and secretfilter.find(before, proj, values):
+            before = None
+        indent = re.match(r"^\s*", lines[i]).group(0)
+        if command_only and before:
+            new = indent + before
+        else:
+            lead = re.match(r"^(\s*(?:[-*+]|\d+[.)])\s+)?", lines[i]).group(1) or ""
+            if before:
+                old = re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", before).replace("`", "").replace('"', "'")
+                new = lead + REMOVED + ('Before that rule the line said: "%s". The removed rule had replaced that, so ask the '
+                                        "person before relying on it.)" % old)
+            else:
+                new = lead + REMOVED + "Ask the person to state the rule again without the value.)"
+        if secretfilter.find(new, proj, values):
+            new = (re.match(r"^(\s*(?:[-*+]|\d+[.)])\s+)?", lines[i]).group(1) or "") + REMOVED.rstrip() + ")"
+        lines[i] = new
+        changed.append(i)
+    if not changed:
+        return []
+    try:
+        store.write_cleaned(os.path.join(proj, FILE), lines, changed, proj, values)
+    except (OSError, store.Refused):
+        return []
+    for i in changed:
+        if lines[i].lstrip("-*+0123456789.) \t").startswith("(mate-masie"):
+            remember_own(proj, lines[i])
+    return [i + 1 for i in changed]
