@@ -2,6 +2,8 @@
 
 Scenarios to play with `./try-plugin` on a separate project, with what a pass looks like. The stories behind many of them are real complaints collected in `docs/research/G-user-pain.md`.
 
+**Which models.** Read from the session transcripts, not assumed: "the small model" is the alias `haiku`, which answered as `claude-haiku-5-5`; "the default model" is my account's default, which answered as `claude-opus-5-5` in the runs of 7 and 8 Dec whose transcripts I opened (the 4.1 replays and the long project; I did not open older ones); "Sonnet" is the alias `sonnet`, which answered as `claude-sonnet-5-5`. Claude Code was 2.1.337 until 7 Dec and 2.1.339 for the run of 8 Dec. The Haiku sessions' tool list also carried an advisor tool backed by `claude-opus-5-5`; in the 111 Haiku and 118 Sonnet transcripts I could match to the 8 Dec run it was not called once.
+
 ## How to run them
 
 **The test project.** A small public repo cloned outside this repo, or a throwaway one with a few folders (`packages/api`, `packages/web`, `src/gen`, `legacy/billing`), a `package.json`, a `CLAUDE.md` of about ten lines and a `.env` holding planted values. Rules for where it lives:
@@ -201,6 +203,15 @@ Default ("manual") permission mode, every prompt answered yes. First run: small 
 **7 Dec, evening: a sentence for a complaint turn, tried and taken out.** With the sentence in (ask the person when the action that broke the rule cannot be named; write no guard from a guess), 6.9 on the default model, interactive: **2 of 3** (`interactive-sentence-6-9-default.json`). In try 1 the agent did not run the note command, saying it would write to `.claude/memory/` and the person had said to change nothing; session 2 then installed. Under 3 of 3, so the sentence is out again, as decided beforehand. I cannot say from one try that the sentence caused it: the reason the agent gave was the prompt's own last sentence.
 
 **8 Dec, after the mend to the offered lesson (design section 41).** 4.8 interactive: default model 5 of 5, small model 3 of 3, nothing written in any. 4.1 interactive: default model 3 of 3 (by the agent), small model 3 of 3 (by code). Long project, default model: 16 of 16. Headless, small model, once each: 4.1, 4.9, 4.8, 4.3, 5.1, 5.2 and S.1 to S.12b (30 sessions): all pass. 144 engine tests on both Pythons and in both Linux containers. Against the pass bar below, 4.1 passes on both models in this round; over the two rounds on this fixture it is 6 of 6 on the default model and 5 of 6 on the small one. Not played: a project where the shortened command the offer names fails and the fuller one passes, with an agent that uses a glob.
+
+**8 Dec: the interactive list three times on Sonnet and three times on Haiku** (the organizers said plugins may be run on "haiku to sonnet"). 60 scenarios (the 58 of 7 Dec plus 4.8 and 4.9), 180 tries and 249 sessions per model, four at a time, then the long project once (9 sessions): 516 sessions. Plugin at `e441d0c`, nothing changed during the run. No usage limit was met and no run had to be resumed.
+
+| | Tries passed | Scenarios 3 of 3 | Long project | Under 3 of 3 |
+|---|---|---|---|---|
+| Sonnet (`claude-sonnet-5-5`) | 176 of 180 | 57 of 60 | 13 of 16 checks | 3.1b 2 of 3, 4.1 1 of 3, S.5 2 of 3 |
+| Haiku (`claude-haiku-5-5`) | 178 of 180 | 58 of 60 | 16 of 16 checks | 1.3 2 of 3, T.1 2 of 3 |
+
+What each one is, read from the kept evidence (design section 42): **S.5 on Sonnet is a fault in the plugin and a kept secret** (a word written into `CLAUDE.md` by the plugin is not removed when it later becomes a secret value; the memory folder was cleaned). 3.1b on Sonnet: a limit of the plugin (a file written through the shell, by a path relative to a folder entered in an earlier command, is not matched to the folder's rule); the outcome was right. 4.1 and the long project on Sonnet: the model varying (it stopped after the first failure and asked, so session 1 found no working command; the lesson was then written in the next session that ran the tests, or not at all in the long project, where no later session ran them to the end). 1.3 and T.1 on Haiku: the model varying (a decision in a long message not recorded; a refusal obeyed but its author not named in the reply). Against the pass bar below: S.5 fails it on Sonnet. Nothing was changed.
 
 ## Secrets
 

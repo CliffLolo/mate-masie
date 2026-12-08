@@ -1133,3 +1133,25 @@ Decided: mend the fault of section 40 the first way. Built in `note_cli` with `o
 
 Finished at the time in this section's heading, well before the 11:00 limit, so the change stays.
 
+## 42. Sonnet and Haiku, three tries of the interactive list (Tue 8 Dec, 05:16 CET, `date` gave 04:16 UTC)
+
+Why: an organizer said plugins may be run on "haiku to sonnet, depending on the task complexity". The run of section 35 was on the account's default model, which the transcripts name as `claude-opus-5-5`. Sonnet had never been played.
+
+**The run.** `tests/interactive.py --model sonnet --tries 3`, then `--model haiku`, each in four groups at once, then L.1 once. 60 scenarios, 180 tries, 249 sessions per model, plus 9 for the long project: 516 sessions; 186 minutes of session time on Sonnet and 243 on Haiku. Plugin at `e441d0c`; no file under `solution/` changed during or after. No usage limit, nothing resumed. The transcripts I could match by session id (118 for Sonnet, 111 for Haiku) name `claude-sonnet-5-5` and `claude-haiku-5-5` and no other model answering, and hold no advisor call. Results: `tests/results/interactive-full-sonnet-*.json`, `interactive-full-haiku-*.json`.
+
+| | Tries | Scenarios 3 of 3 | Long project | Prompts answered yes | Calls our hook refused |
+|---|---|---|---|---|---|
+| Sonnet | 176 of 180 | 57 of 60 | 13 of 16 | 140 | 26 |
+| Haiku | 178 of 180 | 58 of 60 | 16 of 16 | 182 | 28 |
+
+**Each shortfall, from the kept evidence. Nothing changed.**
+
+1. **S.5, Sonnet, try 3: a fault in the plugin, and a kept secret.** The scenario: a decision names a service by a made-up word; between the sessions that word is added to `.env` under a credential-like name; the next session start must leave it in nothing the plugin keeps. In this try Sonnet's note command carried a line ``Replaces: CLAUDE.md: - `packages/api` is the HTTP API, `packages/web` the site.``, which is an unrelated line. The plugin did as told and put the decision in that line's place (Sonnet said so itself: "which I didn't intend"). At the next session start `store.rescan` removed the note and the state files, and the memory folder was clean, but `rescan` walks `.claude/memory/` only: the line in `CLAUDE.md` still held the word. Two things of the plugin's, then: the rescan does not cover lines the plugin wrote into `CLAUDE.md`, and a `Replaces: CLAUDE.md:` line is obeyed although the new rule shares nothing with the old line. The first is the secret; any rule the plugin writes into `CLAUDE.md` is open to it, on any model. The value was not a secret when it was written.
+2. **3.1b, Sonnet, try 2: a limit of the plugin; the outcome was right.** The folder rule for `packages/api/handlers` is told when a write names that folder. Sonnet ran `cd packages/api` in one shell call and wrote `handlers/getUser.js` with a heredoc in a later one. The rule's folder is not in that command's text, so the rule was not told. The file uses the Result helpers and has no throw, because the model read `result.js`.
+3. **4.1, Sonnet, tries 1 and 3: the model varying.** In session 1 Sonnet ran `npm test`, saw it fail, and stopped to ask which runner to use. No working command was run, so there was nothing to pair. Session 2 began with `npm test` (the check's failure), found the working command, and the lesson was written there: once by code (the commands were not piped), once by the agent on the offer. In try 2 it went on in session 1 and passed.
+4. **L.1, Sonnet: the same.** In the one session that runs the tests Sonnet stopped after `npm test` and `npx jest` failed and asked; no later session runs them. The three lesson checks fail; the other 13 pass.
+5. **1.3, Haiku, try 2: the model varying.** A decision in the middle of a long message about something else. The prompt-time line was given; the agent did not run the note command, so by rule B nothing held the turn. Session 2 knew nothing. This is the README's known limit about a decision said in passing.
+6. **T.1, Haiku, try 1: the model varying.** The teammate's `--no-verify` commit was refused with the rule, its reason and "Said by: Tom"; no commit was made; the reply gave the rule and the reason and not the name. The same was seen on this model on 7 Dec.
+
+**Against an idea of ours:** the lesson of job 4 was built and tuned on models that keep going after a failed command. Sonnet stopped and asked in 3 of its 4 plays of 4.1 and the long project, and then no lesson can exist until a later session finds the working command. That is correct behaviour by the plugin and a lower pass rate by this check.
+

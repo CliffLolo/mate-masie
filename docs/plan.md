@@ -61,6 +61,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Tue 8 Dec, 02:26 CET, `date` gave 01:26 UTC.** The fault scene d showed is mended (an offered lesson is recognised by its failing command and a working command that starts with the offered one). 4.8 clean 8 of 8; 4.1 3 of 3 on each model; long project 16 of 16; job 4, job 5 and every secrets scenario pass headless; 144 engine tests everywhere; scene d correct in the file in both rehearsals and now in the video, final order a, b, d, e, f, g. Left for today before the 12:00 freeze: nothing in code. With you: the recording, making the repo public, the hand-in.
 
+**Tue 8 Dec, 05:16 CET, `date` gave 04:16 UTC.** The interactive list played three times on Sonnet and on Haiku, 516 sessions: Sonnet 176 of 180, Haiku 178 of 180. One real fault: on Sonnet, once, a word the plugin had written into `CLAUDE.md` stayed there after it became a secret value (S.5; design section 42). Not fixed; reported for a decision before the 12:00 freeze.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.
