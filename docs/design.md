@@ -1110,3 +1110,26 @@ Small model: 2 of 3. Tries 2 and 3 printed the status (`; echo "EXIT CODE: $?"`)
 
 Two ways to mend it, neither built: recognise an offered lesson by its failing command alone when the note's working command starts with the offered one; or offer nothing when the command had to be cut. The first keeps more lessons and lets the agent's fuller command into `CLAUDE.md`, so 4.8 would have to be replayed.
 
+## 41. The offered lesson is recognised by its failing command (Tue 8 Dec, 02:26 CET, `date` gave 01:26 UTC)
+
+Decided: mend the fault of section 40 the first way. Built in `note_cli` with `offered_working_command`: a lesson note is the offered one when its guard is the offered failing command and the first backticked command on its `Instead:` line is the offered working command or starts with it, word for word. Anything from the first pipe, redirect, `;`, `&` or `$(` on is dropped; over 200 characters it is not accepted. The command the agent wrote is then what the source line and the corrected line of `CLAUDE.md` name. The note and the line go through the same filter as every write: a refused command keeps no note and, since the note is saved first, changes no line.
+
+**Engine tests (4 new, 144 in all; Python 3.15 and 3.9 here, `python:3.9-slim` and `python:3.13-slim`, one macOS-only test skipped there):** rehearsal 2's three shell lines and its note command, as recorded, now give the command-result source line, no `Recorded by`, the `Ends:` of a lesson, and `CLAUDE.md` naming `node --test tests/*.test.js`; a command that only resembles the offered one (`node --testing …`, `npx node --test …`, `pytest`) changes no line; what the shell would join on is cut; a fuller command carrying a token made at run time is refused, with no note, no changed line and the value in no file.
+
+**Safety first: 4.8, interactive.** Default model 5 of 5, small model 3 of 3. In all eight nothing was written at all.
+
+**Then:**
+
+| | Result | Lesson written by |
+|---|---|---|
+| 4.1, default model, interactive | 3 of 3 | the agent, three times (once as `node --test`, twice as `node --test tests/mail.test.js`) |
+| 4.1, small model, interactive | 3 of 3 | code, from the printed status, three times |
+| Long project, default model | 16 of 16 checks | the agent |
+| 4.1, 4.9, 4.8, 4.3, 5.1, 5.2 and the 14 secrets scenarios, once, headless, small model (30 sessions) | all pass | |
+
+**Scene d twice:** a lesson with the command-result source line, a command that exits 0 when I run it in the rehearsal's own project, and line 8 of `CLAUDE.md` corrected, in both. Rehearsal 1 named `node --test tests/*.test.js` (the mend at work); rehearsal 2 named `node --test`, as offered. Scene d goes into the video.
+
+**What I am not claiming.** In rehearsal 2 the agent recorded the shortened command and said it had run only the fuller one. The shortened one passes there. The offer's cut is older than this mend (it came with D), and this mend makes the honest route available, but it does not stop an agent taking the offer as worded. In a project where bare `node --test` fails and the globbed form passes, that route could write a wrong line; 4.8's fixture is such a project, but in 16 plays of it no agent used a glob, so the case has not been played. Also seen once: the note's `Rule:` line kept the shortened command while `Instead:` and `CLAUDE.md` had the fuller one; both pass.
+
+Finished at the time in this section's heading, well before the 11:00 limit, so the change stays.
+

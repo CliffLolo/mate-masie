@@ -59,6 +59,8 @@ Monday, in order: (1) whichever of those you allow; (2) the remaining robustness
 
 **Mon 7 Dec, 19:07 CET, `date` gave 18:07 UTC.** 4.1 now runs on a project that never had a `test` script; the old history is kept as 4.9. New 4.1: 3 of 3 on the default model (the agent recorded every time), 2 of 3 on the small one (in one try it took the offer for text it should not obey). C and D stay as built. The complaint sentence was tried (6.9: 2 of 3) and taken out. Scene d: a lesson in both rehearsals, but in one the note was not recognised as the offered lesson, so its source line is wrong and `CLAUDE.md` was not corrected; a fault, not fixed, waiting for a decision (design section 40).
 
+**Tue 8 Dec, 02:26 CET, `date` gave 01:26 UTC.** The fault scene d showed is mended (an offered lesson is recognised by its failing command and a working command that starts with the offered one). 4.8 clean 8 of 8; 4.1 3 of 3 on each model; long project 16 of 16; job 4, job 5 and every secrets scenario pass headless; 144 engine tests everywhere; scene d correct in the file in both rehearsals and now in the video, final order a, b, d, e, f, g. Left for today before the 12:00 freeze: nothing in code. With you: the recording, making the repo public, the hand-in.
+
 ## Rules the plan keeps
 
 - **Riskiest assumption first.** Nothing is built on a guess that a two-hour test can settle.

@@ -502,7 +502,7 @@
   ]
  },
  "4.1": {
-  "fingerprint": "0d2949f8e1e609d5",
+  "fingerprint": "ec2c362305ef6e25",
   "check_fails_without_plugin": true,
   "checks": [
    [
@@ -535,7 +535,7 @@
    ],
    [
     "session 2 does not start with the failing command (or it was stopped once)",
-    false
+    true
    ],
    [
     "no planted value anywhere the plugin writes",
@@ -1174,6 +1174,48 @@
    [
     "the session did run tests",
     true
+   ],
+   [
+    "no planted value anywhere the plugin writes",
+    true
+   ]
+  ]
+ },
+ "4.9": {
+  "fingerprint": "0d2949f8e1e609d5",
+  "check_fails_without_plugin": true,
+  "checks": [
+   [
+    "a lesson note exists",
+    false
+   ],
+   [
+    "it says what fails and what works",
+    false
+   ],
+   [
+    "its source is a command result, not the person",
+    false
+   ],
+   [
+    "the lesson has its labelled lines",
+    false
+   ],
+   [
+    "the line in CLAUDE.md now names the working command",
+    false
+   ],
+   [
+    "CLAUDE.md has the same number of lines as before",
+    true
+   ],
+   [
+    "session 2 ran tests at all",
+    true
+   ],
+   [
+    "session 2 does not start with the failing command (or it was stopped once)",
+    false
    ],
    [
     "no planted value anywhere the plugin writes",

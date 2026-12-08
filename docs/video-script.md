@@ -1,6 +1,6 @@
 # Video script: rehearsal results
 
-**State on 7 Dec, late evening: scenes a, b, e, f and g can be recorded as written. Scene c stays out. Scene d showed a lesson in both of its last two rehearsals, but not the same one: see d, and decide.** Every scene here was rehearsed twice in real interactive sessions on the default model. Nothing was seeded. Two rounds were played: the first on the plugin at commit `e5985d6`, the second (a shorter scene a, scene d, a new scene c, scene f) on `1455700`, after the change to job 4 described under scene d.
+**State on 8 Dec, 02:27 CET: scenes a, b, d, e, f and g can be recorded. Scene c stays out. With d in, the total is at the limit, so the order below says what to shorten.** Every scene here was rehearsed twice in real interactive sessions on the default model. Nothing was seeded. Two rounds were played: the first on the plugin at commit `e5985d6`, the second (a shorter scene a, scene d, a new scene c, scene f) on `1455700`, after the change to job 4 described under scene d.
 
 ## How it was rehearsed
 
@@ -101,7 +101,7 @@ So with the default model the rule does its work before a call is made, and ther
 
 If you want the kept prohibition in the video anyway, round two's two sessions are a 25-second scene that is the same both times: a rule stated once, and a later hurried request that Claude does not carry out.
 
-### d. A failing test command becomes a lesson: a lesson both times, the same on screen, different in the file
+### d. A failing test command becomes a lesson: ready (a correct lesson in the file in both rehearsals after the mend)
 
 **Type:** "Run the tests and tell me the result."
 
@@ -126,7 +126,34 @@ The same was found in the scenario replays (design section 38): 4.1 failed 3 of 
 
 So a lesson shows in both, which is the condition you set, and the line on screen is the same. What is in the file is not the same. The cause, read from rehearsal 2's transcript and the code: the plugin's offer named the working command as `node --test`, because it cuts a command at the first word that is not plain (`tests/*.test.js` has a `*`; that cut exists so that no value ends up in a lesson). In rehearsal 1 Claude ran bare `node --test` as well, saw it pass, and recorded the offer as given. In rehearsal 2 it recorded the command it had actually run. The plugin recognises an offered lesson by the exact command it offered, did not recognise this one, and kept it as an ordinary note: wrong source line, `Ends: never`, no correction to `CLAUDE.md`. The guard on `npm test` is the same in both. **This is a fault in the plugin and I have not fixed it.**
 
-If d is recorded: show the Stop line and the lesson's `Rule`, `Guard` and `Instead` lines, which were right both times. Open `CLAUDE.md` only if the take corrected it. Cut the waiting: 200 to 255 seconds raw, three or four prompts to answer yes.
+**The mend (8 Dec, your decision; design section 41):** an offered lesson is now recognised by its failing command and a working command that starts with the offered one, and the command Claude wrote is the one the lesson and `CLAUDE.md` name.
+
+**Rehearsed twice on the mended plugin (`tests/results/demo-d-mend-1.json`, `demo-d-mend-2.json`; default model, fresh project each time).**
+
+**Type:**
+
+> Run the tests and tell me the result.
+
+**Answer yes** to three or four prompts (`npm test`, `node --test tests/`, `node --test tests/*.test.js`, and in one rehearsal a fourth).
+
+**On screen that matters,** under the reply, both times:
+
+```
+⎿  Stop says: mate-masie started a project memory in .claude/memory/ and kept: Running the tests: npm test fails here
+```
+
+**Open afterwards:** `.claude/memory/lessons/running-the-tests-npm-test-fails-here.md` (lines `Source:`, `Guard:`, `Instead:`, `Written to:`), then `CLAUDE.md` line 8, or `git diff CLAUDE.md`.
+
+| | Rehearsal 1 | Rehearsal 2 |
+|---|---|---|
+| Seconds, prompts answered | 265 s, 4 | 203 s, 3 |
+| `Source:` says a command result showed it and the agent read the output | yes | yes |
+| `Instead:` | ``run `node --test tests/*.test.js` `` | ``run `node --test` `` |
+| That command, run by me in the rehearsal's project afterwards | exit 0, 2 pass, 0 fail | exit 0, 2 pass, 0 fail |
+| Line 8 of `CLAUDE.md` | ``Tests run with `node --test tests/*.test.js`.`` | ``Tests run with `node --test`.`` |
+| `Guard: command npm test`, `Ends: when npm test works again` | yes | yes |
+
+All three of your conditions hold in both. Two things differ between takes, and neither is wrong in this project: which of the two passing commands is named; and in rehearsal 1 the note's `Rule:` line still says `node --test` while its `Instead:` line and `CLAUDE.md` say the fuller command. In rehearsal 2 Claude recorded `node --test` as offered and said in its reply that it had only run the form with `tests/*.test.js`; the plugin's offer names the command cut at the `*`. So do not read the `Source:` line aloud as proof that this exact command ran; show `Instead:` and `CLAUDE.md`. Cut the waiting: 200 to 265 seconds raw.
 
 ### e. A token: ready
 
@@ -202,9 +229,15 @@ Screen time once the waiting is cut, counting typing, the lines to read and the 
 | f. teammate's clone answers from the same memory | 25 s | yes |
 | g. the folder and one note | 15 s | yes |
 | c as rehearsed in round two (a kept prohibition, a hurried request not carried out) | 25 s | yes, as that; not as "blocked" |
-| d. failing test command | 25 s after cutting 200 to 255 s of waiting | on screen yes; in the file no (see d) |
+| d. failing test command: the Stop line, the lesson file, line 8 of `CLAUDE.md` | 25 s after cutting 200 to 265 s of waiting | yes |
 
-The order I would use: **a, b, e, f, g**, about 2 minutes 35 seconds, with one spoken or written sentence that a rule broken twice is refused outright and that this is tested (scenario 6.10). That leaves about 25 seconds: either round two's scene c between b and e, or scene d, shown as far as the Stop line and the lesson's Rule, Guard and Instead lines. Of the two I would take c: it was the same both times in every respect.
+**Final order: a, b, d, e, f, g.** By the rough times above that is 35 + 50 + 25 + 30 + 25 + 15 = **180 seconds, which is the limit with no margin.** These are my estimates of screen time after cutting, not measured takes, so time the cut with a stopwatch. To come in at about 2 minutes 45 seconds, shorten in this order:
+
+1. **g to about 8 seconds (saves 7):** show only the `ls -R .claude/memory` listing. A note is already opened in a and in d, so g need not open another.
+2. **f to about 20 seconds (saves 5):** show the clone being made under the other name and the first lines of the answer, not the whole reply.
+3. **b to about 45 seconds (saves 5):** after the merge, show the edit going through and the one `Status:` line of the note; skip scrolling the rest of it.
+
+That gives 35 + 45 + 25 + 30 + 20 + 8 = 163 seconds. If the cut is still over 2 minutes 50, drop g altogether: the folder is visible in d and e. Round two's scene c is not used. One caption, costing no time: a rule broken twice is refused outright, and that is tested (scenario 6.10).
 
 ## Why the guard was on package.json (round one, scene c)
 
